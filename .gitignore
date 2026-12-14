@@ -1,0 +1,15 @@
+# Python & local dev
+__pycache__/
+*.pyc
+.env
+*.log
+
+# Local private proxy & generation scripts (NEVER publish to GitHub!)
+vertex_local_proxy.py
+gen_*.py
+*_standalone.html
+AGENT_BRIEF_AND_HANDOFF.md
+
+# Raw working folders (only lightweight optimized assets_demo/ & index.html are published)
+svg_samples/
+research/

@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лаборатория весов: программирование без градиентного спуска</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F4F2; --ink:#000000; --mute:#6B6B69; --accent:#F0402A; --panel:#E8E8E5;
+  --ghost:rgba(0,0,0,.10); --ring:rgba(0,0,0,.30); --link:rgba(0,0,0,.55);
+  --font:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--paper:#000000;--ink:#F4F4F2;--mute:#8E8E8B;--panel:#151515;--ghost:rgba(244,244,242,.12);--ring:rgba(244,244,242,.30);--link:rgba(244,244,242,.6)}
+}
+:root[data-theme="dark"]{--paper:#000000;--ink:#F4F4F2;--mute:#8E8E8B;--panel:#151515;--ghost:rgba(244,244,242,.12);--ring:rgba(244,244,242,.30);--link:rgba(244,244,242,.6)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;min-height:100%;
+  padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 0 12px;border-bottom:2px solid var(--ink)}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1}
+.tools{display:flex;gap:6px;align-items:center}
+.tools button{font-size:15px;padding:6px 10px}
+.langs{display:flex}
+.langs button{margin-left:-2px}
+.langs button:first-child{margin-left:0}
+button,.btn{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:10px 14px;cursor:pointer;line-height:1.1;display:inline-block;user-select:none;-webkit-user-select:none}
+button:hover,.btn:hover{background:var(--ink);color:var(--paper)}
+button.on,.btn.on{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr;gap:18px;padding:30px 0 24px}
+.kicker{margin:0 0 14px;color:var(--mute);font-size:15px}
+h1{margin:0;font-weight:800;font-size:clamp(40px,10.4vw,104px);line-height:.9;letter-spacing:-.04em;hyphens:none;overflow-wrap:normal}
+.lede{margin:0;font-size:18px;max-width:40ch;align-self:end}
+@media (min-width:860px){.hero{grid-template-columns:1fr 340px;padding:40px 0 28px;align-items:end}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0 18px;border-top:2px solid var(--ink)}
+.tabs button{text-align:left;font-weight:500}
+.tabs button b{font-weight:800;margin-right:.4em}
+.tab{display:none}.tab.on{display:block}
+.cols{display:grid;grid-template-columns:1fr;gap:26px;margin-bottom:26px}
+@media (min-width:980px){
+  .c-5-7{grid-template-columns:5fr 7fr;gap:40px}.c-7-5{grid-template-columns:7fr 5fr;gap:40px}
+  .c-8-4{grid-template-columns:8fr 4fr;gap:40px}.c-4-8{grid-template-columns:4fr 8fr;gap:40px}
+}
+.block{display:flex;flex-direction:column;gap:12px;min-width:0}
+h2.gl{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.2;border-top:2px solid var(--ink);padding-top:10px}
+.sub{margin:0;color:var(--mute);font-size:15px}
+.choices{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:620px){.choices{grid-template-columns:1fr 1fr}}
+.choice{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;width:100%}
+.choice b{font-weight:800;font-size:16px}
+.choice span{font-size:14px;color:var(--mute)}
+.choice:hover span,.choice.on span{color:inherit;opacity:.85}
+.choice.on.bad{background:var(--accent);border-color:var(--accent);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{border-top:2px solid var(--ink);padding:10px 0 14px}
+.kn{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kn.bad{color:var(--accent)}
+.kl{font-size:15px;font-weight:500;margin-top:8px;line-height:1.2}
+.kd{font-size:13px;color:var(--mute);margin-top:2px}
+.sl{display:flex;flex-direction:column;gap:4px}
+.sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.sl-h .lbl{font-weight:500}
+.sl-h .lbl small{color:var(--mute);font-size:13px}
+.sl-h output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.ln{display:inline-block;width:26px;border-top:3px solid var(--ink);vertical-align:middle;margin-right:8px}
+.ln.dash{border-top-style:dashed}.ln.dot{border-top-style:dotted}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.row .inline{display:flex;align-items:center;gap:10px;font-size:15px}
+.row .inline input[type=range]{width:130px}
+.badge{display:inline-block;padding:3px 8px;border:2px solid var(--ink);font-size:13px;font-weight:800;line-height:1.2}
+.badge.bad{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge.ok{background:var(--ink);color:var(--paper)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:10px}
+.head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.head .tagtxt{font-size:13px;color:var(--mute);white-space:nowrap}
+.plotwrap{overflow-x:auto}
+canvas.plot{display:block;width:100%;min-width:600px;height:auto;background:var(--panel);border:2px solid var(--ink)}
+canvas.plot.net{min-width:540px}
+canvas.pad{display:block;width:100%;max-width:300px;min-width:0;aspect-ratio:1;background:var(--panel);border:2px solid var(--ink);touch-action:none;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute)}
+.sw{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+.sw.gray{background:var(--ring)}.sw.red{background:var(--accent)}.sw.ink{background:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn-red{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-red:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-top:2px solid var(--ink);padding:10px 0 12px}
+.stat .kl{margin-top:0;font-weight:800}
+.stat .kn{font-size:clamp(28px,4vw,38px)}
+.stat.red .kn,.stat.red .kl{color:var(--accent)}
+.stat.top{border-top-width:4px}
+.eqs{border-top:2px solid var(--ink);padding-top:10px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.eqs b{font-weight:800}
+.eqs .m{color:var(--mute)}
+.presets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.presets button{padding:8px 0;font-weight:800}
+.pair{display:flex;gap:6px}
+.pair button{flex:1;font-weight:800}
+.answer{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.answer .kl{margin-top:0;color:var(--mute);font-weight:400}
+.answer .kn{font-size:clamp(24px,3.2vw,34px)}
+footer{margin-top:10px;padding:14px 0 28px;color:var(--mute);font-size:14px;border-top:1px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" data-i="brand">Лаборатория весов</div>
+    <div class="tools">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="ru">RU</button><button type="button" data-lang="uk">UK</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <button id="theme" type="button" data-i="theme">Тема</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="kicker">ATDIGIT AI Labs, Gemini 4 Argon</p>
+      <h1 data-i="h1">Веса<br>без обучения</h1>
+    </div>
+    <p class="lede" data-i="lede"></p>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button id="tabBtn1" type="button" role="tab" aria-selected="true" class="on" onclick="switchTab(1)"><b>1</b><span data-i="t1"></span></button>
+    <button id="tabBtn2" type="button" role="tab" aria-selected="false" onclick="switchTab(2)"><b>2</b><span data-i="t2"></span></button>
+    <button id="tabBtn3" type="button" role="tab" aria-selected="false" onclick="switchTab(3)"><b>3</b><span data-i="t3"></span></button>
+  </nav>
+
+  <!-- TAB 1 -->
+  <section id="tab1" class="tab on" role="tabpanel">
+    <div class="cols c-5-7">
+      <div class="block">
+        <h2 class="gl" data-i="modeTitle"></h2>
+        <div class="choices">
+          <button id="btnPpoMode" type="button" class="choice bad on" onclick="setCarMode('ppo')"><b data-i="ppoT"></b><span data-i="ppoD"></span></button>
+          <button id="btnPatchedMode" type="button" class="choice" onclick="setCarMode('patched')"><b data-i="patchT"></b><span data-i="patchD"></span></button>
+        </div>
+        <div class="row">
+          <label class="inline" for="iceMuSlider"><span data-i="mu"></span>
+            <input id="iceMuSlider" type="range" min="0.08" max="0.45" step="0.01" value="0.14" oninput="onCarParamChange()">
+            <output id="iceMuVal" style="font-weight:800;font-variant-numeric:tabular-nums">0,14</output>
+          </label>
+          <button type="button" onclick="runMonteCarloBatch()" data-i="rerun"></button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div id="metricPD" class="kn bad">0</div><div class="kl" data-i="pd"></div><div class="kd" data-i="pdN"></div></div>
+        <div class="kpi"><div id="metricLGD" class="kn bad">0</div><div class="kl" data-i="lgd"></div><div class="kd" data-i="lgdN"></div></div>
+        <div class="kpi"><div id="metricCVaR" class="kn bad">0</div><div class="kl">CVaR 99% (Tail Risk)</div><div class="kd">Basel III Expected Shortfall</div></div>
+        <div class="kpi"><div id="metricChangedWeights" class="kn">0 / 74</div><div class="kl" data-i="chg"></div><div id="metricChangedPct" class="kd"></div></div>
+      </div>
+    </div>
+
+    <div class="cols c-7-5">
+      <div class="block">
+        <div class="head"><h2 data-i="simTitle"></h2><span id="simStatusBadge" class="badge bad"></span></div>
+        <div class="plotwrap"><canvas id="mcCanvas" class="plot" role="img" aria-label="Monte Carlo"></canvas></div>
+        <div class="legend">
+          <span><i class="sw gray"></i><span data-i="lg1"></span></span>
+          <span><i class="sw red"></i><span data-i="lg2"></span></span>
+          <span><i class="sw ink"></i><span data-i="lg3"></span></span>
+        </div>
+      </div>
+      <div class="block">
+        <div class="head"><h2 data-i="netTitle"></h2><span class="tagtxt" data-i="tag"></span></div>
+        <p class="sub" data-i="netHint"></p>
+        <div class="plotwrap"><canvas id="netGraphCanvas" class="plot net" role="img" aria-label="Network"></canvas></div>
+        <div class="sl">
+          <div class="sl-h"><span class="lbl"><i class="ln dot"></i><span data-i="wPanic"></span> <small data-i="wPanicS"></small></span><output id="wPanicVal">−1,85</output></div>
+          <input id="wPanicSlider" type="range" min="-2.20" max="0.80" step="0.05" value="-1.85" oninput="onManualWeightEdit()">
+        </div>
+        <div class="sl">
+          <div class="sl-h"><span class="lbl"><i class="ln dash"></i><span data-i="wCounter"></span> <small data-i="wCounterS"></small></span><output id="wCounterSteerVal">+0,10</output></div>
+          <input id="wCounterSteerSlider" type="range" min="-0.50" max="2.40" step="0.05" value="0.10" oninput="onManualWeightEdit()">
+        </div>
+        <div class="sl">
+          <div class="sl-h"><span class="lbl"><i class="ln"></i><span data-i="wEarly"></span></span><output id="wEarlyLaneVal">+0,15</output></div>
+          <input id="wEarlyLaneSlider" type="range" min="0.00" max="2.20" step="0.05" value="0.15" oninput="onManualWeightEdit()">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab2" class="tab" role="tabpanel">
+    <div class="cols c-8-4">
+      <div class="block">
+        <div class="head"><h2 data-i="t2Title"></h2></div>
+        <p class="sub" data-i="t2Desc"></p>
+        <div class="actions">
+          <button type="button" onclick="spawnSyntheticEvent('tail')" data-i="btnTail"></button>
+          <button type="button" class="btn-red" onclick="spawnSyntheticEvent('hallucination')" data-i="btnHall"></button>
+        </div>
+        <div class="plotwrap"><canvas id="echoCanvas" class="plot" role="img" aria-label="Echo-3"></canvas></div>
+      </div>
+      <div class="block">
+        <h2 class="gl" data-i="statsTitle"></h2>
+        <div class="stat"><div><div class="kl" data-i="s1"></div><div class="kd" data-i="s1n"></div></div><div id="statNormalCount" class="kn">1 420</div></div>
+        <div class="stat top"><div><div class="kl" data-i="s2"></div><div class="kd" data-i="s2n"></div></div><div id="statTailCount" class="kn">28</div></div>
+        <div class="stat red"><div><div class="kl" data-i="s3"></div><div class="kd" data-i="s3n"></div></div><div id="statAnomalyCount" class="kn">14</div></div>
+        <div class="eqs">
+          <b data-i="filterTitle"></b>
+          <div><b data-i="neuron"></b> Tail_Detector: <span class="m">W = [+2.4·(1/TTC), +1.9·|Δμ|, −3.0·Err_Mesh]</span></div>
+          <div><b data-i="neuron"></b> Hallucination_Guard: <span class="m">W = [+3.8·|Depth_Splat − Depth_Mesh|, +2.1·Ghost_Vel]</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab3" class="tab" role="tabpanel">
+    <div class="cols c-4-8">
+      <div class="block">
+        <div class="head"><h2 data-i="t3Title"></h2><button type="button" onclick="clearDrawPad()" style="padding:5px 10px;font-size:14px" data-i="clear"></button></div>
+        <p class="sub" data-i="padDesc"></p>
+        <canvas id="drawCanvas" class="pad" role="img" aria-label="8×8"></canvas>
+        <div class="gl" style="border-top:0;padding-top:0;font-size:15px" data-i="presetsLbl"></div>
+        <div class="presets">
+          <button type="button" onclick="loadPresetSymbol(0)">0</button><button type="button" onclick="loadPresetSymbol(1)">1</button><button type="button" onclick="loadPresetSymbol(2)">4</button>
+          <button type="button" onclick="loadPresetSymbol(3)">7</button><button type="button" onclick="loadPresetSymbol(4)">8</button><button type="button" onclick="loadPresetSymbol(5)">+</button>
+        </div>
+        <div class="pair">
+          <button id="btnZeroWeights" type="button" onclick="toggleOcrWeights(false)" data-i="wZero"></button>
+          <button id="btnArgonWeights" type="button" class="on" onclick="toggleOcrWeights(true)" data-i="wArgon"></button>
+        </div>
+      </div>
+      <div class="block">
+        <div class="head">
+          <div><h2 data-i="rTitle"></h2><p class="sub" style="margin-top:4px" data-i="rDesc"></p></div>
+          <div class="answer"><div class="kl" data-i="answer"></div><div id="ocrPredLabel" class="kn">8 (96%)</div></div>
+        </div>
+        <div class="plotwrap"><canvas id="ocrWeightsCanvas" class="plot" role="img" aria-label="Receptive fields"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>ATDIGIT AI Labs</footer>
+</div>
+<script>
+'use strict';
+const T={
+ ru:{brand:'Лаборатория весов',theme:'Тема',h1:'Веса<br>без обучения',
+  lede:'Три нейросети ниже созданы и пропатчены прямо в матрицах весов W₁, W₂, W₃ через инженерное рассуждение модели: 0 эпох обучения, 0 шагов обратного распространения ошибки.',
+  t1:'Автопилот + Монте-Карло (Basel III)',t2:'Охотник за «чёрными лебедями» (Echo-3, Splat+Mesh)',t3:'Сетка с нуля (распознавание символов)',
+  modeTitle:'Режим матрицы весов автопилота (MLP 6 → 8 → 2, 74 веса)',
+  ppoT:'Базовая сеть (после PPO)',ppoD:'Застряла в локальном минимуме: жмёт тормоз в пол на льду',
+  patchT:'Патч весов от Argon (6,7%)',patchD:'Хирургия 5 синапсов: контр-руление + упреждающий сброс',
+  mu:'Трение льда μ:',rerun:'Перезапустить 120 нитей Монте-Карло',
+  pd:'PD (вероятность аварии)',pdN:'Из 120 стохастических траекторий',lgd:'LGD (тяжесть удара)',lgdN:'Кинетическая энергия при ударе',
+  chg:'Изменено весов',chPct:'{p}% (градиентов: 0)',
+  simTitle:'Физический симулятор: 120 траекторий Монте-Карло (пятно чёрного льда + препятствие)',
+  badBad:'Блокировка колёс и срыв на льду',badOk:'Стабильный объезд (веса пропатчены)',
+  lg1:'Серая зона: пятно гололёда',lg2:'Красные нити: срыв в занос или удар (Tail Risk)',lg3:'Нейтральные нити: успешный объезд и стабилизация',
+  iceCv:'ГОЛОЛЁД (μ = {mu})',obst:'ПРЕПЯТСТВИЕ',
+  netTitle:'Рентген пространства весов (скрытый слой → руль и тормоз)',tag:'Гаечный ключ ИИ',
+  netHint:'Подкрути 3 ключевых синапса вручную или нажми кнопку патча сверху, чтобы увидеть, как без переобучения меняется физика пучка Монте-Карло:',
+  wPanic:'Вес W₂[H₄ → Тормоз при падении μ]',wPanicS:'(паника на льду)',
+  wCounter:'Вес W₂[H₂ → Контр-руление по заносу β]',wCounterS:'(стабилизация)',
+  wEarly:'Вес W₁[Дальность льда → H₁ Упреждение манёвра]',
+  netIn:['Дальность льда','Сцепление шин μ','Угол заноса β','Дистанция ΔX','Смещение ΔY'],
+  netHid:['H₁ (упреждение)','H₂ (контр-руль)','H₃ (траектория)','H₄ (анти-блокировка)'],
+  netOut:['Руль δ','Тяга / Тормоз F'],
+  t2Title:'Поток синтетических сцен (Gaussian Splatting + физический Collision Mesh)',
+  t2Desc:'Нейросеть-фильтр с прописанными вручную весами анализирует расхождение между визуальным гауссовым сплатом и физическим мешем коллизий, отбирая редкие аварии (Tail Events) и отбраковывая галлюцинации физики.',
+  btnTail:'Вбросить редкий срыв (Tail Event)',btnHall:'Вбросить галлюцинацию Splat≠Mesh',
+  statsTitle:'Статистика отбора датасета (Importance Sampling)',
+  s1:'Скучная норма (отброшено)',s1n:'Экономия 96% времени GPU',s2:'Золотой Tail-Risk (в датасет)',s2n:'Редкие граничные сценарии (VaR 99,9%)',
+  s3:'Брак геометрии (Splat ≠ Mesh)',s3n:'Очищено от галлюцинаций мира',
+  filterTitle:'Как устроены веса головки фильтрации (без обучения):',neuron:'Нейрон',
+  gate:'WEIGHT-SPACE ФИЛЬТР (390 px)',
+  binN:['ОТБРОШЕНО','скучная норма'],binT:['В ДАТАСЕТ','золотой Tail-Risk, VaR 99,9%'],binH:['КАРАНТИН','галлюцинация Splat ≠ Mesh'],
+  t3Title:'Нарисуй цифру или выбери тест',clear:'Очистить',
+  padDesc:'Матрица 8×8 пикселей подаётся на вход нейросети 64 → 8 → 6, все 560 весов которой написаны напрямую Gemini 4 Argon из чистого листа (0 шагов градиентного спуска!).',
+  presetsLbl:'Быстрые тестовые символы:',wZero:'Нулевые веса (0,00)',wArgon:'Веса от Argon (с листа)',
+  rTitle:'Рентген 8 нейронов первого слоя (рецептивные поля 8×8 в пространстве весов)',
+  rDesc:'Каждый нейрон запрограммирован вручную без обучения: чёрный (в тёмной теме белый) = положительный вес (+1,5), красный = тормозящий вес (−1,2).',
+  answer:'Ответ сети:',blind:'? (16,7% — слепая сеть)',pred:'Символ «{s}» ({p}%)',
+  feat:['F₁: Кольцо (края)','F₂: Пустой центр','F₃: Ось по центру','F₄: Перекладина Y=3','F₅: Верхняя шапка','F₆: Диагональ /','F₇: Левая стойка вверху','F₈: Правая стойка внизу'],
+  act:'Акт:',outLayer:'Выходной слой (вероятности):',pageTitle:'Лаборатория весов: программирование без градиентного спуска'},
+ uk:{brand:'Лабораторія ваг',theme:'Тема',h1:'Ваги<br>без навчання',
+  lede:'Три нейромережі нижче створені й пропатчені прямо в матрицях ваг W₁, W₂, W₃ через інженерне міркування моделі: 0 епох навчання, 0 кроків зворотного поширення помилки.',
+  t1:'Автопілот + Монте-Карло (Basel III)',t2:'Мисливець за «чорними лебедями» (Echo-3, Splat+Mesh)',t3:'Мережа з нуля (розпізнавання символів)',
+  modeTitle:'Режим матриці ваг автопілота (MLP 6 → 8 → 2, 74 ваги)',
+  ppoT:'Базова мережа (після PPO)',ppoD:'Застрягла в локальному мінімумі: тисне гальмо в підлогу на льоду',
+  patchT:'Патч ваг від Argon (6,7%)',patchD:'Хірургія 5 синапсів: контркерування + випереджальне скидання',
+  mu:'Тертя льоду μ:',rerun:'Перезапустити 120 ниток Монте-Карло',
+  pd:'PD (імовірність аварії)',pdN:'Зі 120 стохастичних траєкторій',lgd:'LGD (тяжкість удару)',lgdN:'Кінетична енергія при ударі',
+  chg:'Змінено ваг',chPct:'{p}% (градієнтів: 0)',
+  simTitle:'Фізичний симулятор: 120 траєкторій Монте-Карло (пляма чорної ожеледиці + перешкода)',
+  badBad:'Блокування коліс і зрив на льоду',badOk:'Стабільний об’їзд (ваги пропатчено)',
+  lg1:'Сіра зона: пляма ожеледиці',lg2:'Червоні нитки: зрив у занос або удар (Tail Risk)',lg3:'Нейтральні нитки: вдалий об’їзд і стабілізація',
+  iceCv:'ОЖЕЛЕДИЦЯ (μ = {mu})',obst:'ПЕРЕШКОДА',
+  netTitle:'Рентген простору ваг (прихований шар → кермо і гальмо)',tag:'Гайковий ключ ШІ',
+  netHint:'Підкрути 3 ключові синапси вручну або натисни кнопку патча зверху, щоб побачити, як без перенавчання змінюється фізика пучка Монте-Карло:',
+  wPanic:'Вага W₂[H₄ → Гальмо при падінні μ]',wPanicS:'(паніка на льоду)',
+  wCounter:'Вага W₂[H₂ → Контркерування за заносом β]',wCounterS:'(стабілізація)',
+  wEarly:'Вага W₁[Дальність льоду → H₁ Випередження маневру]',
+  netIn:['Дальність льоду','Зчеплення шин μ','Кут заносу β','Дистанція ΔX','Зміщення ΔY'],
+  netHid:['H₁ (випередження)','H₂ (контркермо)','H₃ (траєкторія)','H₄ (антиблокування)'],
+  netOut:['Кермо δ','Тяга / Гальмо F'],
+  t2Title:'Потік синтетичних сцен (Gaussian Splatting + фізичний Collision Mesh)',
+  t2Desc:'Нейромережа-фільтр із прописаними вручну вагами аналізує розбіжність між візуальним гауссовим сплатом і фізичним мешем колізій, відбираючи рідкісні аварії (Tail Events) та відбраковуючи галюцинації фізики.',
+  btnTail:'Вкинути рідкісний зрив (Tail Event)',btnHall:'Вкинути галюцинацію Splat≠Mesh',
+  statsTitle:'Статистика відбору датасету (Importance Sampling)',
+  s1:'Нудна норма (відкинуто)',s1n:'Економія 96% часу GPU',s2:'Золотий Tail-Risk (у датасет)',s2n:'Рідкісні граничні сценарії (VaR 99,9%)',
+  s3:'Брак геометрії (Splat ≠ Mesh)',s3n:'Очищено від галюцинацій світу',
+  filterTitle:'Як влаштовані ваги голівки фільтрації (без навчання):',neuron:'Нейрон',
+  gate:'WEIGHT-SPACE ФІЛЬТР (390 px)',
+  binN:['ВІДКИНУТО','нудна норма'],binT:['У ДАТАСЕТ','золотий Tail-Risk, VaR 99,9%'],binH:['КАРАНТИН','галюцинація Splat ≠ Mesh'],
+  t3Title:'Намалюй цифру або обери тест',clear:'Очистити',
+  padDesc:'Матриця 8×8 пікселів подається на вхід нейромережі 64 → 8 → 6, усі 560 ваг якої написані напряму Gemini 4 Argon з чистого аркуша (0 кроків градієнтного спуску!).',
+  presetsLbl:'Швидкі тестові символи:',wZero:'Нульові ваги (0,00)',wArgon:'Ваги від Argon (з аркуша)',
+  rTitle:'Рентген 8 нейронів першого шару (рецептивні поля 8×8 у просторі ваг)',
+  rDesc:'Кожен нейрон запрограмований вручну без навчання: чорний (у темній темі білий) = додатна вага (+1,5), червоний = гальмівна вага (−1,2).',
+  answer:'Відповідь мережі:',blind:'? (16,7% — сліпа мережа)',pred:'Символ «{s}» ({p}%)',
+  feat:['F₁: Кільце (краї)','F₂: Порожній центр','F₃: Вісь по центру','F₄: Перекладина Y=3','F₅: Верхня шапка','F₆: Діагональ /','F₇: Ліва стійка вгорі','F₈: Права стійка внизу'],
+  act:'Акт:',outLayer:'Вихідний шар (імовірності):',pageTitle:'Лабораторія ваг: програмування без градієнтного спуску'},
+ en:{brand:'Weight-Space Lab',theme:'Theme',h1:'Weights<br>without training',
+  lede:'The three neural networks below were built and patched directly in the weight matrices W₁, W₂, W₃ through the model’s engineering reasoning: 0 training epochs, 0 backpropagation steps.',
+  t1:'Autopilot + Monte Carlo (Basel III)',t2:'Black-swan hunter (Echo-3, Splat+Mesh)',t3:'Network from scratch (symbol recognition)',
+  modeTitle:'Autopilot weight-matrix mode (MLP 6 → 8 → 2, 74 weights)',
+  ppoT:'Base network (after PPO)',ppoD:'Stuck in a local minimum: slams the brake on ice',
+  patchT:'Argon weight patch (6.7%)',patchD:'Surgery on 5 synapses: counter-steering + early lift-off',
+  mu:'Ice friction μ:',rerun:'Rerun 120 Monte Carlo threads',
+  pd:'PD (crash probability)',pdN:'Out of 120 stochastic trajectories',lgd:'LGD (impact severity)',lgdN:'Kinetic energy at impact',
+  chg:'Weights changed',chPct:'{p}% (gradients: 0)',
+  simTitle:'Physics simulator: 120 Monte Carlo trajectories (black-ice patch + obstacle)',
+  badBad:'Wheels locked and skid on ice',badOk:'Stable avoidance (weights patched)',
+  lg1:'Grey zone: ice patch',lg2:'Red threads: skid or impact (tail risk)',lg3:'Neutral threads: successful avoidance and stabilization',
+  iceCv:'ICE (μ = {mu})',obst:'OBSTACLE',
+  netTitle:'X-ray of weight space (hidden layer → steering and brake)',tag:'The AI’s wrench',
+  netHint:'Adjust the 3 key synapses by hand or press the patch button above to see how the Monte Carlo bundle changes without retraining:',
+  wPanic:'Weight W₂[H₄ → Brake when μ drops]',wPanicS:'(panic on ice)',
+  wCounter:'Weight W₂[H₂ → Counter-steer on slip β]',wCounterS:'(stabilization)',
+  wEarly:'Weight W₁[Ice distance → H₁ Early maneuver]',
+  netIn:['Ice distance','Tire grip μ','Slip angle β','Distance ΔX','Offset ΔY'],
+  netHid:['H₁ (early)','H₂ (counter-steer)','H₃ (trajectory)','H₄ (anti-lock)'],
+  netOut:['Steering δ','Thrust / Brake F'],
+  t2Title:'Stream of synthetic scenes (Gaussian Splatting + physical Collision Mesh)',
+  t2Desc:'A filter network with hand-written weights analyzes the gap between the visual Gaussian splat and the physical collision mesh, selecting rare crashes (tail events) and rejecting physics hallucinations.',
+  btnTail:'Inject a rare skid (tail event)',btnHall:'Inject a Splat≠Mesh hallucination',
+  statsTitle:'Dataset selection stats (importance sampling)',
+  s1:'Boring norm (discarded)',s1n:'Saves 96% of GPU time',s2:'Golden tail risk (into the dataset)',s2n:'Rare edge scenarios (VaR 99.9%)',
+  s3:'Geometry defects (Splat ≠ Mesh)',s3n:'Cleaned of world hallucinations',
+  filterTitle:'How the filter head’s weights are built (no training):',neuron:'Neuron',
+  gate:'WEIGHT-SPACE FILTER (390 px)',
+  binN:['DISCARDED','boring norm'],binT:['TO DATASET','golden tail risk, VaR 99.9%'],binH:['QUARANTINE','Splat ≠ Mesh hallucination'],
+  t3Title:'Draw a digit or pick a test',clear:'Clear',
+  padDesc:'An 8×8 pixel matrix feeds a 64 → 8 → 6 network whose 560 weights were written directly by Gemini 4 Argon from scratch (0 gradient descent steps!).',
+  presetsLbl:'Quick test symbols:',wZero:'Zero weights (0.00)',wArgon:'Argon weights (from scratch)',
+  rTitle:'X-ray of the 8 first-layer neurons (8×8 receptive fields in weight space)',
+  rDesc:'Each neuron is programmed by hand without training: black (white in dark theme) = positive weight (+1.5), red = inhibitory weight (−1.2).',
+  answer:'Network answer:',blind:'? (16.7%: blind network)',pred:'Symbol “{s}” ({p}%)',
+  feat:['F₁: Ring (edges)','F₂: Empty center','F₃: Central axis','F₄: Crossbar Y=3','F₅: Top cap','F₆: Diagonal /','F₇: Left post, top','F₈: Right post, bottom'],
+  act:'Act:',outLayer:'Output layer (probabilities):',pageTitle:'Weight-Space Lab: programming without gradient descent'}
+};
+const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US'};
+let lang=(function(){const l=(navigator.language||'ru').toLowerCase(); if(l.indexOf('uk')===0) return 'uk'; if(l.indexOf('ru')===0||l.indexOf('be')===0) return 'ru'; return 'en';})();
+const tr=k=>T[lang][k];
+const nf=(x,d)=>{const s=x.toFixed(d); return lang==='en'?s:s.replace('.',',');};
+const sg=x=>(x>=0?'+':'−')+nf(Math.abs(x),2);
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL={};
+function readPal(){const cs=getComputedStyle(document.documentElement);['ink','paper','accent','mute','panel'].forEach(k=>{PAL[k]=cs.getPropertyValue('--'+k).trim();});PAL.font=cs.getPropertyValue('--font').trim();}
+function A(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex,16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+function prep(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return c;}
+const MC_W=760,MC_H=400,NET_W=560,NET_H=210,ECHO_W=800,ECHO_H=380,OCR_W=760,OCR_H=310,PAD=240;
+const mcCanvas=document.getElementById('mcCanvas'), mcCtx=prep(mcCanvas,MC_W,MC_H);
+const netCanvas=document.getElementById('netGraphCanvas'), netCtx=prep(netCanvas,NET_W,NET_H);
+const echoCanvas=document.getElementById('echoCanvas'), echoCtx=prep(echoCanvas,ECHO_W,ECHO_H);
+const drawCanvas=document.getElementById('drawCanvas'), drawCtx=prep(drawCanvas,PAD,PAD);
+const ocrWCanvas=document.getElementById('ocrWeightsCanvas'), ocrWCtx=prep(ocrWCanvas,OCR_W,OCR_H);
+const $=id=>document.getElementById(id);
+
+let currentTab=1, carMode='ppo', iceMu=0.14, wPanicBrake=-1.85, wCounterSteer=0.10, wEarlyLane=0.15;
+let trajectories=[], simBad=true, lastMetrics={pd:0,lgd:0,cvar:0};
+
+function switchTab(i){
+  currentTab=i;
+  for(let k=1;k<=3;k++){
+    $('tab'+k).classList.toggle('on',k===i);
+    const b=$('tabBtn'+k); b.classList.toggle('on',k===i); b.setAttribute('aria-selected',k===i?'true':'false');
+  }
+  if(i===1){drawMonteCarloScene();drawNetGraph();} else if(i===3){renderDrawPad();runOcrForward();}
+}
+function setCarMode(mode){
+  carMode=mode;
+  const bp=$('btnPpoMode'), bq=$('btnPatchedMode');
+  if(mode==='ppo'){wPanicBrake=-1.85;wCounterSteer=0.10;wEarlyLane=0.15;}
+  else{wPanicBrake=0.25;wCounterSteer=1.85;wEarlyLane=1.65;}
+  bp.classList.toggle('on',mode==='ppo'); bq.classList.toggle('on',mode!=='ppo');
+  syncWeightSliders(); runMonteCarloBatch();
+}
+function syncWeightSliders(){
+  $('wPanicSlider').value=wPanicBrake; $('wCounterSteerSlider').value=wCounterSteer; $('wEarlyLaneSlider').value=wEarlyLane;
+  updateWeightLabels();
+}
+function updateWeightLabels(){
+  $('wPanicVal').textContent=sg(wPanicBrake); $('wCounterSteerVal').textContent=sg(wCounterSteer); $('wEarlyLaneVal').textContent=sg(wEarlyLane);
+  let changed=0;
+  if(Math.abs(wPanicBrake-(-1.85))>0.05) changed+=2;
+  if(Math.abs(wCounterSteer-0.10)>0.05) changed+=2;
+  if(Math.abs(wEarlyLane-0.15)>0.05) changed+=1;
+  $('metricChangedWeights').textContent=changed+' / 74';
+  $('metricChangedPct').textContent=tr('chPct').replace('{p}',nf((changed/74)*100,1));
+}
+function onManualWeightEdit(){
+  wPanicBrake=parseFloat($('wPanicSlider').value); wCounterSteer=parseFloat($('wCounterSteerSlider').value); wEarlyLane=parseFloat($('wEarlyLaneSlider').value);
+  updateWeightLabels(); runMonteCarloBatch();
+}
+function onCarParamChange(){
+  iceMu=parseFloat($('iceMuSlider').value); $('iceMuVal').textContent=nf(iceMu,2); runMonteCarloBatch();
+}
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function runMonteCarloBatch() {
+      trajectories = [];
+      const N = 120;
+      const iceX1 = 230, iceX2 = 470, iceY1 = 95, iceY2 = 305;
+      const obsX = 495, obsY = 200, obsR = 34;
+
+      let crashes = 0;
+      let severities = [];
+
+      for (let i = 0; i < N; i++) {
+        const rng = mulberry32(1000 + i * 37 + Math.round(iceMu * 100));
+        let x = 45;
+        let y = 200 + (rng() - 0.5) * 44;
+        let vx = 4.6 + (rng() - 0.5) * 0.7;
+        let vy = (rng() - 0.5) * 0.35;
+        let yawSlip = (rng() - 0.5) * 0.18;
+
+        const pts = [];
+        let crashed = false;
+        let maxSeverity = 0;
+
+        for (let step = 0; step < 175; step++) {
+          pts.push({ x, y });
+
+          const onIce = (x >= iceX1 && x <= iceX2 && y >= iceY1 && y <= iceY2);
+          const mu = onIce ? iceMu : 0.85;
+
+          const dxObs = obsX - x;
+          const dyObs = obsY - y;
+          const distObs = Math.hypot(dxObs, dyObs);
+
+          // Check collision with obstacle or road guardrails
+          if (distObs < obsR + 8) {
+            crashed = true;
+            const speed = Math.hypot(vx, vy);
+            maxSeverity = Math.min(100, (speed / 5.2) * 95 + 10);
+            break;
+          }
+          if (y < 42 || y > 358) {
+            crashed = true;
+            const speed = Math.hypot(vx, vy);
+            maxSeverity = Math.min(100, (speed / 5.2) * 78 + 12);
+            break;
+          }
+          if (x > 735) break;
+
+          // --- NEURAL NETWORK FORWARD PASS (MLP 6 -> 8 -> 2) ---
+          // Hidden unit H1: Early lane-change detector before ice + obstacle ahead
+          const h1 = Math.tanh((dxObs > 0 && dxObs < 420 ? 1.0 : 0.0) * wEarlyLane - (y - 200) * 0.015);
+          // Hidden unit H2: Slip / Yaw-rate counter-steering neuron
+          const h2 = Math.tanh(-yawSlip * wCounterSteer);
+          // Hidden unit H4: Panic brake on low mu
+          const h4 = onIce ? wPanicBrake : 0.0;
+
+          // If panic braking occurs on ice, tires lock up (effective lateral grip drops by 75% and random spin amplifies!)
+          const tireLockFactor = (onIce && h4 < -0.5) ? Math.min(0.88, Math.abs(h4) * 0.45) : 0.0;
+          const effectiveLateralGrip = mu * (1.0 - tireLockFactor);
+
+          // Desired lateral evasion direction (steer around obstacle toward upper or lower clear lane)
+          const evadeDir = (y <= obsY) ? -1.0 : 1.0;
+          const latePanicSteer = (dxObs > -10 && dxObs < 180 && Math.abs(dyObs) < 72) ? evadeDir * 1.45 : 0.0;
+          const earlySmoothSteer = (dxObs > 60 && dxObs < 430 && Math.abs(dyObs) < 68) ? evadeDir * h1 * 0.95 : 0.0;
+
+          // Return-to-lane after passing obstacle
+          const recoverySteer = (x > obsX + 35) ? ((135 * evadeDir + 200) - y) * 0.022 : 0.0;
+
+          const steerCmd = earlySmoothSteer + latePanicSteer + h2 * 1.2 + recoverySteer;
+
+          // Lateral acceleration bounded by tire grip and lockup spin
+          const noiseForce = (rng() - 0.5) * (onIce ? 0.24 : 0.05);
+          if (tireLockFactor > 0.35) {
+            // Locked wheels on ice: severe yaw instability + sliding straight into obstacle or wall
+            yawSlip += (latePanicSteer * 0.16 + noiseForce * 0.65);
+            vy += yawSlip * 0.22 + noiseForce;
+          } else {
+            // Controlled rolling tires with counter-steer damping
+            yawSlip = yawSlip * (1.0 - 0.25 * wCounterSteer) + noiseForce * 0.15;
+            const ay = Math.max(-effectiveLateralGrip * 0.62, Math.min(effectiveLateralGrip * 0.62, steerCmd * effectiveLateralGrip * 0.48));
+            vy = vy * 0.88 + ay + yawSlip * 0.08;
+          }
+
+          vx = Math.max(3.1, Math.min(5.1, vx + (onIce ? h4 * 0.015 : 0.02)));
+          x += vx;
+          y += vy;
+        }
+
+        if (crashed) {
+          crashes++;
+          severities.push(maxSeverity);
+        } else {
+          severities.push(0);
+        }
+        trajectories.push({ pts, crashed, severity: maxSeverity });
+      }
+
+      // Compute Basel III metrics
+      const pd = (crashes / N) * 100;
+      const crashSevs = severities.filter(s => s > 0);
+      const lgd = crashSevs.length > 0 ? (crashSevs.reduce((a, b) => a + b, 0) / crashSevs.length) : 0.0;
+      const sortedSev = [...severities].sort((a, b) => b - a);
+      const top5 = sortedSev.slice(0, Math.max(1, Math.floor(N * 0.05)));
+      const cvar = top5.reduce((a, b) => a + b, 0) / top5.length;
+      lastMetrics = { pd, lgd, cvar }; simBad = pd >= 10;
+      showMetrics();
+      drawMonteCarloScene();
+      drawNetGraph();
+    }
+
+    function showMetrics() {
+      const { pd, lgd, cvar } = lastMetrics;
+      $('metricPD').textContent = nf(pd, 1) + '%';
+      $('metricLGD').textContent = nf(lgd, 1) + '%';
+      $('metricCVaR').textContent = nf(cvar, 1);
+      ['metricPD', 'metricLGD', 'metricCVaR'].forEach(id => $(id).classList.toggle('bad', pd >= 10));
+      const b = $('simStatusBadge');
+      b.className = 'badge ' + (simBad ? 'bad' : 'ok');
+      b.textContent = simBad ? tr('badBad') : tr('badOk');
+    }
+
+    function drawMonteCarloScene() {
+      const W = MC_W, H = MC_H, c = mcCtx;
+      c.clearRect(0, 0, W, H);
+      c.strokeStyle = A(PAL.ink, 0.07); c.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 0; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      c.strokeStyle = PAL.ink; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(0, 38); c.lineTo(W, 38); c.moveTo(0, 362); c.lineTo(W, 362); c.stroke();
+      c.strokeStyle = A(PAL.ink, 0.3); c.setLineDash([14, 14]); c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(0, 145); c.lineTo(W, 145); c.moveTo(0, 255); c.lineTo(W, 255); c.stroke();
+      c.setLineDash([]);
+      // ice patch
+      c.fillStyle = A(PAL.ink, 0.07); c.strokeStyle = A(PAL.ink, 0.55); c.lineWidth = 1.5; c.setLineDash([6, 5]);
+      c.beginPath(); if (c.roundRect) c.roundRect(230, 95, 240, 210, 14); else c.rect(230, 95, 240, 210);
+      c.fill(); c.stroke(); c.setLineDash([]);
+      c.fillStyle = PAL.ink; c.font = `800 13px ${PAL.font}`; c.textAlign = 'left';
+      c.fillText(tr('iceCv').replace('{mu}', nf(iceMu, 2)), 244, 116);
+      for (let i = 0; i < trajectories.length; i++) {
+        const tr_ = trajectories[i];
+        if (tr_.pts.length < 2) continue;
+        c.beginPath(); c.moveTo(tr_.pts[0].x, tr_.pts[0].y);
+        for (let j = 1; j < tr_.pts.length; j++) c.lineTo(tr_.pts[j].x, tr_.pts[j].y);
+        c.strokeStyle = tr_.crashed ? A(PAL.accent, 0.34) : A(PAL.ink, 0.30); c.lineWidth = 1.3; c.stroke();
+        if (tr_.crashed) {
+          const last = tr_.pts[tr_.pts.length - 1];
+          c.fillStyle = PAL.accent; c.beginPath(); c.arc(last.x, last.y, 2.8, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.fillStyle = A(PAL.accent, 0.18); c.strokeStyle = PAL.accent; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(495, 200, 34, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = PAL.ink; c.font = `800 12px ${PAL.font}`; c.textAlign = 'center';
+      c.fillText(tr('obst'), 495, 152); c.textAlign = 'left';
+      c.fillStyle = PAL.ink; c.fillRect(26, 190, 28, 20);
+      c.fillStyle = PAL.accent; c.fillRect(48, 193, 5, 14);
+    }
+
+    function drawNetGraph() {
+      const W = NET_W, H = NET_H, c = netCtx;
+      c.clearRect(0, 0, W, H);
+      const yIn = [32, 74, 116, 158, 192], yHid = [36, 86, 136, 184], yOut = [70, 154];
+      const inL = tr('netIn'), hidL = tr('netHid'), outL = tr('netOut');
+      const xIn = 135, xHid = 290, xOut = 440;
+      c.lineWidth = 1; c.strokeStyle = A(PAL.ink, 0.16);
+      for (const a of yIn) for (const b of yHid) { c.beginPath(); c.moveTo(xIn, a); c.lineTo(xHid, b); c.stroke(); }
+      for (const b of yHid) for (const o of yOut) { c.beginPath(); c.moveTo(xHid, b); c.lineTo(xOut, o); c.stroke(); }
+      const path = (ya, yh, yo, col, w, dash) => {
+        c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash);
+        c.beginPath(); c.moveTo(xIn, ya); c.lineTo(xHid, yh); c.lineTo(xOut, yo); c.stroke(); c.setLineDash([]);
+      };
+      path(yIn[0], yHid[0], yOut[0], PAL.ink, Math.max(1.5, Math.abs(wEarlyLane) * 2.2), []);
+      path(yIn[2], yHid[1], yOut[0], PAL.ink, Math.max(1.5, Math.abs(wCounterSteer) * 2.2), [9, 5]);
+      path(yIn[1], yHid[3], yOut[1], wPanicBrake < -0.5 ? PAL.accent : PAL.ink, Math.max(1.5, Math.abs(wPanicBrake) * 2.0), [2, 5]);
+      c.font = `500 12px ${PAL.font}`;
+      yIn.forEach((y, i) => {
+        c.fillStyle = PAL.panel; c.strokeStyle = PAL.mute; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(xIn, y, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = PAL.ink; c.textAlign = 'right'; c.fillText(inL[i], xIn - 12, y + 4);
+      });
+      yHid.forEach((y, i) => {
+        c.fillStyle = PAL.panel; c.strokeStyle = PAL.ink; c.lineWidth = 2;
+        c.beginPath(); c.arc(xHid, y, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = PAL.ink; c.textAlign = 'center'; c.fillText(hidL[i], xHid, y - 14);
+      });
+      yOut.forEach((y, i) => {
+        c.fillStyle = PAL.accent; c.beginPath(); c.arc(xOut, y, 9, 0, Math.PI * 2); c.fill();
+        c.fillStyle = PAL.ink; c.textAlign = 'left'; c.fillText(outL[i], xOut + 14, y + 4);
+      });
+    }
+
+    // ---------------- experiment 2 ----------------
+    let synthPackets = [];
+    let countNormal = 1420, countTail = 28, countAnomaly = 14;
+    function updateStats() {
+      const loc = LOC[lang];
+      $('statNormalCount').textContent = countNormal.toLocaleString(loc);
+      $('statTailCount').textContent = countTail.toLocaleString(loc);
+      $('statAnomalyCount').textContent = countAnomaly.toLocaleString(loc);
+    }
+    function spawnSyntheticEvent(forcedType) {
+      const r = Math.random();
+      const type = forcedType || (r < 0.76 ? 'normal' : (r < 0.90 ? 'tail' : 'hallucination'));
+      synthPackets.push({ x: 40, y: 190 + (Math.random() - 0.5) * 90, type, splatOffset: type === 'hallucination' ? 28 : 2, ttc: type === 'tail' ? 0.65 : 4.2, classified: false });
+    }
+    function updateEchoLoop() {
+      if (currentTab === 2) {
+        if (!reduceMotion && Math.random() < 0.08) spawnSyntheticEvent();
+        const W = ECHO_W, H = ECHO_H, c = echoCtx;
+        c.clearRect(0, 0, W, H);
+        const gateX = 390;
+        c.strokeStyle = PAL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(gateX, 20); c.lineTo(gateX, H - 20); c.stroke();
+        c.fillStyle = PAL.ink; c.font = `800 12px ${PAL.font}`; c.textAlign = 'center';
+        c.fillText(tr('gate'), gateX, 14); c.textAlign = 'left';
+        const bins = [
+          { y: 80, l: tr('binN'), col: PAL.mute, w: 1.5 },
+          { y: 190, l: tr('binT'), col: PAL.ink, w: 3 },
+          { y: 300, l: tr('binH'), col: PAL.accent, w: 1.5 }
+        ];
+        for (const b of bins) {
+          c.strokeStyle = b.col; c.lineWidth = b.w; c.strokeRect(530, b.y - 28, 250, 56);
+          c.fillStyle = b.col; c.font = `800 13px ${PAL.font}`; c.fillText(b.l[0], 542, b.y - 4);
+          c.font = `400 12px ${PAL.font}`; c.fillText(b.l[1], 542, b.y + 15);
+        }
+        for (let i = synthPackets.length - 1; i >= 0; i--) {
+          const p = synthPackets[i];
+          p.x += 4.2;
+          if (p.x > gateX && !p.classified) {
+            p.classified = true;
+            if (p.type === 'normal') countNormal++; else if (p.type === 'tail') countTail++; else countAnomaly++;
+            updateStats();
+          }
+          if (p.x > gateX) {
+            const targetY = p.type === 'normal' ? 80 : (p.type === 'tail' ? 190 : 300);
+            p.y += (targetY - p.y) * 0.12;
+          }
+          c.strokeStyle = p.type === 'tail' ? PAL.ink : PAL.mute; c.lineWidth = p.type === 'tail' ? 2.2 : 1.5;
+          c.strokeRect(p.x - 12, p.y - 10, 24, 20);
+          c.fillStyle = p.type === 'hallucination' ? A(PAL.accent, 0.65) : (p.type === 'tail' ? A(PAL.ink, 0.32) : A(PAL.ink, 0.16));
+          c.beginPath(); c.arc(p.x + p.splatOffset * 0.5, p.y - p.splatOffset * 0.4, 12, 0, Math.PI * 2); c.fill();
+          if (p.x > 520) synthPackets.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(updateEchoLoop);
+    }
+
+    // ---------------- experiment 3 ----------------
+    let grid8x8 = new Array(64).fill(0);
+    let useArgonWeights = true;
+    let isDrawing = false;
+
+    const PRESETS = [
+      // 0
+      [
+        0,0,1,1,1,1,0,0,
+        0,1,1,0,0,1,1,0,
+        0,1,0,0,0,0,1,0,
+        0,1,0,0,0,0,1,0,
+        0,1,0,0,0,0,1,0,
+        0,1,0,0,0,0,1,0,
+        0,1,1,0,0,1,1,0,
+        0,0,1,1,1,1,0,0
+      ],
+      // 1
+      [
+        0,0,0,1,1,0,0,0,
+        0,0,1,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,1,1,1,1,0,0
+      ],
+      // 4
+      [
+        0,1,0,0,0,1,0,0,
+        0,1,0,0,0,1,0,0,
+        0,1,0,0,0,1,0,0,
+        0,1,1,1,1,1,1,0,
+        0,0,0,0,0,1,0,0,
+        0,0,0,0,0,1,0,0,
+        0,0,0,0,0,1,0,0,
+        0,0,0,0,0,1,0,0
+      ],
+      // 7
+      [
+        0,1,1,1,1,1,1,0,
+        0,0,0,0,0,1,1,0,
+        0,0,0,0,1,1,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,0,0,0,0,
+        0,0,1,1,0,0,0,0,
+        0,0,1,0,0,0,0,0,
+        0,0,1,0,0,0,0,0
+      ],
+      // 8
+      [
+        0,0,1,1,1,1,0,0,
+        0,1,1,0,0,1,1,0,
+        0,1,1,0,0,1,1,0,
+        0,0,1,1,1,1,0,0,
+        0,1,1,0,0,1,1,0,
+        0,1,1,0,0,1,1,0,
+        0,1,1,0,0,1,1,0,
+        0,0,1,1,1,1,0,0
+      ],
+      // +
+      [
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0,
+        0,0,0,1,1,0,0,0
+      ]
+    ];
+
+    const SYMBOL_NAMES = ['0', '1', '4', '7', '8', '+'];
+
+
+    const HANDCRAFTED_W1 = (function() {
+      const W1 = Array.from({ length: 8 }, () => new Array(64).fill(0));
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const idx = r * 8 + c;
+          // F1: Outer ring detector
+          if ((r === 0 || r === 7) && c >= 2 && c <= 5) W1[0][idx] = 1.2;
+          if ((c === 1 || c === 6) && r >= 1 && r <= 6) W1[0][idx] = 1.1;
+          // F2: Empty center detector (positive on center, used with negative/positive wiring)
+          if (r >= 3 && r <= 4 && c >= 2 && c <= 5) W1[1][idx] = 1.6;
+          // F3: Central vertical spine
+          if (c >= 3 && c <= 4) W1[2][idx] = 1.3;
+          else if (c <= 1 || c >= 6) W1[2][idx] = -0.8;
+          // F4: Middle horizontal crossbar
+          if (r >= 3 && r <= 4) W1[3][idx] = 1.4;
+          // F5: Top horizontal bar
+          if (r === 0 && c >= 1 && c <= 6) W1[4][idx] = 1.8;
+          // F6: Forward slash diagonal for '7'
+          if (Math.abs((7 - r) - c) <= 1 && r >= 1) W1[5][idx] = 1.3;
+          // F7: Upper-left vertical stem (for '4')
+          if (r <= 3 && c === 1) W1[6][idx] = 1.9;
+          // F8: Full right vertical stem (for '4')
+          if (c === 5) W1[7][idx] = 1.5;
+        }
+      }
+      return W1;
+    })();
+
+    // Layer 2: 6 symbol classes x 8 features
+    const HANDCRAFTED_W2 = [
+      // '0': strong outer ring (+F1), empty middle (-F2, -F4)
+      [ 1.8, -2.2, -1.2, -1.5,  0.4, -0.8,  0.2,  0.2],
+      // '1': strong central vertical spine (+F3), no outer ring (-F1), no full crossbar (-F4)
+      [-1.6,  0.8,  2.4, -1.4, -0.6, -0.4, -1.2, -1.2],
+      // '4': middle bar (+F4), upper-left stem (+F7), right stem (+F8), no top bar (-F5)
+      [-0.8,  0.4, -0.8,  1.6, -1.8, -0.8,  2.2,  2.0],
+      // '7': top bar (+F5), diagonal (+F6), no bottom/left ring (-F1)
+      [-1.2, -0.3, -0.4, -0.8,  2.4,  2.1, -1.5, -0.6],
+      // '8': outer ring (+F1) AND filled middle waist (+F2, +F4)
+      [ 1.7,  1.9, -0.8,  1.1,  0.5, -0.6,  0.3,  0.3],
+      // '+': central vertical spine (+F3) AND middle horizontal bar (+F4), no outer ring (-F1)
+      [-2.0,  1.4,  1.9,  2.2, -1.5, -1.0, -1.2, -1.2]
+    ];
+
+    function loadPresetSymbol(idx) { grid8x8 = [...PRESETS[idx]]; renderDrawPad(); runOcrForward(); }
+    function clearDrawPad() { grid8x8.fill(0); renderDrawPad(); runOcrForward(); }
+    function toggleOcrWeights(enabled) {
+      useArgonWeights = enabled;
+      $('btnZeroWeights').classList.toggle('on', !enabled);
+      $('btnArgonWeights').classList.toggle('on', enabled);
+      runOcrForward();
+    }
+    function paintAtEvent(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const c = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
+      const r = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
+      if (r >= 0 && r < 8 && c >= 0 && c < 8) { grid8x8[r * 8 + c] = 1.0; renderDrawPad(); runOcrForward(); }
+    }
+    drawCanvas.addEventListener('pointerdown', e => { isDrawing = true; try { drawCanvas.setPointerCapture(e.pointerId); } catch (_) {} paintAtEvent(e); e.preventDefault(); });
+    drawCanvas.addEventListener('pointermove', e => { if (isDrawing) { paintAtEvent(e); e.preventDefault(); } });
+    ['pointerup', 'pointercancel'].forEach(ev => drawCanvas.addEventListener(ev, () => { isDrawing = false; }));
+
+    function renderDrawPad() {
+      const cell = PAD / 8, c = drawCtx;
+      c.clearRect(0, 0, PAD, PAD);
+      for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {
+        c.fillStyle = grid8x8[r * 8 + q] > 0.5 ? PAL.accent : A(PAL.ink, 0.08);
+        c.fillRect(q * cell + 1, r * cell + 1, cell - 2, cell - 2);
+      }
+    }
+
+    function runOcrForward() {
+      const h = new Array(8).fill(0);
+      for (let k = 0; k < 8; k++) {
+        let sum = 0;
+        for (let i = 0; i < 64; i++) sum += grid8x8[i] * (useArgonWeights ? HANDCRAFTED_W1[k][i] : 0.0);
+        h[k] = Math.tanh(sum * 0.25);
+      }
+      const logits = new Array(6).fill(0);
+      for (let cl = 0; cl < 6; cl++) {
+        let sum = 0;
+        for (let k = 0; k < 8; k++) sum += h[k] * (useArgonWeights ? HANDCRAFTED_W2[cl][k] : 0.0);
+        logits[cl] = sum;
+      }
+      const maxL = Math.max(...logits);
+      const exps = logits.map(l => Math.exp((l - maxL) * 2.2));
+      const sumExp = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sumExp);
+      let bestIdx = 0;
+      for (let i = 1; i < 6; i++) if (probs[i] > probs[bestIdx]) bestIdx = i;
+
+      const predEl = $('ocrPredLabel');
+      if (!useArgonWeights) { predEl.textContent = tr('blind'); predEl.classList.add('bad'); }
+      else { predEl.textContent = tr('pred').replace('{s}', SYMBOL_NAMES[bestIdx]).replace('{p}', (probs[bestIdx] * 100).toFixed(0)); predEl.classList.remove('bad'); }
+
+      const c = ocrWCtx, W = OCR_W, H = OCR_H, feat = tr('feat');
+      c.clearRect(0, 0, W, H);
+      for (let k = 0; k < 8; k++) {
+        const col = k % 4, row = Math.floor(k / 4), bx = 18 + col * 118, by = 24 + row * 142;
+        c.fillStyle = PAL.ink; c.font = `800 11px ${PAL.font}`; c.textAlign = 'left';
+        c.fillText(feat[k], bx, by - 7);
+        const cell = 11;
+        for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {
+          const w = useArgonWeights ? HANDCRAFTED_W1[k][r * 8 + q] : 0;
+          if (w > 0.1) c.fillStyle = A(PAL.ink, Math.min(1, w / 2));
+          else if (w < -0.1) c.fillStyle = A(PAL.accent, Math.min(1, Math.abs(w) / 2));
+          else c.fillStyle = A(PAL.ink, 0.08);
+          c.fillRect(bx + q * cell, by + r * cell, cell - 1, cell - 1);
+        }
+        c.fillStyle = h[k] >= 0 ? PAL.ink : PAL.accent; c.font = `800 12px ${PAL.font}`;
+        c.fillText(tr('act') + ' ' + sg(h[k]), bx, by + 104);
+      }
+      const rx = 505;
+      c.fillStyle = PAL.ink; c.font = `800 13px ${PAL.font}`;
+      c.fillText(tr('outLayer'), rx, 26);
+      for (let cl = 0; cl < 6; cl++) {
+        const py = 52 + cl * 42;
+        c.fillStyle = PAL.ink; c.font = `800 14px ${PAL.font}`; c.fillText('[ ' + SYMBOL_NAMES[cl] + ' ]', rx, py + 15);
+        c.fillStyle = A(PAL.ink, 0.08); c.fillRect(rx + 52, py, 145, 20);
+        c.fillStyle = (cl === bestIdx && useArgonWeights) ? PAL.ink : PAL.accent;
+        c.fillRect(rx + 52, py, Math.round(145 * probs[cl]), 20);
+        c.fillStyle = PAL.ink; c.font = `800 12px ${PAL.font}`;
+        c.fillText(nf(probs[cl] * 100, 1) + '%', rx + 204, py + 15);
+      }
+    }
+
+    function redrawAll() { drawMonteCarloScene(); drawNetGraph(); renderDrawPad(); runOcrForward(); }
+    function applyLang() {
+      document.documentElement.lang = lang; document.title = tr('pageTitle');
+      document.querySelectorAll('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (typeof T[lang][k] === 'string') el.innerHTML = T[lang][k]; });
+      document.querySelectorAll('[data-lang]').forEach(b => { const on = b.getAttribute('data-lang') === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $('iceMuVal').textContent = nf(iceMu, 2);
+      updateWeightLabels(); showMetrics(); updateStats(); redrawAll();
+    }
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.getAttribute('data-lang'); applyLang(); }));
+    $('theme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark'); readPal(); redrawAll();
+    });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(() => { readPal(); redrawAll(); }, 0));
+
+    // Initialize everything on load
+    readPal();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readPal(); redrawAll(); });
+    syncWeightSliders();
+    runMonteCarloBatch();
+    loadPresetSymbol(4); // '8'
+    applyLang();
+    requestAnimationFrame(updateEchoLoop);
+</script>
+</body>
+</html>

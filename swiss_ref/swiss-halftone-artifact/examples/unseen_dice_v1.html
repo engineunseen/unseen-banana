@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unseen Dice</title>
+<meta name="description" content="Unseen Dice: a visual stand for testing computer vision on dice towers, plus a Monte Carlo experiment on shared-cause risk. By UNSEEN ENGINE.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Unseen Dice">
+<meta property="og:description" content="Can a vision model count the dice and add up the front faces? A research stand by UNSEEN ENGINE.">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F4F2;--ink:#000;--mute:#6B6B69;--sub:#3B3B39;--accent:#F0402A;--panel:#E8E8E5;--ring:rgba(0,0,0,.3);--font:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;box-sizing:border-box}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#141414;--ink:#F4F4F2;--mute:#9A9A97;--panel:#1f1f1f;--ring:rgba(244,244,242,.3);--sub:#D2D2CE}}
+:root[data-theme="dark"]{--paper:#141414;--ink:#F4F4F2;--mute:#9A9A97;--panel:#1f1f1f;--ring:rgba(244,244,242,.3);--sub:#D2D2CE}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--paper);color:var(--ink);font:17px/1.4 var(--font)}
+canvas#c{position:fixed;left:0;right:0;bottom:0;top:var(--hh,52px);width:100%;height:calc(100% - var(--hh,52px));touch-action:none;display:block}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);border-bottom:2px solid var(--ink);padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.brand{font-weight:800;font-size:clamp(16px,4.4vw,22px);letter-spacing:-.03em;line-height:1}
+.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{font-size:15px;padding:6px 10px}
+button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:10px 14px;cursor:pointer;line-height:1.1;user-select:none;-webkit-user-select:none}
+button:hover,button.on{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.btn-red{background:var(--accent);border-color:var(--accent);color:#fff}.btn-red:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pn{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:52vh;overflow:auto;background:var(--paper);border-top:2px solid var(--ink);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.pn.h{display:none}
+@media (min-width:980px){.pn{top:var(--hh,52px);max-height:none;width:360px;right:auto;border-top:0}.pn.l{left:0;border-right:2px solid var(--ink)}.pn.r{left:auto;right:0;width:440px;border-left:2px solid var(--ink)}}
+h2.gl,.head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+h2.gl{border-top:2px solid var(--ink);padding-top:10px;margin-top:10px}
+.head{border-top:2px solid var(--ink);padding-top:10px;margin-top:10px}
+.sub{margin:0;color:var(--mute);font-size:15px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.kpi{border-top:2px solid var(--ink);padding:10px 0 12px;min-width:0}
+.kn{font-size:clamp(40px,11vw,72px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kn.s{font-size:clamp(26px,6vw,34px)}
+.kl{font-size:15px;font-weight:500;margin-top:8px;line-height:1.2}
+.sl{display:flex;flex-direction:column;gap:4px}
+.sl-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:500}
+.sl-h output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+input[type=color]{width:34px;height:28px;padding:0;border:2px solid var(--ink);border-radius:0;background:none}
+select{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:6px}
+option{background:var(--paper);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:grid;grid-template-columns:24px 1fr 14px 34px 66px;gap:8px;align-items:center;margin:4px 0;font-size:15px}
+.row b{color:var(--mute);font-weight:500;text-align:right}
+.row select{padding:3px;font-size:14px}
+canvas.plot{display:block;width:100%;background:var(--panel);border:2px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}
+.sw{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}.sw.g{background:var(--ring)}.sw.r{background:var(--accent)}
+.ln{display:inline-block;width:22px;border-top:3px solid var(--ink);vertical-align:middle;margin-right:7px}
+.dn{display:flex;gap:16px;align-items:center}.dn canvas{width:140px;height:140px;flex:none}#dl{font-size:15px}
+#st,#mst{color:var(--mute);font-size:15px;min-height:1.2em}
+#ft{margin-top:14px;color:var(--mute);font-size:13px}
+
+header{border-bottom:0;gap:6px 12px}
+.bl{display:flex;align-items:center;gap:9px;order:1}
+.logo{width:26px;height:26px;display:block}
+.brand{text-transform:uppercase;letter-spacing:-.02em}
+.vb{font-size:12px;font-weight:500;border:1.5px solid var(--ink);padding:1px 6px;line-height:1.3}
+.nav{order:3;width:100%;display:flex;gap:18px}
+.tools{order:2;margin-left:auto}
+.nav button{border:0;border-bottom:3px solid transparent;background:none;padding:4px 0;font-weight:500}
+.nav button:hover{background:none;color:var(--ink);border-bottom-color:var(--ring)}
+.nav button.on{background:none;color:var(--ink);border-bottom-color:var(--accent)}
+@media (min-width:760px){.nav{order:2;width:auto;flex:1;margin-left:28px}.tools{order:3}}
+.pn{border-top:1px solid var(--ring)}
+@media (min-width:980px){.pn{border-top:0}.pn.l{border-right:1px solid var(--ring)}.pn.r{border-left:1px solid var(--ring)}}
+.intro{display:flex;gap:14px;align-items:center}.intro .sub{flex:1}
+.dec{width:110px;height:78px;flex:none}
+.xl{width:100%;font-size:22px;font-weight:800;padding:18px 14px}
+.two{display:grid;grid-template-columns:1fr 1fr}.grow{flex:1}
+.kpis.m .kn{font-size:clamp(36px,9vw,52px)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sm{font-size:13px;padding:4px 8px}
+.pgw{height:4px;background:var(--panel)}#pg{height:100%;width:0;background:var(--accent)}
+#hl{position:fixed;z-index:6;top:calc(var(--hh,52px) + 8px);left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 24px));max-height:70vh;overflow:auto;background:var(--paper);border:2px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:10px}
+#hl.h{display:none}#hl p{margin:0;font-size:15px}
+.top{position:relative;display:flex;flex-direction:column;gap:12px}
+.top>*{position:relative}
+.top>canvas.bgd{position:absolute;left:0;top:0;width:calc(100% + 16px);height:100%;pointer-events:none;z-index:0}
+.top .sub{color:var(--sub)}.sub2{color:var(--mute);font-size:13px;margin-top:2px;min-height:1.2em}
+.nw{flex-wrap:nowrap}.nw #is{flex:1;min-width:0}.nw #mrs{flex:none;padding:10px 12px;font-size:15px}
+#scb button{flex:1;min-width:0;padding:10px 6px;font-size:15px}.top .sub2{color:var(--sub)}
+#hl a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+#hl{gap:14px}#hl section{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--ink);padding-top:10px}
+#hl h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.015em}#hx{align-self:flex-end}
+@media (min-width:980px){#hl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 34px;width:min(1040px,calc(100% - 48px));padding:24px 28px 28px;max-height:78vh}
+ #hx{grid-column:1/-1;justify-self:end}#hl p{font-size:16px;line-height:1.5}.ab{grid-column:1/-1}.ab p{max-width:72ch}}
+@media (min-width:1600px){.pn{width:400px}.pn.r{width:500px}}
+.three{grid-template-columns:1fr 1fr 1fr}.three button{padding:10px 6px}
+</style>
+</head>
+<body>
+<header id="hd"><div class="bl"><img class="logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAALR0lEQVR42u2da5AcVRXHf+d29zx2so/ZjUlMQhITQkIMqBiwQAEptCzUUIoG46PElPgsSvGTVVKKqOgHtajS8oloNKXExBfyKHwgRBEVE0UErECMSUHckN2dzT4yr+6+xw/dm5BkN0AyMzsm91T1zs5MT8+d8z/nf8653fe08Cyi4AnEyTNh/8r5q+KwekktjC4yRhahOoc4yiOcWqKgxq+Kkb2o7sp4/v3WyH0ztw/8GdVJdDe5yDGOL4AI2IfOPrtwWuW/79Q4usqi53YIgaoSKUTJvqekCOCTaNkIVJTIiNlmPW/DcE9xwxkP7hhVMIDKFGqSKZRvBCzAwOl97zAaX19AzwhVKStYiNMPiiYgyakIgB5SrGqiTK9DICvCAWSnNcFnZz4xsP5InR4TgE3gXQnxw2ctKM6tjH+9Q+O1NVUqlljkoLIFJ1OBYlFszuDnRCiL+dlAd+4Dy7f1D05GSTKZ8nefftqSLh39eQecVbIap1RknHqfJxBgi0b8MvL4qOTevGjH3scmdHwUABMusnvprMWdtnZvFl0wagkFAqfOEwBCCWcYCULor+bzl859dO+/ngmCAbg+fRy+eGFP3tbvyKALRiyRU34DArUQjKtGgfDCTKV6R//i2bPWgE2Dc/Ln0yCC2PJTIzd3o2eOWUKTBHgnjcmW/DGr0QzRxVZq69PALQBG1ySBoX/prLW96FuHrTrLb4IY8IetRn3oZXuXFK8WiHUNnijIvhUrClrd82gWPa2qqAu4zQvMWaAOg7UZsnzBP0f2GwGN60+/qygsqCqxU35TqcjUwPYamZUr814BNZvWrPFE46trqiouv28JG1VUVS3rdMWKjAyumH2erVQfsKhxBVbrKuhAhFD8S009ii/rEDwmKZOdNI2KbE4Q0fj1vkTR+faUnU6bNg+QWBXQ84yIvCjSpBJ2qmmdE4SJzpcYrJ0TJW7h+L91FCQRgMoco6p5R0DTRkam8dMNIuB5R78ex0ycKZpW8bxkjIfpQZPxTYP4DVd+vY4drRxVh5vuAmSyEEXT6PuCjoyitTgh3NQeJCNIT3fy3Nr/UwCMQctlguXnkF/3YQjrCSCZDPHOHZTXfxM7+DSmrydhwVZbnGfQ0QPk136A4BXnQ6120Ftr99xN7faNkAuQzk6IWuet0r+oq26EQBvg2loaJrf67fSs/9FRb0c7dzL++Ruo3nYreBbp7obIgrbI4nwfu7dE8Ye/JLd69VFvV++6nfEvfIbw4a2Yng7I5prurUpS/TY0vBPWk4HXasljHEEU4S9eTM93vk/xp78heOkrsXtLaFiDIGhdAS6g42PJuKrVZGxxBNaSe/1q+n73AF033oRke7GDpeQU1WTxrJHzEk0Jwr5/aPPSR2shjsledDF9d2+h+yvfw+uajd07lBThfotOPxhz+Ng8P3ktjpEgoHDNtfTd+xcK665Bx+royEiyrzH/JwAc64d7HtiEXzuueg99921lxrXXQeShQ6nFTWd2pApxhDdvLl1f/iq9d/6ezIWXYQdKaLXSlPG1vvo1aRoYx5iZfXTe8Dn67v4j2dddiVbDo1PEFmdJeP7BtDSzahW9P72Dnm//GG/eEqg3fnxm2i0uivBXrKD7a9/C+PnEQ6a7KJ+oZayFMCS/5ko63v8x7P5yw2OCaZcfquNj00tBU9Fm6q2EYVPswrTNDzVtPBc4WfV8UgFwCosDwAHgAHDiAHAAOHEAOACcOAAcAE4cAA4AJw4AB4ATB4ADwIkDwAHgxAHgAHDiAHAAOHEAOACcOAAcAE4cAA6AY4u2+aJXtScxAAJaD9P/2+xKZwXxDdLZcXCsJxcAquD7xEP70o5ohrZq6WojJN+Bv2xlCoA5yQCwiuRy2N3/xu7bd9Dq2uNXGrRSxTt9Bf7ChYmxmJMNABSCgLhUor71wWldfX7ksPA9dKxOx7oPJqsy22FcTYkBKiAxtV/+JG1oLNOv/GwGHRwic/6F5N/+zmTZke+fpADEMaank+qvbiPetStx8+e89L/BYIlJlF8awsycT8/XbkEymRNEs+3TUAUvwI6PMP6FG9Le68/N3U1PN9LTkzzJ+IevNX6+m2fQsIrdM4i/7GX03vZrvKVLE2M4Tu63oyNNAaDxvhhHmN4ilc0byK5+M7k3Xg5RCP4UrUhTkKRQwFt0BuE/diDd48/Sdf8YTiQgXgZv4RLyH34XhY98DOlIV1+a41jhmNJo/Pi/EL/xjtC4XhFHuL9GdSTopPe23xK8eGWyyjCYAoTUMut/fZDalvuQIDi+riUC0tVNcPoygvPOQ3LZw45/XKm1CBpGDF18LtHuR5F8oWEdVRS0OQBA0ryjfADTNYvixjsIXvKSpC+DtHBFZBwdWhh+nDENYwj/9jeGLnsV0pVraDubxjfrOGLw0lHAjg1QuuK1VDZtfEZfhmjyKQtrk0YaJ7pNNIfy/BPMxBIPqGz6IVqvNsVwmucBz/AE6nV07AC5N65lxic+hb/8zEMW1uRuJMdfWFoQId6zh6GLzkG1knhTA+e6musBz3Rj30dmFqneuZGh113A2Kc/iS0NH2pXYG3bAjD2yY9jRwYgyDRlorE1ZKwKUYz09YIXM37T5xi69FwqG36Q3psjaRfTNkCEIfg+5e/eTPUXtyK9xaY1b2o+BU2WqgQ+Wi6joxUyF7yazus+Q+ZVFzYmcJ6oocQR+AHVO29n/1VvRbqySeLQBOtvDQVN9rVhiGSymNlFwr//gdIVr2Hk/e9JqueJwBlFrTu3MBH8RcAPKH//FvavexvSmW0477eBB0wSpFWxw/sx3bMpfOhaCh+6Bpkx45By1DZnJkA4zNvi//YzfuN1VG79HtLTmbzXRFpsbh3wvGtyH+o17PAB/DNX0vHuq8ld/ha8+fOb/tXR9u1UNm+ksuEW4oEnMX3FFHhtNhe0EQATZX9awOl4DTNrDsFZLyc4ZxXeoiWYbK5hXG8rZaLtjxA99BDhw1uxYyOY7tZ0S2xfAA7mZmm1XK8lYNSbNBlpQLIG6Sgkc1Ut7u6roO15pyRrk83zke4i0syMyOqhIDwdzEs7S7ucVWumsyPUXN/6aQt6asT4T3spHzmFtJj7hX1GsbsCmXjdSaswSHX+HyOe92B6+yQHQOsmY9QTQWGbsSb4VQVR3HWiraQgU1fAN3eZ0lkX/ilEHsvLwXvgOmmu8m1OoKrs1M7cFrNy8+a653nr80my7QBoQZVTEBGBDfO29ZeNgtSC/HdLlsGsYBwIzc1+AjDDqiNSyH5DQQxrMAsee6pkPf9TBRHjaKipAMRdnhiL3DjnkX1PA8bIZmIF74U7Br85hNzTY8S3EDl1NVz5UbfgD8U8MOe0l960ieQ+zjIRlQF9cun8uYVo7M++6PwDSmzAc6prAOlDnBc8K7LPRLyiuHtklya94q1J81K7GcyCJ57aM+oVLo/ElAqC5zyhMZafFzxVxiuYNxV3j+xKrd+muj9sZ08g3r1szqrOsPKLnDBvf3KLc8/d6vD5B1xV4h5P/IplYFzMFQt3Dt8/oeOJ/cwRFVqs4C3cvnfrcK7jggryuz5P/ABElcgF6OfGOKpEPkifL34V7i+ZzAULdw7ffy/4csRVrzIFeglKqjK4tO+jJo4/UfB4QcUqFU3uN5d+Vk51z0gnMSc2kxOkIMK4UoqN+eIj887+0iVbtkRHWv4xAQC4HswN6YF3L+ubmw/j93noWoHlgUCsSqjHdxHzySQGyAj4IoQKVnkCw8YK5ub5/x5+ciLJkSnY41mt917wL0mD8X8uXpjr6h+9RC1vUGvPiWAZqsX0QHKqWb6AIDJs4HEj/N2I3FXszt8j2/rLE7p7dZJqTjnR+T9La+h7kTtZ7wAAAABJRU5ErkJggg=="><span class="brand">Unseen Dice</span><span class="vb">v1.0</span></div>
+ <nav class="nav"><button id="bS" class="on" data-i="settings"></button><button id="bM" data-i="exp"></button><button id="bH" data-i="help"></button></nav>
+ <div class="tools"><button id="lg">EN</button><button id="th" data-i="theme"></button></div></header>
+<div id="hl" class="h"><button id="hx" class="sm" data-i="close"></button>
+ <section><h2 data-i="h0t"></h2><p data-i="h0"></p></section>
+ <section><h2 data-i="h1t"></h2><p data-i="h1"></p></section>
+ <section><h2 data-i="h2t"></h2><p data-i="h2"></p></section>
+ <section class="ab"><h2 data-i="h3t"></h2><p data-i="h3"></p><p><a href="https://unseenengine.tech" target="_blank" rel="noopener">unseenengine.tech</a></p></section></div>
+<canvas id="c"></canvas>
+<aside id="pS" class="pn l">
+ <div class="top"><canvas class="bgd" id="d1"></canvas><p class="sub" data-i="vSub"></p>
+ <div class="actions"><button id="rall" class="btn-red xl" data-i="rall"></button></div>
+ <div class="actions two three"><button id="rd" data-i="rd"></button><button id="rcol" data-i="rcol"></button><button id="rot"></button></div>
+ <div class="actions"><select id="fmt"><option value="png">PNG</option><option value="jpg">JPEG</option></select><button id="save" class="grow" data-i="save"></button></div>
+ <div id="st"></div></div>
+ <div class="kpis m"><div class="kpi"><div class="kn" id="nv">16</div><div class="kl" data-i="n"></div></div><div class="kpi"><div class="kn" id="sum">56</div><div class="kl" data-i="sumL"></div></div></div>
+ <div class="sl"><div class="sl-h"><span data-i="n"></span></div><input id="n" type="range" min="1" max="40" value="16"></div>
+ <div class="sl"><div class="sl-h"><span data-i="imp"></span><output><span id="iv">35</span>%</output></div><input id="imp" type="range" min="0" max="100" value="35"></div>
+ <div class="actions"><button id="rj" data-i="rj"></button></div>
+ <div class="sl"><div class="sl-h"><span data-i="tp"></span><output><span id="tpv">100</span>%</output></div><input id="tp" type="range" min="0" max="100" value="100"></div>
+ <h2 class="gl" data-i="camH"></h2>
+ <div class="sl"><div class="sl-h"><span data-i="zm"></span></div><input id="zm" type="range" min="0.25" max="1.6" step="0.01" value="1"></div>
+ <div class="sl"><div class="sl-h"><span data-i="dof"></span><output><span id="dv">70</span>%</output></div><input id="dof" type="range" min="0" max="100" value="70"></div>
+ <div class="sl"><div class="sl-h"><span data-i="shs"></span><output><span id="shv">65</span>%</output></div><input id="sh" type="range" min="0" max="100" value="65"></div>
+ <div class="actions"><button id="dt"></button><button id="front" data-i="front"></button><button id="rc" data-i="cam"></button></div>
+ <h2 class="gl" data-i="bgH"></h2>
+ <div class="sl"><div class="sl-h"><span data-i="hue"></span><output id="hv">215</output></div><input id="hu" type="range" min="0" max="360" value="215"></div>
+ <div class="actions"><button id="nb" data-i="nb"></button></div>
+ <div class="actions"><button id="rs" data-i="rs"></button></div>
+ <h2 class="gl" data-i="dH"></h2>
+ <div class="actions"><input id="ac" type="color" value="#2a6bff"><button id="aa" data-i="aa"></button></div>
+ <div id="rows"></div>
+</aside>
+<aside id="pM" class="pn r h">
+ <div class="top"><p class="sub" data-i="mcSub"></p>
+ <div class="sl"><div class="sl-h"><span data-i="scH"></span></div><div class="actions nw" id="scb"><button data-sc="0" data-i="sc0"></button><button data-sc="1" data-i="sc1"></button><button data-sc="2" data-i="sc2"></button></div></div><p class="sub2" id="scd"></p>
+ <div class="sl"><div class="sl-h"><span data-i="mp"></span><output><span id="mpv">5</span>%</output></div><input id="mp" type="range" min="0" max="50" value="5"></div>
+ <div class="sl"><div class="sl-h"><span data-i="mt"></span><output id="tv"></output></div><input id="mt" type="range" min="1" max="96" value="80"></div>
+ <div class="sl"><div class="sl-h"><span data-i="mn"></span></div><select id="mn"><option value="10000">10 000</option><option value="100000" selected>100 000</option><option value="1000000">1 000 000</option></select></div>
+ <div class="actions"><button id="run" class="btn-red" data-i="run"></button><button id="wst" data-i="worst"></button></div>
+ <div class="actions nw"><button id="is"></button><button id="mrs" class="sm" data-i="mrs"></button></div>
+ <div class="pgw"><div id="pg"></div></div><div id="mst"></div></div>
+ <div class="top"><canvas class="bgd" id="d2"></canvas>
+ <div class="kpis"><div class="kpi"><div class="kn s" id="k2">—</div><div class="kl" data-i="k2"></div><div class="sub2" id="k2e">&nbsp;</div></div>
+ <div class="kpi"><div class="kn s" id="k1">—</div><div class="kl" data-i="k1"></div><div class="sub2" id="k1e">&nbsp;</div></div>
+ <div class="kpi"><div class="kn s" id="k3">—</div><div class="kl" data-i="k3"></div><div class="sub2">&nbsp;</div></div>
+ <div class="kpi"><div class="kn s" id="k4">—</div><div class="kl" data-i="k4"></div><div class="sub2" id="k4e">&nbsp;</div></div></div>
+ <div class="head"><h2 data-i="hH"></h2><button id="sc" class="sm"></button></div>
+ <canvas id="hc" class="plot"></canvas>
+ <div class="legend"><span><i class="sw g"></i><span data-i="l1"></span></span><span><i class="ln"></i><span data-i="l2"></span></span><span><i class="sw r"></i><span data-i="l3"></span></span></div>
+ <div class="head"><h2 data-i="dH2"></h2></div>
+ <div class="dn"><canvas id="dc"></canvas><div id="dl"></div></div></div>
+ <div class="head"><h2 data-i="hwT"></h2></div><p class="sub" data-i="hw"></p><p class="sub" data-i="hw2"></p>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=THREE,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,1,800),rig=new T.Group();
+scene.add(rig);scene.fog=new T.Fog(0x445566,50,150);
+const S={n:16,zoom:1,yaw:0,pitch:.03,hue:215,seed:1,imp:.35,rot:false,dof:.7,don:true,lin:false,tp:1};
+let dirty=1,DL=null,dice=[],need=5;const TG=new T.Vector3(),PAN=new T.Vector3();
+try{window.claude&&window.claude.use('downloads').then(x=>DL=x).catch(()=>{})}catch(e){}
+const rnd=Math.random;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const h2x=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
+const fix=x=>{let c=[1,3,5].map(i=>parseInt(x.substr(i,2),16)),m=Math.max(...c);if(m<150)c=m?c.map(v=>Math.round(v*150/m)):[150,150,150];return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const rcol=()=>h2x(rnd()*360,.7+.25*rnd(),.45+.15*rnd());
+
+/* ---- расфокусированный интерьер ---- */
+function paint(w,h,env){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),rn=rng(S.seed*7+(env?3:0));
+ const col=(dh,s,l)=>`hsl(${(S.hue+dh+360)%360},${s}%,${l}%)`;
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,col(0,28,34));gr.addColorStop(1,col(10,30,16));g.fillStyle=gr;g.fillRect(0,0,w,h);
+ const blob=(x,y,bw,bh,f,bl)=>{g.save();g.shadowColor=f;g.shadowBlur=bl*(S.don?1:.12);g.shadowOffsetX=w*2;g.fillStyle=f;g.fillRect(x-w*2,y,bw,bh);g.restore()};
+ blob(w*(.05+.4*rn()),h*.04,w*.22,h*.38,col(10,25,86),h*.07);
+ for(let k=0;k<12;k++)blob(rn()*w,rn()*h*.7,w*(.05+.22*rn()),h*(.1+.35*rn()),col((rn()-.5)*60,15+25*rn(),14+44*rn()),h*(.04+.05*rn()));
+ const x0=w*(.3+.4*rn());
+ for(let k=0;k<14;k++)blob(x0+k*w*.026,h*(.3+.05*rn()),w*.02,h*(.08+.12*rn()),col((rn()-.5)*140,28,28+22*rn()),h*.03);
+ for(let k=0;k<3;k++)blob(rn()*w,rn()*h*.5,w*.03,w*.03,col(20,40,78),h*.05);
+ if(env){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,w,h*.07);[.12,.4,.66,.9].forEach(x=>g.fillRect(w*x,h*.3,w*.03,h*.35))}
+ const v=g.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,w*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.4)');g.fillStyle=v;g.fillRect(0,0,w,h);
+ return c;
+}
+function fogFrom(c){const q=document.createElement('canvas');q.width=q.height=1;const x=q.getContext('2d');x.drawImage(c,c.width*.25,c.height*.3,c.width*.5,c.height*.3,0,0,1,1);const d=x.getImageData(0,0,1,1).data;scene.fog.color.setStyle(`rgb(${d[0]},${d[1]},${d[2]})`)}
+let bgT,envR;const pm=new T.PMREMGenerator(R);
+function rebuildBg(){
+ const w=Math.min(1024,Math.round(cv.clientWidth*R.getPixelRatio())),h=Math.round(w*cv.clientHeight/cv.clientWidth);
+ const pc=paint(w,h,0);fogFrom(pc);const nb=new T.CanvasTexture(pc);nb.colorSpace=T.SRGBColorSpace;scene.background=nb;bgT&&bgT.dispose();bgT=nb;
+ const ne=new T.CanvasTexture(paint(1024,512,1));ne.colorSpace=T.SRGBColorSpace;ne.mapping=T.EquirectangularReflectionMapping;
+ const rt=pm.fromEquirectangular(ne);scene.environment=rt.texture;envR&&envR.dispose();ne.dispose();envR=rt;
+}
+
+/* ---- кубик ---- */
+function rbox(r){
+ const h=.5-r,t1=Math.tan(Math.PI/12)*r,t2=Math.tan(Math.PI/6)*r,ax=[-.5,-h-t2,-h-t1,-h,0,h,h+t1,h+t2,.5];
+ const g=new T.BoxGeometry(1,1,1,8,8,8),p=g.attributes.position,nm=g.attributes.normal,v=new T.Vector3(),c=new T.Vector3();
+ for(let i=0;i<p.count;i++){
+  v.set(...['X','Y','Z'].map(k=>ax[Math.round((p['get'+k](i)+.5)*8)]));
+  c.set(cl(v.x,-h,h),cl(v.y,-h,h),cl(v.z,-h,h));v.sub(c).normalize();
+  nm.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z);
+ }
+ g.computeBoundingSphere();return g;
+}
+const BG=rbox(.1);
+/* лунка, залитая глянцевой краской: выпуклый мениск на поверхности грани */
+const pa=.085,ph=.022,pR=(pa*pa+ph*ph)/(2*ph),pt=Math.asin(pa/pR);
+const pipG=new T.SphereGeometry(pR,24,6,0,Math.PI*2,Math.PI-pt,pt);pipG.translate(0,pR*Math.cos(pt),0);
+const pipM=new T.MeshPhysicalMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.4,roughness:.2,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide});
+const V3=(x,y,z)=>new T.Vector3(x,y,z),Z=V3(0,0,1),
+ NV=[0,V3(0,1,0),V3(0,0,1),V3(1,0,0),V3(-1,0,0),V3(0,0,-1),V3(0,-1,0)];
+const L={1:[[0,0]],2:[[-1,1],[1,-1]],3:[[-1,1],[0,0],[1,-1]],4:[[-1,-1],[-1,1],[1,-1],[1,1]],
+ 5:[[-1,-1],[-1,1],[0,0],[1,-1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+const PM=[];
+for(let v=1;v<=6;v++){
+ const n=NV[v],u=(v==1||v==6)?V3(1,0,0):V3(0,1,0),w=V3().crossVectors(n,u),q=new T.Quaternion().setFromUnitVectors(V3(0,1,0),n);
+ L[v].forEach(([a,b])=>PM.push(new T.Matrix4().compose(n.clone().multiplyScalar(.497).addScaledVector(u,a*.25).addScaledVector(w,b*.25),q,V3(1,1,1))));
+}
+const faceVal=[3,4,1,6,2,5];
+const AT=(function(){
+ const AX=(()=>{const h=.4,r=.1,t1=Math.tan(Math.PI/12)*r,t2=Math.tan(Math.PI/6)*r;return[-.5,-h-t2,-h-t1,-h,0,h,h+t1,h+t2,.5]})();
+ const fb=new T.BoxGeometry(1,1,1,8,8,8),fp=fb.attributes.position,fu=fb.attributes.uv,uv=BG.attributes.uv,c=document.createElement('canvas');
+ c.width=768;c.height=512;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,768,512);g.fillStyle='#000';
+ const P=i=>V3(fp.getX(i),fp.getY(i),fp.getZ(i));
+ for(let f=0;f<6;f++){
+  const b=f*81,P0=P(b),e1=P(b+1).sub(P0),e2=P(b+9).sub(P0),u0x=fu.getX(b),u0y=fu.getY(b),u1x=fu.getX(b+1)-u0x,u1y=fu.getY(b+1)-u0y,u2x=fu.getX(b+9)-u0x,u2y=fu.getY(b+9)-u0y,
+   L1=e1.lengthSq(),L2=e2.lengthSq(),col=f%3,row=f/3|0,val=faceVal[f],n=NV[val],uu=(val==1||val==6)?V3(1,0,0):V3(0,1,0),ww=V3().crossVectors(n,uu);
+  L[val].forEach(([a,bb])=>{const q=n.clone().multiplyScalar(.5).addScaledVector(uu,a*.25).addScaledVector(ww,bb*.25).sub(P0),
+   s=q.dot(e1)/L1,t=q.dot(e2)/L2,ux=u0x+s*u1x+t*u2x,uy=u0y+s*u1y+t*u2y;
+   g.beginPath();g.arc((col+ux)/3*768,(1-(row+uy)/2)*512,(pa+.004)*256,0,7);g.fill()});
+  for(let i=b;i<b+81;i++)uv.setXY(i,(col+AX[Math.round(uv.getX(i)*8)]+.5)/3,(row+AX[Math.round(uv.getY(i)*8)]+.5)/2);
+ }
+ uv.needsUpdate=true;const t=new T.CanvasTexture(c);t.anisotropy=4;return t})();
+const glass=col=>new T.MeshPhysicalMaterial({alphaMap:AT,alphaTest:.5,color:col,transmission:S.tp,thickness:1,ior:1.5,roughness:.04,metalness:0,
+ attenuationColor:new T.Color(col),attenuationDistance:3,side:T.DoubleSide,envMapIntensity:1.2});
+
+/* ---- стакан из двух половин: нижняя неподвижна, верхняя вращается с кубиками ---- */
+function half(y0,y1,tint){
+ const c=.1,r=1.15,p=[new T.Vector2(0,y0)];
+ for(let k=0;k<=4;k++){const t=-Math.PI/2+k*Math.PI/8;p.push(new T.Vector2(r-c+c*Math.cos(t),y0+c+c*Math.sin(t)))}
+ for(let k=0;k<=4;k++){const t=k*Math.PI/8;p.push(new T.Vector2(r-c+c*Math.cos(t),y1-c+c*Math.sin(t)))}
+ p.push(new T.Vector2(0,y1));
+ const m=new T.Mesh(new T.LatheGeometry(p,64),new T.MeshPhysicalMaterial({color:tint,transmission:1,thickness:1.5,ior:1.45,roughness:.08,side:T.DoubleSide}));
+ m.castShadow=true;return m;
+}
+const SP=1.854;scene.add(half(0,SP-.02,0xc4d4ea));rig.add(half(SP+.02,3,0xc8ecdc));
+{const chrome=new T.MeshStandardMaterial({color:0xdfe3e8,metalness:1,roughness:.2}),steel=new T.MeshStandardMaterial({color:0x5a5f66,metalness:.9,roughness:.35}),
+ mt=(c,e)=>new T.MeshStandardMaterial({color:c,roughness:.5,metalness:.3,emissive:e||0}),
+ ad=(par,geo,m,x,y,z,rx)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;par.add(o)},Y=.42;
+ const band=new T.Mesh(new T.CylinderGeometry(1.153,1.153,.36,64,1,true),new T.MeshStandardMaterial({color:0xf4f6f8,metalness:.9,roughness:.16,emissive:0x6a7078,emissiveIntensity:.5,side:T.DoubleSide}));band.position.y=.28;scene.add(band);
+ ad(scene,new T.CylinderGeometry(.34,.34,.5,32),mt(0x2b2f36),0,.3+Y,0);
+ ad(scene,new T.CylinderGeometry(.16,.16,.65,24),mt(0xd8b24a),-.62,.4+Y,.1);
+ ad(scene,new T.BoxGeometry(.6,.04,.34),mt(0x0f6a3a),.58,.5+Y,-.12);
+ ad(scene,new T.BoxGeometry(.14,.05,.1),mt(0x111111),.5,.54+Y,-.12);
+ ad(scene,new T.SphereGeometry(.035,12,8),mt(0x33ff77,0x33ff77),.8,.54+Y,.02);
+ ad(rig,new T.CylinderGeometry(.09,.09,1.9,20),chrome,0,1.55,0);
+ ad(rig,new T.CylinderGeometry(.58,.58,.05,48),chrome,0,SP,0);
+ ad(rig,new T.BoxGeometry(.1,.07,.16),steel,0,SP+.04,.5);
+ {const W=2048,H=320,cn=document.createElement('canvas');cn.width=W;cn.height=H;const g=cn.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';
+ const K=283,pts=[[-.15,-.17],[.05,-.17],[.23,0],[.05,.17],[-.15,.17],[.03,0]];
+ [0,40,95,150,210,270,320].forEach(a=>[0,W].forEach(o=>{g.beginPath();pts.forEach(([x,y],i)=>{const X=a/360*W+x*K+o,Y=H/2-y*K;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fill()}));
+ const tx=new T.CanvasTexture(cn);tx.anisotropy=8;
+ const dm=new T.Mesh(new T.CylinderGeometry(1.153,1.153,1.126,128,1,true),new T.MeshStandardMaterial({color:0xf4f6f8,metalness:.9,roughness:.16,emissive:0x6a7078,emissiveIntensity:.6,alphaMap:tx,alphaTest:.5,side:T.DoubleSide}));dm.position.y=2.437;rig.add(dm);}}
+
+/* ---- столешница: процедурный камень без повторов ---- */
+(function(){
+ const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,4,4);
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(50,40);
+ const m=new T.Mesh(new T.PlaneGeometry(400,402),new T.MeshStandardMaterial({map:t,roughness:.22,envMapIntensity:.9}));
+ const GL=`float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
+ vec4 spk(vec2 p,float s,float dens,float r0,float r1){
+  vec2 g=p*s,id=floor(g),f=fract(g);vec4 acc=vec4(0.);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+   vec2 o=vec2(float(i),float(j)),c=id+o;
+   if(h1(c+3.7)>dens)continue;
+   vec2 q=h2(c);float r=mix(r0,r1,h1(c+9.1)*h1(c+1.3)),d=length(f-o-q),m=smoothstep(r,r*.55,d),k=h1(c+5.5);
+   vec3 col=k<.3?vec3(.05):k<.5?vec3(.02):k<.7?vec3(.85):k<.85?vec3(.2,.1,.05):vec3(1.);
+   acc.rgb=mix(acc.rgb,col,m);acc.a=max(acc.a,m*(.35+.5*h1(c+2.2)));}
+  return acc;}`;
+ m.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+GL).replace('#include <map_fragment>',`#ifdef USE_MAP
+  vec2 p=vMapUv;float fd=1.-smoothstep(1.,3.5,max(fwidth(p.x),fwidth(p.y))*56.);
+  vec3 base=vec3(.61,.58,.53);
+  base*=.88+.24*(vn(p*.9)*.6+vn(p*2.3)*.4);base*=mix(vec3(.97,.98,1.02),vec3(1.02,1.,.97),vn(p*1.3+4.));
+  vec4 s1=spk(p,56.,.78,.12,.36),s2=spk(p+17.3,22.,.45,.11,.28);
+  base=mix(base,s1.rgb,s1.a*fd);base=mix(base,s2.rgb,s2.a*fd*.8);base*=1.+(vn(p*28.)-.5)*.12;
+  vec4 sampledDiffuseColor=vec4(base,1.);diffuseColor*=sampledDiffuseColor;
+ #endif`)};
+ m.rotation.x=-Math.PI/2;m.position.set(0,-.01,111);m.receiveShadow=true;scene.add(m);
+})();
+R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;
+const sun=new T.DirectionalLight(0xffffff,1.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=27;sun.shadow.blurSamples=25;
+sun.position.set(-30,45,20);scene.add(sun,sun.target);
+function lightFit(){const q=(3+S.n)*.8+12,c=sun.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.near=1;c.far=160;c.updateProjectionMatrix()}
+
+/* ---- кубики ---- */
+const defV=[2,3,3,4,5,5,2,6,2,3,5,4,1,2,4,5];
+const jit=d=>{d.dx=rnd()*2-1;d.dz=rnd()*2-1;d.yaw=rnd()*2-1;d.tx=rnd()*2-1;d.tz=rnd()*2-1;return d};
+const defDie=i=>jit({v:defV[i]||(i*5)%6+1,col:h2x((i*137.5)%360,.85,.55),tw:0});
+function pose(i){
+ const d=dice[i],k=S.imp,g=d.g;
+ g.quaternion.setFromAxisAngle(Z,d.tw*Math.PI/2).multiply(new T.Quaternion().setFromUnitVectors(NV[d.v],Z));
+ g.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(d.tx*.02*k,d.yaw*.21*k,d.tz*.02*k)));
+ g.position.set(d.dx*.1*k,3.5+i*1.002,d.dz*.1*k);
+}
+function mk(i){
+ const d=dice[i];d.m=glass(d.col);d.g=new T.Group();{const bm=new T.Mesh(BG,d.m);bm.castShadow=true;d.g.add(bm)}
+ const im=new T.InstancedMesh(pipG,pipM,PM.length);PM.forEach((x,k)=>im.setMatrixAt(k,x));d.g.add(im);
+ rig.add(d.g);pose(i);
+}
+const setCol=(d,c)=>{d.col=fix(c);d.m.color.set(d.col);d.m.attenuationColor.set(d.col)};
+function sum(){$('sum').textContent=dice.reduce((s,d)=>s+d.v,0)}
+function rows(){
+ const E=$('rows');E.innerHTML='';
+ for(let i=dice.length-1;i>=0;i--){
+  const d=dice[i],r=document.createElement('div');r.className='row';
+  r.innerHTML=`<b>${i+1}</b><input type="range" min="1" max="6" step="1" value="${d.v}"><span>${d.v}</span><input type="color" value="${d.col}"><select>${[0,1,2,3].map(k=>`<option value="${k}"${k==d.tw?' selected':''}>${k*90}°</option>`).join('')}</select>`;
+  const [rg,sp,co,se]=r.querySelectorAll('input,span,select');
+  rg.oninput=()=>{d.v=+rg.value;sp.textContent=d.v;pose(i);sum()};
+  co.onchange=()=>{setCol(d,co.value);co.value=d.col};
+  se.onchange=()=>{d.tw=+se.value;pose(i)};
+  E.appendChild(r);
+ }
+}
+function setN(n){
+ S.n=n;dice.forEach(d=>{if(d.g){rig.remove(d.g);d.m.dispose()}});
+ while(dice.length<n)dice.push(defDie(dice.length));dice.length=n;
+ dice.forEach((_,i)=>mk(i));$('nv').textContent=n;rows();sum();view();lightFit();mcSetT();
+}
+function view(){
+ const H=3+S.n,d=H/2*1.12/Math.tan(T.MathUtils.degToRad(cam.fov/2))*S.zoom,cp=Math.cos(S.pitch);
+ TG.set(0,H/2,0).add(PAN);cam.position.set(TG.x+d*Math.sin(S.yaw)*cp,TG.y+d*Math.sin(S.pitch),TG.z+d*Math.cos(S.yaw)*cp);cam.lookAt(TG);scene.fog.near=d*1.4;scene.fog.far=d*3.6;
+}
+const setZoom=z=>{S.zoom=cl(z,.25,1.6);$('zm').value=S.zoom;view()};
+
+/* ---- управление ---- */
+const P=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function pan(dx,dy){const k=2*cam.position.distanceTo(TG)*Math.tan(T.MathUtils.degToRad(cam.fov/2))/cv.clientHeight;cam.updateMatrixWorld();
+ PAN.addScaledVector(V3(0,0,0).setFromMatrixColumn(cam.matrixWorld,0),-dx*k).addScaledVector(V3(0,0,0).setFromMatrixColumn(cam.matrixWorld,1),dy*k);view()}
+cv.addEventListener('pointermove',e=>{
+ const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(P.size==1){const dx=n[0]-o[0],dy=n[1]-o[1];
+  if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||(e.buttons&6))pan(dx,dy);else{S.yaw-=dx*.006;S.pitch=cl(S.pitch+dy*.005,-.3,1.3);view()}}
+ else{const t=[...P.entries()].find(([k])=>k!=e.pointerId)[1];
+  pan((n[0]-o[0])/2,(n[1]-o[1])/2);
+  setZoom(S.zoom*Math.hypot(o[0]-t[0],o[1]-t[1])/Math.max(1,Math.hypot(n[0]-t[0],n[1]-t[1])))}
+ P.set(e.pointerId,n);
+});
+cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(S.zoom*Math.exp(e.deltaY*.001))},{passive:false});
+$('n').oninput=e=>{setN(+e.target.value);unsc()};
+$('zm').oninput=e=>setZoom(+e.target.value);
+function rotToggle(){S.rot=!S.rot;$('rot').textContent=TX[LG][S.rot?'stop':'rot'];$('rot').classList.toggle('on',S.rot)}
+$('rot').onclick=rotToggle;
+addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&!/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test((e.target.tagName||''))){e.preventDefault();rotToggle()}});
+$('dof').oninput=e=>{S.dof=e.target.value/100;$('dv').textContent=e.target.value};
+$('front').onclick=()=>{rig.rotation.y=0};
+$('rc').onclick=()=>{PAN.set(0,0,0);S.yaw=0;S.pitch=.03;S.zoom=1;$('zm').value=1;view()};
+$('hu').oninput=e=>{S.hue=+e.target.value;$('hv').textContent=S.hue;dirty=1};
+$('nb').onclick=()=>{S.seed++;dirty=1};
+$('imp').oninput=e=>{S.imp=e.target.value/100;$('iv').textContent=e.target.value;dice.forEach((_,i)=>pose(i))};
+$('rd').onclick=()=>{dice.forEach((d,i)=>{d.v=1+rnd()*6|0;d.tw=rnd()*4|0;pose(i)});rows();sum()};
+$('rcol').onclick=()=>{dice.forEach(d=>setCol(d,rcol()));rows()};
+$('tp').oninput=e=>{S.tp=e.target.value/100;$('tpv').textContent=e.target.value;dice.forEach(d=>d.m.transmission=S.tp)};
+$('sh').oninput=e=>{sun.shadow.radius=1+e.target.value*.4;$('shv').textContent=e.target.value};
+$('rs').onclick=()=>{PAN.set(0,0,0);Object.assign(S,{yaw:0,pitch:.03,zoom:1,dof:.7,don:true,imp:.35,tp:1,hue:215});
+ [['zm',1],['dof',70],['sh',65],['imp',35],['tp',100],['hu',215]].forEach(([i,v])=>$(i).value=v);
+ [['dv',70],['shv',65],['iv',35],['tpv',100],['hv',215]].forEach(([i,v])=>$(i).textContent=v);
+ sun.shadow.radius=27;dice.forEach((d,i)=>{d.m.transmission=1;pose(i)});$('dt').textContent=TX[LG].dtOn;view();dirty=1};
+$('rj').onclick=()=>{dice.forEach((d,i)=>{jit(d);pose(i)})};
+$('rall').onclick=()=>{$('rd').onclick();$('rcol').onclick();$('rj').onclick()};
+$('aa').onclick=()=>{dice.forEach(d=>setCol(d,$('ac').value));rows()};
+$('save').onclick=async()=>{
+ const png=$('fmt').value=='png';frame();
+ const blob=await new Promise(r=>cv.toBlob(r,png?'image/png':'image/jpeg',.95));
+ try{const fn='unseen-dice.'+(png?'png':'jpg');
+  if(DL){await DL.save({filename:fn,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  $('st').textContent=TX[LG].ok}
+ catch(e){$('st').textContent=TX[LG][DL?'no':'na']}
+};
+let rt=null;const qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
+const qm=new T.ShaderMaterial({depthTest:false,depthWrite:false,
+ uniforms:{tC:{value:null},tD:{value:null},px:{value:new T.Vector2()},near:{value:cam.near},far:{value:cam.far},focus:{value:40},maxR:{value:20},lb:{value:0},fw:{value:5}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 vUv;uniform sampler2D tC,tD;uniform vec2 px;uniform float near,far,focus,maxR,lb,fw;
+ float coc(vec2 u){float d=textureLod(tD,u,0.).x;float z=near*far/(far-d*(far-near));return clamp(max(0.,abs(z-focus)-fw)/z*2.,0.,1.)*maxR;}
+ vec3 enc(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+ void main(){
+  float r0=coc(vUv),dn=(ign(gl_FragCoord.xy+7.)-.5)/255.;
+  if(r0<.6){gl_FragColor=vec4(enc(textureLod(tC,vUv,lb).rgb)+dn,1.);return;}
+  float lod=max(lb,log2(r0*1.6/6.9)),rot=ign(gl_FragCoord.xy)*6.2832;vec3 acc=vec3(0.);float ws=0.;
+  for(int i=0;i<48;i++){float fi=float(i)+.5,rad=sqrt(fi/48.),a=fi*2.39996+rot;vec2 u=vUv+vec2(cos(a),sin(a))*rad*r0*px;
+   float w=clamp(coc(u)-rad*r0+1.,0.,1.);acc+=textureLod(tC,u,lod).rgb*w;ws+=w;}
+  vec3 c=(acc+textureLod(tC,vUv,lb).rgb*.05)/(ws+.05);gl_FragColor=vec4(enc(c)+dn,1.);}`});
+qs.add(new T.Mesh(new T.PlaneGeometry(2,2),qm));
+function frame(){
+ if(S.dof>0&&S.don&&rt){
+  cam.updateMatrixWorld();const fd=V3(0,3+S.n/2,0).sub(cam.position).dot(cam.getWorldDirection(V3(0,0,0)));qm.uniforms.focus.value=Math.max(1,fd);qm.uniforms.fw.value=Math.max(2.2,(S.n/2+2)*.8);qm.uniforms.maxR.value=S.dof*.03*rt.height;
+  R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);R.render(qs,qc);
+ }else R.render(scene,cam);
+}
+function resize(){
+ document.documentElement.style.setProperty('--hh',$('hd').offsetHeight+'px');
+ R.setSize(cv.clientWidth,cv.clientHeight,false);cam.aspect=cv.clientWidth/cv.clientHeight;cam.updateProjectionMatrix();
+ let w=cv.clientWidth*2,h=cv.clientHeight*2;const k=Math.min(1,2048/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+ rt&&(rt.depthTexture.dispose(),rt.dispose());
+ rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(w,h),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+ qm.uniforms.tC.value=rt.texture;qm.uniforms.tD.value=rt.depthTexture;qm.uniforms.px.value.set(1/w,1/h);qm.uniforms.lb.value=Math.max(0,Math.log2(w/R.domElement.width));dirty=1;
+}
+['pointerdown','pointermove','input','change','click','wheel','keydown'].forEach(e=>addEventListener(e,()=>need=4,true));
+const TX={
+en:{settings:'Vision',exp:'Monte Carlo',help:'Help',theme:'Theme',close:'Close',n:'Dice',sumL:'Sum of faces',zm:'Zoom',dof:'Depth of field',dtOn:'Depth of field: on',dtOff:'Depth of field: off',rot:'Rotate',stop:'Stop',front:'To front',cam:'Reset view',camH:'Camera',bgH:'Background',hue:'Hue',nb:'New background',rd:'Numbers',rcol:'Colors',rall:'Shuffle all',imp:'Imperfection',rj:'Reshuffle offsets',tp:'Dice transparency',save:'Save frame',ok:'Saved',no:'Save cancelled',na:'Saving is unavailable in this window',dH:'Dice (1 = bottom): face, color, turn',aa:'Paint all',
+ vSub:'Visual experiment: can a vision model count the dice and add up the front faces? Shuffle, look, ask.',
+ mcH:'',mcSub:'Each die is one risk factor in a driving situation, or in any other system: visibility, speed, grip, sensor noise. With a small probability a shared cause, say a storm, makes all factors worse at once. Catastrophe: the sum of faces reaches the threshold.',mp:'Shared cause probability',mt:'Catastrophe threshold',mn:'Rolls',run:'Run',busy:'Counting',done:'Done: {n} rolls in {t} s',worst:'Show the worst roll',k1:'Catastrophes',k2:'Estimated probability',k3:'Exact probability',k4:'Risk versus independent dice',hH:'Rolls by sum of faces',scG:'Scale: log',scL:'Scale: linear',l1:'Simulation',l2:'Independent dice, exact',l3:'Catastrophe zone',dH2:'Contribution of the shared cause',dn1:'of catastrophes come from shared cause rolls',dn2:'of all rolls',hint:'Press Run.',
+ hwT:'How it works',hw:'The goal: to show how assuming that risk factors are independent underestimates rare catastrophes, and how to measure them accurately. Each die is a risk factor and contributes the number on its front face (1 is harmless, 6 is severe); the sum is the total load, the same front faces the Vision panel adds up. A roll is one imaginary situation, and the tower shows one of them. Catastrophe is a definition: you pick the threshold, and moving it only recolors the bars. The black line is the exact distribution for independent dice, computed by formula, not simulated. The bars simulate a world where, with the probability you set, a shared cause such as a storm worsens every factor at once. Where the bars leave the line, independence misjudges the risk.',
+ h0t:'Navigation',h0:'Drag to rotate the view. Wheel or pinch to zoom. Shift, Ctrl or Alt + drag, right-button drag, or two fingers on a touchscreen to pan. Space starts or stops the rotation. Reset view puts the camera back.',h1t:'Vision',h1:'A test for computer vision: press Shuffle all, then ask a model how many dice it sees and what the front faces add up to. The right count and sum are under the buttons. Save frame stores the current picture.',h2t:'Monte Carlo',h2:'Set the shared cause probability, run the simulation and watch the tower reshuffle. Move the threshold to recolor the bars at once. Switch to importance sampling and compare the error under the estimate. Show the worst roll puts the highest sum found on the tower.',ind:'independent: {x}',isN:'Sampling: natural',isI:'Sampling: importance',stale:'Parameters changed: run again',rs:'Reset visual settings',mrs:'Reset',shs:'Shadow softness',hw2:'Plain sampling plays the world as it is, so very rare catastrophes barely appear and the estimate is noisy: the ± under it is its error, shrinking roughly as 1/√N. Importance sampling plays a deliberately harsher world, with the shared cause on every second roll, and weights each roll by real probability ÷ sampled probability. The answer stays the same, the error gets smaller, and it pays off only for events too rare for plain sampling. Compare the catastrophe counts and the ±. The “versus independent” factor comes from formulas, so it never depends on the sampling. The shared cause probability is an assumption about the real world; the boost is only a tool.',nat:'plain sampling: about {y}',scH:'Scenarios',sc0:'Everyday',sc1:'Rare storm',sc2:'Black swan',scd0:'Shared cause 5%, a catastrophe that is very rare for independent dice. Plain sampling is enough here.',scd1:'Catastrophes are rare here and plain sampling finds only a few. Run it, then switch to importance sampling and compare the ±.',scd2:'Very rare: plain sampling can miss it entirely. Compare the ± and the catastrophe counts in both modes.',dn:'The shared cause is on in {p}% of rolls, yet it accounts for {a}% of catastrophes.',h3t:'About',h3:'Author: Andrew Turtsevych, founder and CEO of UNSEEN ENGINE (NVIDIA Inception): synthetic data and Monte Carlo risk simulation for autonomous vehicles and robotics. Unseen Dice is a small research stand on where computer vision breaks on scenes a human reads at a glance, and on how rare events are estimated. It echoes Google DeepMind’s Humanity’s First Exam (Nov 2026), which tests how reliably models answer easy questions, counting included. Dice today, driving scenes next.'},
+ru:{settings:'Зрение',exp:'Монте-Карло',help:'Справка',theme:'Тема',close:'Закрыть',n:'Кубиков',sumL:'Сумма граней',zm:'Зум',dof:'Глубина резкости',dtOn:'Глубина резкости: вкл',dtOff:'Глубина резкости: выкл',rot:'Вращать',stop:'Стоп',front:'К фронту',cam:'Сбросить ракурс',camH:'Камера',bgH:'Фон',hue:'Тон',nb:'Новый фон',rd:'Цифры',rcol:'Цвета',rall:'Перемешать всё',imp:'Неидеальность',rj:'Сдвиги заново',tp:'Прозрачность кубиков',save:'Сохранить кадр',ok:'Сохранено',no:'Сохранение отменено',na:'Сохранение недоступно в этом окне',dH:'Кубики (1 — нижний): грань, цвет, поворот',aa:'Покрасить все',
+ vSub:'Визуальный эксперимент: может ли модель компьютерного зрения сосчитать кубики и сложить передние грани? Перемешай, посмотри, спроси.',
+ mcH:'',mcSub:'Каждый кубик — один фактор риска в дорожной ситуации или в любой другой системе: видимость, скорость, сцепление, шум датчиков. С малой вероятностью общая причина, например шторм, ухудшает все факторы сразу. Катастрофа: сумма граней достигла порога.',mp:'Вероятность общей причины',mt:'Порог катастрофы',mn:'Бросков',run:'Запустить',busy:'Считаю',done:'Готово: {n} бросков за {t} с',worst:'Показать худший бросок',k1:'Катастроф',k2:'Оценка вероятности',k3:'Точная вероятность',k4:'Риск против независимых кубиков',hH:'Броски по сумме граней',scG:'Шкала: логарифм.',scL:'Шкала: линейная',l1:'Симуляция',l2:'Независимые кубики, точно',l3:'Зона катастрофы',dH2:'Вклад общей причины в катастрофы',dn1:'катастроф дают броски с общей причиной',dn2:'всех бросков',hint:'Нажми «Запустить».',
+ hwT:'Как это работает',hw:'Цель: показать, насколько допущение о независимости факторов риска занижает редкие катастрофы, и как их точно измерять. Каждый кубик — фактор риска, он вносит число на своей передней грани (1 безвредна, 6 тяжела); сумма — общая нагрузка, те же передние грани складывает панель «Зрение». Бросок — одна воображаемая ситуация, башня показывает одну из них. Катастрофа — определение: порог выбираешь ты, и его сдвиг только перекрашивает столбики. Чёрная линия — точное распределение для независимых кубиков, посчитанное по формуле, а не симуляцией. Столбики — симуляция мира, где с заданной вероятностью общая причина, например шторм, ухудшает все факторы сразу. Где столбики уходят от линии, независимость неверно оценивает риск.',
+ h0t:'Управление',h0:'Потяни, чтобы повернуть вид. Колесо или щипок меняют масштаб. Сдвиг кадра: Shift, Ctrl или Alt + перетаскивание, перетаскивание правой кнопкой или два пальца на сенсорном экране. Пробел запускает и останавливает вращение. «Сбросить ракурс» возвращает камеру.',h1t:'Зрение',h1:'Тест для компьютерного зрения: нажми «Перемешать всё», затем спроси модель, сколько кубиков она видит и чему равна сумма передних граней. Верные число и сумма показаны под кнопками. «Сохранить кадр» сохраняет текущую картинку.',h2t:'Монте-Карло',h2:'Задай вероятность общей причины, запусти симуляцию и смотри, как перемешивается башня. Двигай порог: столбики перекрашиваются сразу. Включи выборку по важности и сравни ошибку под оценкой. «Показать худший бросок» ставит на башню максимальную найденную сумму.',ind:'независимые: {x}',isN:'Выборка: обычная',isI:'Выборка: важная',stale:'Параметры изменены: запусти снова',rs:'Сбросить настройки вида',mrs:'Сброс',shs:'Размытие тени',hw2:'Обычная выборка проигрывает мир как есть: совсем редкие катастрофы в ней почти не попадаются, оценка шумит, а «±» под ней — её ошибка, примерно 1/√N. Выборка по важности проигрывает намеренно более суровый мир с общей причиной в каждом втором броске и взвешивает каждый бросок: реальная вероятность ÷ вероятность в выборке. Ответ остаётся тем же, ошибка становится меньше, и выигрыш виден только для событий, слишком редких для обычной выборки. Сравни число катастроф и «±». Множитель «против независимых» считается по формулам и от выборки не зависит. Вероятность общей причины — допущение о реальном мире, усиление — лишь инструмент.',nat:'обычная выборка: около {y}',scH:'Сценарии',sc0:'Будни',sc1:'Редкий шторм',sc2:'Чёрный лебедь',scd0:'Общая причина 5%, катастрофа очень редкая для независимых кубиков. Здесь хватает обычной выборки.',scd1:'Катастрофы здесь редкие, обычная выборка находит их единицами. Запусти, затем включи выборку по важности и сравни «±».',scd2:'Очень редко: обычная выборка может вообще его не заметить. Сравни «±» и число катастроф в обоих режимах.',dn:'Общая причина включена в {p}% бросков, но даёт {a}% катастроф.',h3t:'Об авторе',h3:'Автор: Андрей Турцевич, основатель и CEO UNSEEN ENGINE (NVIDIA Inception): синтетические данные и Монте-Карло-симуляция рисков для беспилотных автомобилей и робототехники. Unseen Dice — небольшой исследовательский стенд: где компьютерное зрение ошибается на сценах, которые человек читает с первого взгляда, и как оценивают редкие события. Перекликается с Humanity’s First Exam от Google DeepMind (ноябрь 2026), где проверяют, насколько надёжно модели отвечают на простые вопросы, включая счёт предметов. Сегодня кубики, дальше дорожные сцены.'},
+uk:{settings:'Зір',exp:'Монте-Карло',help:'Довідка',theme:'Тема',close:'Закрити',n:'Кубиків',sumL:'Сума граней',zm:'Зум',dof:'Глибина різкості',dtOn:'Глибина різкості: увімк.',dtOff:'Глибина різкості: вимк.',rot:'Обертати',stop:'Стоп',front:'До фронту',cam:'Скинути ракурс',camH:'Камера',bgH:'Фон',hue:'Тон',nb:'Новий фон',rd:'Цифри',rcol:'Кольори',rall:'Перемішати все',imp:'Неідеальність',rj:'Зсуви заново',tp:'Прозорість кубиків',save:'Зберегти кадр',ok:'Збережено',no:'Збереження скасовано',na:'Збереження недоступне у цьому вікні',dH:'Кубики (1 — нижній): грань, колір, поворот',aa:'Пофарбувати всі',
+ vSub:'Візуальний експеримент: чи може модель комп’ютерного зору порахувати кубики й додати передні грані? Перемішай, подивись, запитай.',
+ mcH:'',mcSub:'Кожен кубик — один фактор ризику в дорожній ситуації чи в будь-якій іншій системі: видимість, швидкість, зчеплення, шум датчиків. З малою ймовірністю спільна причина, наприклад шторм, погіршує всі фактори одразу. Катастрофа: сума граней досягла порога.',mp:'Імовірність спільної причини',mt:'Поріг катастрофи',mn:'Кидків',run:'Запустити',busy:'Рахую',done:'Готово: {n} кидків за {t} с',worst:'Показати найгірший кидок',k1:'Катастроф',k2:'Оцінка ймовірності',k3:'Точна ймовірність',k4:'Ризик проти незалежних кубиків',hH:'Кидки за сумою граней',scG:'Шкала: логарифм.',scL:'Шкала: лінійна',l1:'Симуляція',l2:'Незалежні кубики, точно',l3:'Зона катастрофи',dH2:'Внесок спільної причини в катастрофи',dn1:'катастроф дають кидки зі спільною причиною',dn2:'усіх кидків',hint:'Натисни «Запустити».',
+ hwT:'Як це працює',hw:'Мета: показати, наскільки припущення про незалежність факторів ризику занижує рідкісні катастрофи, і як їх точно вимірювати. Кожен кубик — фактор ризику, він вносить число на своїй передній грані (1 безпечна, 6 тяжка); сума — загальне навантаження, ті самі передні грані додає панель «Зір». Кидок — одна уявна ситуація, вежа показує одну з них. Катастрофа — визначення: поріг обираєш ти, і його зсув лише перефарбовує стовпчики. Чорна лінія — точний розподіл для незалежних кубиків, обчислений за формулою, а не симуляцією. Стовпчики — симуляція світу, де із заданою ймовірністю спільна причина, наприклад шторм, погіршує всі фактори одразу. Де стовпчики відходять від лінії, незалежність хибно оцінює ризик.',
+ h0t:'Керування',h0:'Потягни, щоб повернути вигляд. Колесо або щипок змінюють масштаб. Зсув кадру: Shift, Ctrl або Alt + перетягування, перетягування правою кнопкою або два пальці на сенсорному екрані. Пробіл запускає й зупиняє обертання. «Скинути ракурс» повертає камеру.',h1t:'Зір',h1:'Тест для комп’ютерного зору: натисни «Перемішати все», потім спитай модель, скільки кубиків вона бачить і чому дорівнює сума передніх граней. Правильні число й сума показані під кнопками. «Зберегти кадр» зберігає поточну картинку.',h2t:'Монте-Карло',h2:'Задай ймовірність спільної причини, запусти симуляцію й дивись, як перемішується вежа. Рухай поріг: стовпчики перефарбовуються одразу. Увімкни вибірку за важливістю й порівняй похибку під оцінкою. «Показати найгірший кидок» ставить на вежу максимальну знайдену суму.',ind:'незалежні: {x}',isN:'Вибірка: звичайна',isI:'Вибірка: важлива',stale:'Параметри змінено: запусти знову',rs:'Скинути налаштування вигляду',mrs:'Скинути',shs:'Розмиття тіні',hw2:'Звичайна вибірка програє світ як є: зовсім рідкісні катастрофи в ній майже не трапляються, оцінка шумить, а «±» під нею — її похибка, приблизно 1/√N. Вибірка за важливістю програє навмисно суворіший світ зі спільною причиною в кожному другому кидку й зважує кожен кидок: реальна ймовірність ÷ ймовірність у вибірці. Відповідь лишається тією самою, похибка стає меншою, і виграш видно лише для подій, надто рідкісних для звичайної вибірки. Порівняй кількість катастроф і «±». Множник «проти незалежних» рахується за формулами й від вибірки не залежить. Імовірність спільної причини — припущення про реальний світ, підсилення — лише інструмент.',nat:'звичайна вибірка: близько {y}',scH:'Сценарії',sc0:'Будні',sc1:'Рідкісний шторм',sc2:'Чорний лебідь',scd0:'Спільна причина 5%, катастрофа, дуже рідкісна для незалежних кубиків. Тут вистачає звичайної вибірки.',scd1:'Катастрофи тут рідкісні, звичайна вибірка знаходить їх одиницями. Запусти, потім увімкни вибірку за важливістю й порівняй «±».',scd2:'Дуже рідко: звичайна вибірка може його взагалі не помітити. Порівняй «±» та кількість катастроф в обох режимах.',dn:'Спільна причина ввімкнена в {p}% кидків, але дає {a}% катастроф.',h3t:'Про автора',h3:'Автор: Андрій Турцевич, засновник і CEO UNSEEN ENGINE (NVIDIA Inception): синтетичні дані та симуляція ризиків методом Монте-Карло для безпілотних автомобілів і робототехніки. Unseen Dice — невеликий дослідницький стенд: де комп’ютерний зір помиляється на сценах, які людина читає з першого погляду, і як оцінюють рідкісні події. Перегукується з Humanity’s First Exam від Google DeepMind (листопад 2026), де перевіряють, наскільки надійно моделі відповідають на прості запитання, зокрема рахунок предметів. Сьогодні кубики, далі дорожні сцени.'}};
+let LG='en';
+const loc=x=>LG=='en'?x:x.replace('.',','),nf=(x,d=0)=>loc(x.toFixed(d)),pf=x=>x==0?'0':x<.01?loc(x.toExponential(1)):nf(x,3);
+let PAL={},M=null;
+function readPal(){const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim();PAL={ink:g('--ink'),mute:g('--mute'),accent:g('--accent'),panel:g('--panel'),ring:g('--ring')}}
+/* панели: на широком экране можно обе, на узком только одну */
+const wide=()=>window.innerWidth>=980,hid=id=>$(id).classList.contains('h');
+function sync(){$('bS').classList.toggle('on',!hid('pS'));$('bM').classList.toggle('on',!hid('pM'))}
+function tgl(a,b){const e=$(a);e.classList.toggle('h');if(!hid(a)&&!wide())$(b).classList.add('h');sync();drawAll()}
+$('bS').onclick=()=>tgl('pS','pM');$('bM').onclick=()=>tgl('pM','pS');
+function setTheme(t){document.documentElement.dataset.theme=t;readPal();drawAll()}
+$('th').onclick=()=>setTheme((document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))=='dark'?'light':'dark');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.dataset.theme){readPal();drawAll()}});
+function tr(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=TX[LG][e.dataset.i]);
+ $('rot').textContent=TX[LG][S.rot?'stop':'rot'];$('dt').textContent=TX[LG][S.don?'dtOn':'dtOff'];$('sc').textContent=TX[LG][S.lin?'scL':'scG'];$('is').textContent=TX[LG][S.is?'isI':'isN'];scMark();$('lg').textContent={en:'EN',ru:'RU',uk:'UA'}[LG];document.documentElement.lang=LG;$('st').textContent='';resize();drawAll()}
+$('dt').onclick=()=>{S.don=!S.don;$('dt').textContent=TX[LG][S.don?'dtOn':'dtOff'];dirty=1};
+$('sc').onclick=()=>{S.lin=!S.lin;$('sc').textContent=TX[LG][S.lin?'scL':'scG'];drawAll()};
+$('bH').onclick=()=>{$('hl').classList.toggle('h');$('bH').classList.toggle('on',!$('hl').classList.contains('h'))};
+$('hx').onclick=()=>{$('hl').classList.add('h');$('bH').classList.remove('on')};
+$('lg').onclick=()=>{LG={en:'ru',ru:'uk',uk:'en'}[LG];tr()};
+
+/* ---- Монте-Карло ---- */
+const WU=[1,1,1,1,1,1].map(x=>x/6),WL=[.1,.1,.1,.1,.1,.5];
+function dist(n,w){let d=[1];for(let i=0;i<n;i++){const e=new Array(d.length+6).fill(0);d.forEach((p,s)=>{for(let f=1;f<=6;f++)e[s+f]+=p*w[f-1]});d=e}return d}
+const tail=(d,T)=>{let x=0;for(let i=T;i<d.length;i++)x+=d[i];return x};
+S.mp=.05;S.is=false;
+const mcDefT=()=>{const n=S.n;return Math.min(6*n,Math.ceil(n*3.5+3.5*Math.sqrt(n*35/12)))};
+function mcSetT(){const n=S.n,t=$('mt');t.min=n;t.max=6*n;t.value=mcDefT();$('tv').textContent=t.value;M=null;drawAll()}
+const stale=()=>{if(M)$('mst').textContent=TX[LG].stale};
+$('mt').oninput=e=>{$('tv').textContent=e.target.value;unsc();drawAll()};
+$('mp').oninput=e=>{S.mp=e.target.value/100;$('mpv').textContent=e.target.value;stale();unsc()};
+$('mn').onchange=()=>{stale();unsc()};
+$('is').onclick=()=>{S.is=!S.is;$('is').textContent=TX[LG][S.is?'isI':'isN'];stale()};
+$('mrs').onclick=()=>{S.mp=.05;S.is=false;$('mp').value=5;$('mpv').textContent=5;$('mn').value=100000;$('is').textContent=TX[LG].isN;$('mt').value=mcDefT();$('tv').textContent=$('mt').value;drawAll()};
+const SC=[{n:16,p:5,t:0,N:100000},{n:20,p:2,t:108,N:10000},{n:24,p:1,t:130,N:100000}];S.sc=0;
+function scMark(){document.querySelectorAll('#scb button').forEach(b=>b.classList.toggle('on',+b.dataset.sc==S.sc));$('scd').textContent=S.sc>=0?TX[LG]['scd'+S.sc]:'\u00a0'}
+function unsc(){S.sc=-1;scMark()}
+function scApply(i){const c=SC[i];$('n').value=c.n;setN(c.n);S.sc=i;S.mp=c.p/100;$('mp').value=c.p;$('mpv').textContent=c.p;$('mn').value=c.N;S.is=false;$('is').textContent=TX[LG].isN;
+ const t=c.t||mcDefT();$('mt').value=t;$('tv').textContent=t;M=null;$('mst').textContent='';scMark();drawAll()}
+document.querySelectorAll('#scb button').forEach(b=>b.onclick=()=>scApply(+b.dataset.sc));
+const face=fog=>{if(fog){const u=rnd();return u<.5?1+(u*10|0):6}return 1+(rnd()*6|0)};
+async function flick(p,N){const k=Math.round(6+4*(Math.log10(N)-4));for(let i=0;i<k;i++){const fog=rnd()<p;dice.forEach((d,j)=>{d.v=face(fog);pose(j)});sum();need=4;await new Promise(r=>setTimeout(r,80))}rows()}
+async function run(){
+ const n=S.n,N=+$('mn').value,p=S.mp,q=S.is?.5:p,wf=q>0?p/q:0,wn=q<1?(1-p)/(1-q):0,len=6*n+1,
+  cnt=new Float64Array(len),wc=new Float64Array(len),w2=new Float64Array(len),wfc=new Float64Array(len),roll=new Uint8Array(n),t0=performance.now();let best=-1,br=null;
+ $('run').disabled=true;$('pg').style.width='0%';$('mst').textContent=TX[LG].busy;await new Promise(r=>setTimeout(r,20));
+ for(let i=0;i<N;i++){
+  const fog=rnd()<q,w=fog?wf:wn;let s=0;
+  for(let j=0;j<n;j++){const f=face(fog);roll[j]=f;s+=f}
+  cnt[s]++;wc[s]+=w;w2[s]+=w*w;if(fog)wfc[s]+=w;if(s>best){best=s;br=Array.from(roll)}
+  if((i&65535)==65535){$('pg').style.width=(i/N*100)+'%';$('mst').textContent=TX[LG].busy+' '+nf(i/N*100)+'%';await new Promise(r=>setTimeout(r))}
+ }
+ $('pg').style.width='100%';
+ M={n,N,p,cnt,wc,w2,wf:wfc,best,br,d0:dist(n,WU),dl:dist(n,WL),is:S.is};
+ drawAll();$('mst').textContent=TX[LG].done.replace('{n}',N.toLocaleString(LG)).replace('{t}',nf((performance.now()-t0)/1000,2));
+ await flick(p,N);$('run').disabled=false;
+}
+$('run').onclick=run;
+$('wst').onclick=()=>{if(!M)return;dice.forEach((d,i)=>{d.v=M.br[i];pose(i)});rows();sum()};
+function st(){const T=+$('mt').value,n=M.n;let hit=0,ws=0,w2s=0,wfs=0;
+ for(let s=Math.max(T,n);s<=6*n;s++){hit+=M.cnt[s];ws+=M.wc[s];w2s+=M.w2[s];wfs+=M.wf[s]}
+ const est=ws/M.N,se=Math.sqrt(Math.max(0,w2s/M.N-est*est)/M.N),pi=tail(M.d0,T),pl=tail(M.dl,T);
+ return{T,hit,est,se,pi,ex:(1-M.p)*pi+M.p*pl,share:ws>0?wfs/ws:0}}
+function prep(c,h){const d=devicePixelRatio||1,w=c.clientWidth||300;c.width=Math.round(w*d);c.height=Math.round(h*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font='13px '+getComputedStyle(document.body).fontFamily;return[g,w]}
+function drawH(){
+ const c=$('hc'),H=200,[g,w]=prep(c,H);if(!M){g.fillStyle=PAL.mute;g.fillText(TX[LG].hint,12,26);return}
+ const T=+$('mt').value,n=M.n,lo=n,hi=6*n,L=8,Tp=10,Wd=w-L-8,Hd=H-Tp-24,bw=Wd/(hi-lo+1),f=v=>S.lin?v:Math.log10(v+1),
+  mx=f(Math.max(Math.max(...M.wc),M.N*Math.max(...M.d0)))||1,X=s=>L+(s-lo)*bw,Y=v=>Tp+Hd*(1-f(v)/mx);
+ for(let s=lo;s<=hi;s++){const v=M.wc[s];if(!(v>0))continue;g.fillStyle=s>=T?PAL.accent:PAL.ring;g.fillRect(X(s),Y(v),Math.max(1,bw-.5),Tp+Hd-Y(v))}
+ g.globalAlpha=.55;g.strokeStyle=PAL.ink;g.lineWidth=2;g.beginPath();
+ for(let s=lo;s<=hi;s++){const x=X(s)+bw/2,y=Y(M.N*M.d0[s]);s==lo?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();g.globalAlpha=1;
+ g.fillStyle=PAL.mute;g.textAlign='left';g.fillText(lo,L,H-6);{const tx=X(T)+bw/2;if(tx>L+36&&tx<w-44){g.textAlign='center';g.fillText(T,tx,H-6)}}g.textAlign='right';g.fillText(hi,w-8,H-6);
+}
+function drawD(){
+ const [g]=prep($('dc'),140),cx=70,cy=70,r=52,P=Math.PI,k=M?st():null;g.lineWidth=18;g.strokeStyle=PAL.ring;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
+ if(k&&k.est>0){const a=k.share,t=-P/2+a*2*P;
+  g.strokeStyle=PAL.ink;g.beginPath();g.arc(cx,cy,r,t,1.5*P);g.stroke();g.strokeStyle=PAL.accent;g.beginPath();g.arc(cx,cy,r,-P/2,t);g.stroke();
+  g.fillStyle=PAL.ink;g.textAlign='center';g.font='800 28px '+getComputedStyle(document.body).fontFamily;g.fillText(nf(a*100)+'%',cx,cy+10);
+  $('dl').textContent=TX[LG].dn.replace('{p}',nf(M.p*100)).replace('{a}',nf(a*100));
+ }else $('dl').textContent='—';
+}
+function kp(){
+ const e=(a,b)=>$(a).textContent=b;
+ if(!M){['k1','k2','k3','k4'].forEach(k=>e(k,'—'));['k1e','k2e','k4e'].forEach(k=>e(k,'\u00a0'));return}
+ const r=st(),q=r.pi>0?r.ex/r.pi:0,rel=r.est>0?r.se/r.est:0;
+ e('k1',r.hit.toLocaleString(LG));e('k1e',M.is?TX[LG].nat.replace('{y}',Math.round(M.N*r.ex).toLocaleString(LG)):'\u00a0');e('k2',pf(r.est));e('k2e',r.est>0?'± '+nf(rel*100,rel<.1?1:0)+' %':'\u00a0');
+ e('k3',pf(r.ex));e('k4','×'+nf(q,q<10?1:0));e('k4e',TX[LG].ind.replace('{x}',pf(r.pi)));
+}
+const vh=(x,y)=>{const h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)};
+function vnz(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(vh(i,j)*(1-u)+vh(i+1,j)*u)*(1-v)+(vh(i,j+1)*(1-u)+vh(i+1,j+1)*u)*v}
+function dots(c,seed){const h=c.clientHeight||200,[g,w]=prep(c,h),st=6;g.fillStyle=PAL.mute;g.globalAlpha=.4;
+ for(let r=0,y=st/2;y<h;y+=st*.866,r++)for(let x=(r%2)*st/2+st/2;x<w;x+=st){
+  const nz=vnz(x*.02+seed,y*.02+seed*2)*.6+vnz(x*.06+seed,y*.06)*.4,e=(x/w)*1.1-.15-Math.abs(y/h-.5)*.5,v=Math.max(0,Math.min(1,(e+nz*.7-.45)*1.6));
+  if(v<.1)continue;g.beginPath();g.arc(x,y,st*.34*v,0,7);g.fill()}g.globalAlpha=1}
+function drawAll(){if(!PAL.ink)return;kp();if(!hid('pS'))dots($('d1'),3);if(!hid('pM')){dots($('d2'),8);drawH();drawD()}}
+readPal();addEventListener('resize',()=>{sync();drawAll()});
+addEventListener('resize',resize);resize();setN(16);tr();sync();
+const clk=new T.Clock();
+(function loop(){
+ requestAnimationFrame(loop);const dt=clk.getDelta();
+ if(S.rot)rig.rotation.y+=dt*.7;
+ if(dirty){dirty=0;rebuildBg();need=4}
+ if(need>0||S.rot){frame();need--}
+})();
+</script>
+</body>
+</html>
