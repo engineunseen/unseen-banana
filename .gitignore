@@ -8,6 +8,7 @@ __pycache__/
 vertex_local_proxy.py
 gen_*.py
 *_standalone.html
+unseen_banana_preview.html
 AGENT_BRIEF_AND_HANDOFF.md
 
 # Raw working folders (only lightweight optimized assets_demo/ & index.html are published)

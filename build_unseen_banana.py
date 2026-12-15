@@ -4,7 +4,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(BASE_DIR, "swiss_ref")
 DEMO_DIR = os.path.join(BASE_DIR, "assets_demo")
 OUT_WEB = os.path.join(BASE_DIR, "index.html")
-OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_v1.4_standalone.html")
+OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_preview.html")
 
 logo_b64 = open(os.path.join(REF_DIR, "logo_b64.txt"), encoding="ascii").read().strip()
 
@@ -68,7 +68,7 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>UNSEEN BANANA v1.4 — Nano Banana 3 God Mode Anthology</title>
+<title>UNSEEN BANANA v1.5 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,9 +200,9 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
 <body class="l-open r-open">
 <header id="hd">
   <div class="bl">
-    <img class="logo" alt="UNSEEN ENGINE" src="data:image/png;base64,__LOGO_B64__">
+    <img class="logo" alt="ATDIGIT" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.4</span>
+    <span class="vb">v1.5</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -301,7 +301,7 @@ en:{p1:'Sections (24)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close'
  h0t:'Navigation',h0:'Use Left and Right arrow keys or the buttons below the slide to flip through all 24 cards. Click any case in the left panel to jump directly.',
  h1t:'How to use without coding',h1:'Open the right panel, click "Send to Antigravity agent" on any card, and paste the instruction into Google Antigravity. Your agent will wire that exact Nano Banana 3 button into your app.',
  h2t:'Demo mode and privacy',h2:'No private keys are bundled in this page. Browse all examples safely in Demo mode, or test live with your own Google AI Studio API key inside your browser session.',
- h3t:'About UNSEEN ENGINE',h3:'Author: Andrew Turtsevych (ATDIGIT, atdigit.unseenengine.tech). Research stand and visual anthology for creators, designers, and 3D artists.'},
+ h3t:'About ATDIGIT',h3:'Author: Andrew Turtsevych (ATDIGIT, atdigit.unseenengine.tech). Interactive guide and visual anthology for creators, designers, and 3D artists.'},
 ru:{p1:'Разделы (24)',p2:'Код и Агент',help:'Справка',theme:'Тема',close:'Закрыть',
  sub1:'Полная интерактивная антология возможностей Nano Banana 3 для зрителей. Листай слайды или выбери нужный кейс ниже.',
  go:'Следующий кейс',k1:'Текущий раздел',k2:'Всего разделов',idxTitle:'Карта антологии',
@@ -319,7 +319,7 @@ ru:{p1:'Разделы (24)',p2:'Код и Агент',help:'Справка',the
  h0t:'Навигация',h0:'Листай все 24 карточки клавишами «Влево» и «Вправо» или кнопками под слайдом. В левой панели можно мгновенно перейти на любой кейс.',
  h1t:'Как пользоваться без кода',h1:'Открой правую панель, нажми «Сообщить агенту Antigravity» на нужной карточке и вставь текст своему агенту — он сам встроит эту кнопку Nano Banana 3 в твоё приложение.',
  h2t:'Демо-режим и безопасность',h2:'В странице нет никаких встроенных ключей. Смотри примеры в Демо-режиме или подключи собственный ключ Google AI Studio для живых тестов в браузере.',
- h3t:'Об авторе и UNSEEN ENGINE',h3:'Автор: Андрей Турцевич (ATDIGIT, atdigit.unseenengine.tech). Открытая антология и исследовательский стенд для дизайнеров, иллюстраторов и 3D-художников.'},
+ h3t:'О проекте ATDIGIT',h3:'Автор: Андрей Турцевич (ATDIGIT, atdigit.unseenengine.tech). Открытая интерактивная антология Nano Banana 3 для дизайнеров, иллюстраторов и 3D-художников.'},
 uk:{p1:'Розділи (24)',p2:'Код і Агент',help:'Довідка',theme:'Тема',close:'Закрити',
  sub1:'Повна інтерактивна антологія можливостей Nano Banana 3 для глядачів. Гортай слайди або обери потрібний кейс нижче.',
  go:'Наступний кейс',k1:'Поточний розділ',k2:'Усього розділів',idxTitle:'Мапа антології',
@@ -337,7 +337,7 @@ uk:{p1:'Розділи (24)',p2:'Код і Агент',help:'Довідка',the
  h0t:'Навігація',h0:'Гортай усі 24 картки клавішами «Ліворуч» і «Праворуч» або кнопками під слайдом. У лівій панелі можна миттєво перейти на будь-який кейс.',
  h1t:'Як користуватися без коду',h1:'Відкрий праву панель, натисни «Повідомити агенту Antigravity» на потрібній картці та встав текст своєму агенту — він сам вбудує цю кнопку Nano Banana 3 у твій застосунок.',
  h2t:'Демо-режим і безпека',h2:'У сторінці немає вбудованих ключів. Переглядай приклади у Демо-режимі або підключи власний ключ Google AI Studio для живих тестів у браузері.',
- h3t:'Про автора та UNSEEN ENGINE',h3:'Автор: Андрій Турцевич (ATDIGIT, atdigit.unseenengine.tech). Відкрита антологія та дослідницький стенд для дизайнерів, ілюстраторів і 3D-художників.'}};
+ h3t:'Про проєкт ATDIGIT',h3:'Автор: Андрій Турцевич (ATDIGIT, atdigit.unseenengine.tech). Відкрита інтерактивна антологія Nano Banana 3 для дизайнерів, ілюстраторів і 3D-художників.'}};
 
 const SLIDES=[
 {num:'01',
@@ -845,19 +845,19 @@ interaction = client.interactions.create(
        uk:'Один прапорець — task="svg_layering" — повертає самодостатній файл .svg (image/svg+xml) з іменованими групами шарів, вбудованими прозорими PNG і живим редагованим текстом <text>.'},
  facts:{
   en:[
-    'Why SVG instead of plain PNG? True hybrid layout: Nano Banana 3 keeps photorealistic/painted artwork as separated raster <image> layers while putting headlines into LIVE editable <text> elements and flat badges/frames into crisp vector <rect>/<path> shapes (just like a magazine cover in Illustrator or Figma).',
-    'Live test verified: our watercolor car+cat illustration split into 5 named layers inside one 1200x900 SVG (background-town, car-interior, subject-cat, subject-woman, car-exterior) — and the model cleanly inpainted the empty street behind the car!',
-    'Illustrator 2020 (v25) fix: Nano Banana 3 outputs SVG 2 (href="data:..."). Replacing href= with SVG 1.1 xlink:href= restores full multi-layer import. Known limitation: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
+    'How to get editable <text> in SVG: write the exact headline/subtitles you want directly inside your prompt (e.g. "Create a magazine cover with title CITY DRIVE and subtitle ISSUE 04") and pass task="svg_layering". Nano Banana 3 puts the typography into real <text> tags instead of baking pixels!',
+    'Does task="svg_layering" create pure Bezier vector paths besides text? In task="svg_layering", complex illustrations/photos stay as separated transparent raster <image> layers, while text (<text>) and simple layout boxes/groups (<g>) are vector. Need 100% pure vector <path> icons or logos? Ask Nano Banana 3 in text mode (response_modalities=["text"]) to output raw SVG code.',
+    'Live test & Illustrator v25 fix: our watercolor split into 5 named layers (town, interior, cat, woman, car) with the empty street inpainted behind the car. For older Illustrator (v25), replace SVG 2 href="data:..." with xlink:href=. Limitation: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
   ],
   ru:[
-    'Зачем вообще SVG, если слои внутри растровые? Суть — в гибридной вёрстке (как в Illustrator/Figma): сложная акварель или фото лежат отдельными растровыми <image>-слоями, а заголовки, подписи и плашки создаются как ЖИВОЙ редактируемый <text> и чистый вектор (<rect>, <path>) — попробуй изменить текст в тренажёре ниже!',
-    'Проверено в живом тесте: акварель «девушка и кот в машине» разложилась на 5 именованных слоёв (город, салон, кот, девушка, кузов), а пустая улица за машиной была полностью дорисована.',
-    'Нюанс для старого Adobe Illustrator (v25): модель отдаёт SVG 2 (href="data:..."), замена на xlink:href= полностью чинит импорт. Ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют быстрой ручной доводки маски.'
+    'Как получить SVG с живым текстом на практике: перечисли нужные заголовки и подписи прямо в промпте (например: «Сделай обложку с заголовком CITY DRIVE и подписью ISSUE 04») и добавь флаг task="svg_layering" — модель сама положит текст в редактируемые векторные теги <text>, а не впечёт его в пиксели.',
+    'Делает ли task="svg_layering" векторную геометрию кроме текста? Нет: сложные рисунки, фото и акварель внутри task="svg_layering" всегда идут встроенными прозрачными растровыми PNG-слоями (<image>), а настоящим вектором идут живой текст (<text>) и базовые плашки/группы. Если нужен 100% чистый вектор из кривых <path> (логотип, иконка, простая схема) — запрашивай код <svg> в текстовом режиме (response_modalities=["text"]).',
+    'Живой тест и фикс для Illustrator v25: акварель разложилась на 5 именованных слоёв с дорисованной улицей за машиной. Для старого Illustrator (v25) замени href= на xlink:href=. Ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют ручной правки маски.'
   ],
   uk:[
-    'Навіщо SVG, якщо шари растрові? Суть — у гібридній верстці: складна акварель чи фото лежать окремими <image>-шарами, а заголовки й плашки створюються як ЖИВИЙ редагований <text> та чистий вектор (<rect>, <path>) — спробуй змінити текст нижче!',
-    'Перевірено у живому тесті: акварель розклалася на 5 іменованих шарів (місто, салон, кіт, дівчина, кузов), а порожня вулиця за машиною повністю домальована.',
-    'Нюанс для старого Adobe Illustrator (v25): заміна href= на xlink:href= лагодить імпорт. Складні 3D-перекриття (руки на кермі) поки потребують швидкої ручної правки маски.'
+    'Як отримати SVG із живим текстом на практиці: вкажи потрібні заголовки прямо в промпті й передай task="svg_layering" — модель сама покладе написи у редаговані теги <text>, а не в пікселі.',
+    'Чи створює task="svg_layering" векторні криві крім тексту? У task="svg_layering" складні ілюстрації й фото йдуть растровими PNG-шарами (<image>), а вектором — живі тексти (<text>) та прості плашки. Для 100% чистого вектора (<path>) проси SVG-код у текстовому режимі (response_modalities=["text"]).',
+    'Живий тест: акварель розклалася на 5 шарів із домальованою вулицею. Для старого Illustrator (v25) заміни href= на xlink:href=. Складні 3D-перекриття поки потребують швидкої ручної правки маски.'
   ]},
  isSvgLayers:true,
  labelA:'Исходник: акварель «Девушка и кот в машине»',
@@ -875,11 +875,15 @@ interaction = client.interactions.create(
  ],
  slotA:'Исходник: акварель «Девушка и кот в машине»',
  slotB:'Живой результат nb3_car_cat_0.svg: 5 именованных слоёв',
- code:`interaction = client.interactions.create(
+ code:`# Чтобы получить редактируемый <text> в SVG, просто укажи нужные надписи в промпте + task="svg_layering":
+interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=[
         interactions.ImageContent(data=source_b64, mime_type="image/png"),
-        interactions.TextContent(text="Создай многослойный SVG с живым текстом..."),
+        interactions.TextContent(
+            text="Сделай журнальную обложку в SVG с живым редактируемым заголовком "
+                 "'CITY DRIVE' и подзаголовком 'ISSUE 04', разложи иллюстрацию на слои."
+        ),
     ],
     response_modalities=["text", "image"],
     generation_config=interactions.GenerationConfig(
@@ -955,9 +959,9 @@ prompt = (
        ru:'Как создатели делают «живые» витрины ювелирных украшений с зумом и сменой фокуса, а также наборы игровых спрайтов и текстурных листов для Unity, Godot и Unreal.',
        uk:'Як творці роблять «живі» вітрини ювелірних прикрас із зумом та зміною фокусу, а також набори ігрових спрайтів і текстурних аркушів для Unity, Godot та Unreal.'},
  facts:{
-  en:['E-commerce showcase: generate a locked 4K/8K base scene, swap stones/variants via previous_interaction_id, and drive smooth zoom & focus shifts in the browser.','Game dev single-pass shader sheets: output transparent sprite sheets alongside matching normal, roughness, and part masks in one consistent style.'],
-  ru:['Витрина товаров: базовая 4K/8K-сцена + серия вариантов изделия через previous_interaction_id (один ракурс и свет) + плавный зум и перефокусировка в браузере.','Игровые ассеты (2.5D): прозрачный спрайт-лист (background="transparent") + согласованные карты нормалей и шероховатости в одном стиле.'],
-  uk:['Вітрина товарів: базова 4K/8K-сцена + серія варіантів виробу через previous_interaction_id (один ракурс і світло) + плавний зум у браузері.','Ігрові асети (2.5D): прозорий спрайт-аркуш (background="transparent") + узгоджені карти нормалей і шорсткості в одному стилі.']},
+  en:['Interactive rack focus (focus stack): you do NOT rely on a single static frame — you generate a series of several aligned images (via previous_interaction_id) where each frame places sharp focus at a distinct depth point (foreground -> gemstone -> background), and then blend/scrub between those frames in the browser!','Product variants & 2.5D game sprites: swap stones/materials on the locked camera frame, or output a 6-frame transparent sprite sheet (background="transparent") alongside matching normal/roughness maps.'],
+  ru:['Интерактивная перефокусировка (focus stack): генерируется не одна картинка, а серия из нескольких выровненных кадров через previous_interaction_id — на каждой картинке фокус наведён в отдельную точку по глубине (передний край → главный камень → задний план), а затем эти кадры собираются в браузере в плавный слайдер смены фокуса.','Серия вариантов и 2.5D-спрайты: на том же зафиксированном кадре меняй камни/материалы, либо генерируй прозрачный спрайт-лист (background="transparent") с картами нормалей и шероховатости в одном стиле.'],
+  uk:['Інтерактивне перефокусування (focus stack): генерується серія з кількох вирівняних кадрів через previous_interaction_id, де на кожному зображенні фокус стоїть у власній точці по глибині, а потім вони збираються у плавний слайдер фокусу в браузері.','Ігрові асети (2.5D): прозорий спрайт-аркуш (background="transparent") + узгоджені карти нормалей і шорсткості в одному стилі.']},
  labelA:'Ювелирная витрина: макро-рендер кольца с изумрудом',
  labelB:'Игровой спрайт-лист 2.5D: 6 кадров ходьбы робота',
  imgA:'__S19_A__',
@@ -988,9 +992,9 @@ sprites = client.interactions.create(
        ru:'Как превратить простенькую 3D-модель (сделанную в Blender, Tripo3D или Meshy) в фотореалистичный ассет: перерисовываем её плоскую 2D UV-развёртку или ортографические панели в Nano Banana 3 и натягиваем обратно на 3D-сетку!',
        uk:'Як перетворити простеньку 3D-модель (з Blender, Tripo3D чи Meshy) на фотореалістичний асет: перемальовуємо її плоску 2D UV-розгортку або ортографічні панелі в Nano Banana 3 і натягуємо назад на 3D-сітку!'},
  facts:{
-  en:['Full 3-step pipeline: (1) Generate concept in Nano Banana 3 -> (2) Convert to 3D mesh + base UV in Tripo3D/Meshy/Blender -> (3) Repaint the flat UV texture or orthographic face panels in Nano Banana 3 (4K, pixel-aligned) and reload in Blender.','Coming to Nano Banana Studio for Blender (atdigit.unseenengine.tech): native Nano Banana 3 support + RGBA layer decomposition + UV repaint!'],
-  ru:['Полный 3-шаговый пайплайн: (1) Генерируешь концепт машины/робота -> (2) Получаешь 3D-меш с базовой UV-картой (Tripo3D / Meshy / Blender) -> (3) Отправляешь плоскую UV-текстуру или ортографическую панель в Nano Banana 3 (4K, без смещения границ) и возвращаешь в Blender!','Скоро в нашем аддоне Nano Banana Studio для Blender (atdigit.unseenengine.tech): поддержка Nano Banana 3, разбивка на слои и AI-перерисовка UV-текстур.'],
-  uk:['Повний 3-кроковий пайплайн: (1) Генеруєш концепт -> (2) Отримуєш 3D-меш із базовою UV-картою (Tripo3D / Meshy / Blender) -> (3) Перемальовуєш плоску UV-текстуру або ортографічну панель у Nano Banana 3 (4K) і повертаєш у Blender!','Незабаром у нашому аддоні Nano Banana Studio для Blender (atdigit.unseenengine.tech): підтримка Nano Banana 3, розбивка на шари та AI-перемальовування UV-текстур.']},
+  en:['Full 3-step pipeline: (1) Generate concept in Nano Banana 3 -> (2) Convert to 3D mesh + base UV in Tripo3D/Meshy/Blender -> (3) Repaint the flat UV texture or orthographic face panels in Nano Banana 3 (4K, pixel-aligned) and reload in Blender.','Nano Banana Studio PRO for Blender (https://blender.unseenengine.tech/) — our Blender add-on by ATDIGIT (upcoming update adds native Nano Banana 3, RGBA layers, and UV repaint).'],
+  ru:['Полный 3-шаговый пайплайн: (1) Генерируешь концепт машины/робота -> (2) Получаешь 3D-меш с базовой UV-картой (Tripo3D / Meshy / Blender) -> (3) Отправляешь плоскую UV-текстуру или ортографическую панель в Nano Banana 3 (4K, без смещения границ) и возвращаешь в Blender!','Аддон ATDIGIT Nano Banana Studio PRO для Blender: blender.unseenengine.tech (готовится обновление с поддержкой Nano Banana 3, слоёв и AI-перерисовки UV-текстур; все ссылки — в Разделе 24).'],
+  uk:['Повний 3-кроковий пайплайн: (1) Генеруєш концепт -> (2) Отримуєш 3D-меш із базовою UV-картою (Tripo3D / Meshy / Blender) -> (3) Перемальовуєш плоску UV-текстуру або ортографічну панель у Nano Banana 3 (4K) і повертаєш у Blender!','Аддон ATDIGIT Nano Banana Studio PRO для Blender: blender.unseenengine.tech (усі посилання — у Розділі 24).']},
  labelA:'Вход: серый low-poly 3D-меш + сетка UV-развёртки',
  labelB:'Выход: фотореалистичный рендер в Blender после UV-перерисовки',
  imgA:'__S20_A__',
@@ -1098,28 +1102,32 @@ response_modalities=["image"]`,
  agent:'Возьми механику приложения Acetate (разложение на слои на световом столе) или NB3 Playground из Google AI Studio и перенеси её в своё веб-приложение.'
 },
 {num:'24',
- cat:{en:'Sources & Ecosystem',ru:'Первоисточники и ссылки',uk:'Першоджерела та посилання'},
- title:{en:'All official Google docs, Colab notebook & UNSEEN ENGINE',ru:'Все официальные ссылки Google, Colab и экосистема UNSEEN ENGINE',uk:'Усі офіційні посилання Google, Colab та екосистема UNSEEN ENGINE'},
- lead:{en:'Every official developer resource verified and linked in one place — zero hidden sources.',
-       ru:'Все проверенные первоисточники программистов Google и инструменты UNSEEN ENGINE в одном месте — кликай и пробуй.',
-       uk:'Усі перевірені першоджерела програмістів Google та інструменти UNSEEN ENGINE в одному місці — клікай і пробуй.'},
+ cat:{en:'Sources & ATDIGIT Tools',ru:'Первоисточники и приложения ATDIGIT',uk:'Першоджерела та застосунки ATDIGIT'},
+ title:{en:'All official Google docs, Colab & ATDIGIT Nano Banana apps',ru:'Все официальные ссылки Google, Colab и приложения ATDIGIT',uk:'Усі офіційні посилання Google, Colab та застосунки ATDIGIT'},
+ lead:{en:'Every official Google developer resource plus ATDIGIT\'s Nano Banana Studio for Blender and web tools in one place.',
+       ru:'Все проверенные первоисточники программистов Google и актуальные приложения ATDIGIT (включая Nano Banana Studio для Blender и веб-инструменты) в одном месте.',
+       uk:'Усі перевірені першоджерела Google та актуальні застосунки ATDIGIT (включно з Nano Banana Studio для Blender і веб-інструментами) в одному місці.'},
  isLinks:true,
  links:[
-  {name:'Google Colab (89 ячеек API)',url:'https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/vision/getting-started/gemini_nano_banana_3_image_gen.ipynb',desc:'Официальный ноутбук со всеми командами'},
-  {name:'Developer\'s Guide (Google Cloud)',url:'https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3',desc:'Полный гайд для разработчиков'},
+  {name:'Nano Banana Studio PRO (Blender)',url:'https://blender.unseenengine.tech/',desc:'Наш аддон AI-рендеринга и текстур для Blender (готовится обновление под NB3)'},
+  {name:'Nano Banana Studio (Web)',url:'https://ai.studio/apps/9c86c170-4415-421d-a0dd-3a743e8ad4ae?fullscreenApplet=true',desc:'Облачный веб-рендерер ATDIGIT (скоро обновление с поддержкой Nano Banana 3)'},
+  {name:'Nano Banana Camera (Web)',url:'https://ai.studio/apps/drive/1iXog0AirgwtpyB63eiulyFcfzWuTUY8C',desc:'Умный визуальный захват и генерация от ATDIGIT'},
+  {name:'Nano Banana Pro Restorer',url:'https://ai.studio/apps/a5cea4aa-9961-4b0d-a50c-319481877e82?fullscreenApplet=true',desc:'SOTA-реставрация фотографий от ATDIGIT'},
+  {name:'NanoFusion + Agent',url:'https://ai.studio/apps/c4f9e547-8d33-4309-9d65-62a01fe1484d?fullscreenApplet=true',desc:'Мультимодальная AI-генерация с агентом'},
+  {name:'ATDIGIT AI Vision Lab (Портал)',url:'https://atdigit.unseenengine.tech',desc:'Главный сайт со всеми инструментами, симуляциями и аддонами ATDIGIT'},
+  {name:'YouTube-канал @atdigit',url:'https://www.youtube.com/@atdigit',desc:'Разборы ИИ, 3D и видеоинструкции'},
+  {name:'Google Colab (89 ячеек API)',url:'https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/vision/getting-started/gemini_nano_banana_3_image_gen.ipynb',desc:'Официальный ноутбук Google со всеми командами'},
+  {name:'Developer\'s Guide (Google Cloud)',url:'https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3',desc:'Полный официальный гайд для разработчиков'},
   {name:'Interactions API Reference',url:'https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api',desc:'Документация нового API с памятью'},
   {name:'Google AI Studio Showcase',url:'https://aistudio.google.com/apps?source=showcase&showcaseTag=all',desc:'8 готовых интерактивных приложений NB3'},
-  {name:'Google Blog & DeepMind',url:'https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/',desc:'Официальный анонс Nano Banana 3'},
-  {name:'Google DeepMind Model Page',url:'https://deepmind.google/models/nano-banana/nano-banana-3/',desc:'Презентация возможностей и бенчмарки'},
-  {name:'UNSEEN BANANA (Этот стенд)',url:'https://banana.unseenengine.tech',desc:'Постоянный адрес интерактивной антологии Nano Banana 3'},
-  {name:'UNSEEN ENGINE (Портал @atdigit)',url:'https://atdigit.unseenengine.tech',desc:'Каталог приложений, стендов и инструментов @atdigit'},
-  {name:'YouTube-канал @atdigit',url:'https://www.youtube.com/@atdigit',desc:'Разборы ИИ, 3D и видеоинструкции'}
+  {name:'Google DeepMind — Nano Banana 3',url:'https://deepmind.google/models/nano-banana/nano-banana-3/',desc:'Официальная страница модели и бенчмарки'}
  ],
- code:`# Полная антология UNSEEN BANANA v1.4
+ code:`# Полная антология UNSEEN BANANA v1.5 (ATDIGIT)
 # Адрес стенда:     https://banana.unseenengine.tech
-# Зонтичный портал: https://atdigit.unseenengine.tech
+# Портал ATDIGIT:   https://atdigit.unseenengine.tech
+# Blender-аддон:    https://blender.unseenengine.tech/
 # Канал автора:     https://www.youtube.com/@atdigit`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.4 на banana.unseenengine.tech с живыми примерами «До / После» на каждом из 24 слайдов.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.5 (ATDIGIT) на banana.unseenengine.tech со всеми 24 разделами.'
 }
 ];
 
@@ -1621,5 +1629,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.4 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.4 (STANDALONE):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.5 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.5 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
