@@ -4,7 +4,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(BASE_DIR, "swiss_ref")
 DEMO_DIR = os.path.join(BASE_DIR, "assets_demo")
 OUT_WEB = os.path.join(BASE_DIR, "index.html")
-OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_v1.3_standalone.html")
+OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_v1.4_standalone.html")
 
 logo_b64 = open(os.path.join(REF_DIR, "logo_b64.txt"), encoding="ascii").read().strip()
 
@@ -68,7 +68,7 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>UNSEEN BANANA v1.3 — Nano Banana 3 God Mode Anthology</title>
+<title>UNSEEN BANANA v1.4 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,7 +202,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="UNSEEN ENGINE" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.3</span>
+    <span class="vb">v1.4</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -685,9 +685,9 @@ client.interactions.delete(id=job.id)`,
 {num:'11',
  cat:{en:'Case 08 // Localization',ru:'Кейс 08 // Перевод текста',uk:'Кейс 08 // Переклад тексту'},
  title:{en:'Image text translation (pure prompt, no special button)',ru:'Перевод текста внутри картинки (чистый промпт без спецкнопки)',uk:'Переклад тексту всередині картинки (чистий промпт без спецкнопки)'},
- lead:{en:'Honest note: there is no special translate=True API flag here. This is a specialized prompt workflow where Nano Banana 3 preserves exact fonts, lighting, and perspective.',
-       ru:'Честное уточнение: отдельной кодовой кнопки translate=True в API нет. Это специализированный промпт-приём, который в третьей версии заработал с точным сохранением шрифтов, перспективы и фактуры.',
-       uk:'Чесне уточнення: окремої кодової кнопки translate=True в API немає. Це спеціалізований промпт-прийом, який у третій версії запрацював із точним збереженням шрифтів, перспективи та фактури.'},
+ lead:{en:'Important note: there is no special translate=True API flag here. This is a specialized prompt workflow where Nano Banana 3 preserves exact fonts, lighting, and perspective.',
+       ru:'Важное уточнение: отдельной кодовой кнопки translate=True в API нет. Это специализированный промпт-приём, который в третьей версии заработал с точным сохранением шрифтов, перспективы и фактуры.',
+       uk:'Важливе уточнення: окремої кодової кнопки translate=True в API немає. Це спеціалізований промпт-прийом, який у третій версії запрацював із точним збереженням шрифтів, перспективи та фактури.'},
  facts:{
   en:['Feed any poster, street sign, packaging, or YouTube thumbnail + target language prompt.','Model rewrites only the typography while keeping curved surfaces, folds, and reflections intact.','Great for adapting one thumbnail design to English, Spanish, German, or Japanese channels in seconds.'],
   ru:['Передаёшь постер, упаковку, вывеску или обложку YouTube + промпт с целевым языком.','Модель перерисовывает только надписи, сохраняя изгибы мятого пакета, блики и стиль гарнитуры.','Идеально для мгновенной локализации обложек и рекламы на другие рынки.'],
@@ -847,16 +847,16 @@ interaction = client.interactions.create(
   en:[
     'Why SVG instead of plain PNG? True hybrid layout: Nano Banana 3 keeps photorealistic/painted artwork as separated raster <image> layers while putting headlines into LIVE editable <text> elements and flat badges/frames into crisp vector <rect>/<path> shapes (just like a magazine cover in Illustrator or Figma).',
     'Live test verified: our watercolor car+cat illustration split into 5 named layers inside one 1200x900 SVG (background-town, car-interior, subject-cat, subject-woman, car-exterior) — and the model cleanly inpainted the empty street behind the car!',
-    'Illustrator 2020 (v25) fix: Nano Banana 3 outputs SVG 2 (href="data:..."). Replacing href= with SVG 1.1 xlink:href= restores full multi-layer import. Honest limit: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
+    'Illustrator 2020 (v25) fix: Nano Banana 3 outputs SVG 2 (href="data:..."). Replacing href= with SVG 1.1 xlink:href= restores full multi-layer import. Known limitation: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
   ],
   ru:[
     'Зачем вообще SVG, если слои внутри растровые? Суть — в гибридной вёрстке (как в Illustrator/Figma): сложная акварель или фото лежат отдельными растровыми <image>-слоями, а заголовки, подписи и плашки создаются как ЖИВОЙ редактируемый <text> и чистый вектор (<rect>, <path>) — попробуй изменить текст в тренажёре ниже!',
-    'Проверено в живом тесте: акварель «девушка и кот в машине» разложилась на 5 именованных слоёв (город, салон, кот, девушка, кузов), а пустая улица за машиной была честно дорисована.',
-    'Нюанс для старого Adobe Illustrator (v25): модель отдаёт SVG 2 (href="data:..."), замена на xlink:href= полностью чинит импорт. Честное ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют быстрой ручной доводки маски.'
+    'Проверено в живом тесте: акварель «девушка и кот в машине» разложилась на 5 именованных слоёв (город, салон, кот, девушка, кузов), а пустая улица за машиной была полностью дорисована.',
+    'Нюанс для старого Adobe Illustrator (v25): модель отдаёт SVG 2 (href="data:..."), замена на xlink:href= полностью чинит импорт. Ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют быстрой ручной доводки маски.'
   ],
   uk:[
     'Навіщо SVG, якщо шари растрові? Суть — у гібридній верстці: складна акварель чи фото лежать окремими <image>-шарами, а заголовки й плашки створюються як ЖИВИЙ редагований <text> та чистий вектор (<rect>, <path>) — спробуй змінити текст нижче!',
-    'Перевірено у живому тесті: акварель розклалася на 5 іменованих шарів (місто, салон, кіт, дівчина, кузов), а порожня вулиця за машиною чесно домальована.',
+    'Перевірено у живому тесті: акварель розклалася на 5 іменованих шарів (місто, салон, кіт, дівчина, кузов), а порожня вулиця за машиною повністю домальована.',
     'Нюанс для старого Adobe Illustrator (v25): заміна href= на xlink:href= лагодить імпорт. Складні 3D-перекриття (руки на кермі) поки потребують швидкої ручної правки маски.'
   ]},
  isSvgLayers:true,
@@ -1115,11 +1115,11 @@ response_modalities=["image"]`,
   {name:'UNSEEN ENGINE (Портал @atdigit)',url:'https://atdigit.unseenengine.tech',desc:'Каталог приложений, стендов и инструментов @atdigit'},
   {name:'YouTube-канал @atdigit',url:'https://www.youtube.com/@atdigit',desc:'Разборы ИИ, 3D и видеоинструкции'}
  ],
- code:`# Полная антология UNSEEN BANANA v1.3
+ code:`# Полная антология UNSEEN BANANA v1.4
 # Адрес стенда:     https://banana.unseenengine.tech
 # Зонтичный портал: https://atdigit.unseenengine.tech
 # Канал автора:     https://www.youtube.com/@atdigit`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.3 на banana.unseenengine.tech с живыми примерами «До / После» на каждом из 24 слайдов.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.4 на banana.unseenengine.tech с живыми примерами «До / После» на каждом из 24 слайдов.'
 }
 ];
 
@@ -1621,5 +1621,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.3 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.3 (STANDALONE):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.4 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.4 (STANDALONE):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
