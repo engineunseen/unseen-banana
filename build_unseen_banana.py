@@ -48,6 +48,8 @@ ASSET_FILES = {
     "s16_l4": "s16_layer_4.png",
     "s17_a": "s17_a.jpg",
     "s17_b": "s17_b.jpg",
+    "s17_fx_a": "s17_fx_a.jpg",
+    "s17_fx_b": "s17_fx_b.jpg",
     "s18_a": "s18_a.jpg",
     "s19_a": "s19_a.jpg",
     "s19_b": "s19_b.jpg",
@@ -68,7 +70,8 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>UNSEEN BANANA v1.5 — Nano Banana 3 God Mode Anthology</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com;">
+<title>UNSEEN BANANA v1.6 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,8 +111,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .kn{font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .kl{font-size:13px;font-weight:500;margin-top:6px;line-height:1.2;color:var(--mute)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-/* Center horizontal slide stage */
-#stage{position:fixed;top:var(--hh,52px);bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 24px 32px;display:flex;flex-direction:column;gap:14px;background:var(--paper)}
+/* Center horizontal slide stage + fixed bottom nav */
+#stage{position:fixed;top:var(--hh,52px);bottom:0;left:0;right:0;overflow:hidden;padding:0;display:flex;flex-direction:column;gap:0;background:var(--paper)}
+#stageScroll{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 24px 20px;display:flex;flex-direction:column;gap:14px}
 @media (min-width:980px){
   body.l-open #stage{left:340px}
   body.r-open #stage{right:420px}
@@ -175,7 +179,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .link-card:hover{background:var(--ink);color:var(--paper)}
 .link-card strong{font-size:16px;font-weight:800}
 .link-card span{font-size:14px;opacity:.85}
-.slide-nav{width:100%;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.slide-nav{flex:0 0 auto;width:100%;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 24px calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--ink);background:var(--paper);z-index:3}
+.widget-box{position:relative;width:100%;aspect-ratio:3/2;max-height:34vh;border:2px solid var(--ink);background:#141414;overflow:hidden}
+.widget-box.light-grid{background-color:#eeeeec;background-image:linear-gradient(to right,rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.06) 1px,transparent 1px);background-size:20px 20px}
+.widget-box canvas{width:100%;height:100%;display:block}
+.sec-badge{border:2px solid var(--ink);background:var(--panel);padding:10px 12px;font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+.cta-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cta-link{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:2px solid var(--accent);background:var(--accent);color:#fff !important;font-weight:800;font-size:14px;text-decoration:none !important}
+.cta-link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper) !important}
 /* Left slide index */
 .idx-list{display:flex;flex-direction:column;gap:4px}
 .idx-btn{text-align:left;border:1px solid var(--ring);padding:7px 10px;font-size:14px;display:flex;gap:8px;align-items:baseline;background:transparent}
@@ -187,7 +198,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
 .ap-box{border-left:3px solid var(--accent);padding:8px 10px;background:var(--panel);font-size:14px;line-height:1.45}
 .key-row{display:flex;gap:6px}
 .key-row input{flex:1;font:14px var(--font);padding:8px 10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
-.toast{position:fixed;bottom:16px;right:16px;z-index:20;background:var(--ink);color:var(--paper);border:2px solid var(--accent);padding:8px 14px;font-size:14px;font-weight:800;display:none}
+.toast{position:fixed;bottom:72px;right:20px;z-index:20;background:var(--ink);color:var(--paper);border:2px solid var(--accent);padding:8px 14px;font-size:14px;font-weight:800;display:none}
 /* Help modal */
 #hl{position:fixed;z-index:6;top:calc(var(--hh,52px) + 8px);left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 24px));max-height:74vh;overflow:auto;background:var(--paper);border:2px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:14px}
 #hl.h{display:none}#hl p{margin:0;font-size:15px}#hl h2{margin:0;font-size:17px;font-weight:800}
@@ -202,7 +213,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="ATDIGIT" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.5</span>
+    <span class="vb">v1.6</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -232,17 +243,19 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   </div>
   <div class="kpis">
     <div class="kpi"><div class="kn" id="k1">01</div><div class="kl" data-i="k1"></div></div>
-    <div class="kpi"><div class="kn" id="k2">24</div><div class="kl" data-i="k2"></div></div>
+    <div class="kpi"><div class="kn" id="k2">26</div><div class="kl" data-i="k2"></div></div>
   </div>
   <div class="head"><h2 data-i="idxTitle"></h2></div>
   <div class="idx-list" id="idxList"></div>
 </aside>
 
 <main id="stage">
-  <article class="slide-card" id="slideCard"></article>
+  <div id="stageScroll">
+    <article class="slide-card" id="slideCard"></article>
+  </div>
   <div class="slide-nav">
     <button id="prevBtn" data-i="prev"></button>
-    <span id="navPos" style="font-weight:800;font-variant-numeric:tabular-nums">01 / 24</span>
+    <span id="navPos" style="font-weight:800;font-variant-numeric:tabular-nums">01 / 26</span>
     <button id="nextBtn" class="btn-red" data-i="next"></button>
   </div>
 </main>
@@ -263,7 +276,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="head"><h2 data-i="demoHead"></h2></div>
   <p class="sub" data-i="demoNote"></p>
   <div class="key-row">
-    <input id="apiKey" type="password" placeholder="AIza... (Google AI Studio)">
+    <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... (Google AI Studio)">
     <button id="saveKey" class="sm" data-i="connect"></button>
   </div>
   <div class="sub" id="keyStatus"></div>
@@ -284,64 +297,64 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
 <script>
 const $=i=>document.getElementById(i);
 const TX={
-en:{p1:'Sections (24)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close',
+en:{p1:'Sections (26)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close',
  sub1:'Interactive anthology of every Nano Banana 3 capability. Flip horizontally or jump to any case below.',
  go:'Next case',k1:'Current section',k2:'Total sections',idxTitle:'Anthology map',
  prev:'Previous',next:'Next section',
  sub2:'Every API capability is a plain switch. Copy the snippet or send the ready instruction to your Google Antigravity agent.',
  codeHead:'Official API snippet',copyCode:'Copy code',copyAgent:'Copy prompt for Antigravity',
  agentHead:'Ready agent instruction',demoHead:'Demo mode / Your API key',
- demoNote:'Demo mode works out of the box with visual examples. Paste your own Google AI Studio key only if you want to run live generations in your browser (stored in session memory only).',
+ demoNote:'Demo mode works out of the box with visual examples. Paste your own Google AI Studio key only if you want to run live generations in your browser (RAM-only, direct to Google via x-goog-api-key header + strict CSP).',
  connect:'Connect API key',disconnect:'Switch to Demo',genBtn:'Generate',openCode:'Code & Agent prompt',
  modeDemo:'Demo',modeLive:'Live API',
  keyDemo:'Current mode: Demo (ready examples)',keyLive:'Current mode: Live API (key in session)',
  needKey:'Paste your Google AI Studio key in Section 03 to switch to Live API mode',
  copiedCode:'Code copied to clipboard!',copiedAgent:'Prompt copied! Paste into Google Antigravity chat',
  slotBefore:'Input / Before',slotAfter:'Output / After',slotPlaceholder:'Output / After (Placeholder)',slotReady:'Live sample attached',
- h0t:'Navigation',h0:'Use Left and Right arrow keys or the buttons below the slide to flip through all 24 cards. Click any case in the left panel to jump directly.',
- h1t:'How to use without coding',h1:'Open the right panel, click "Send to Antigravity agent" on any card, and paste the instruction into Google Antigravity. Your agent will wire that exact Nano Banana 3 button into your app.',
- h2t:'Demo mode and privacy',h2:'No private keys are bundled in this page. Browse all examples safely in Demo mode, or test live with your own Google AI Studio API key inside your browser session.',
+ h0t:'Navigation',h0:'Use Left and Right arrow keys or the fixed buttons below the slide to flip through all 26 cards. Click any section in the left panel to jump directly.',
+ h1t:'How to use without coding',h1:'Open the right panel, click "Copy prompt for Antigravity" on any card, and paste the instruction into Google Antigravity. Your agent will wire that exact Nano Banana 3 button into your app.',
+ h2t:'Demo mode and privacy',h2:'Static client-only app with zero backend and zero bundled keys. Strict Content-Security-Policy allows network requests ONLY to generativelanguage.googleapis.com using the x-goog-api-key header. Full source code is open on GitHub.',
  h3t:'About ATDIGIT',h3:'Author: Andrew Turtsevych (ATDIGIT, atdigit.unseenengine.tech). Interactive guide and visual anthology for creators, designers, and 3D artists.'},
-ru:{p1:'Разделы (24)',p2:'Код и Агент',help:'Справка',theme:'Тема',close:'Закрыть',
- sub1:'Полная интерактивная антология возможностей Nano Banana 3 для зрителей. Листай слайды или выбери нужный кейс ниже.',
- go:'Следующий кейс',k1:'Текущий раздел',k2:'Всего разделов',idxTitle:'Карта антологии',
+ru:{p1:'Разделы (26)',p2:'Код и Агент',help:'Справка',theme:'Тема',close:'Закрыть',
+ sub1:'Полная интерактивная антология возможностей Nano Banana 3 для зрителей. Листай слайды или выбери нужный раздел ниже.',
+ go:'Следующий раздел',k1:'Текущий раздел',k2:'Всего разделов',idxTitle:'Карта антологии',
  prev:'Назад',next:'Следующий раздел',
  sub2:'Каждая функция нейросети — это простая кнопка в скобках. Скопируй код или готовую инструкцию для агента в Google Antigravity.',
  codeHead:'Официальный фрагмент API',copyCode:'Скопировать код',copyAgent:'Скопировать для Antigravity',
  agentHead:'Инструкция для агента',demoHead:'Демо-режим / Твой API-ключ',
- demoNote:'По умолчанию включён безопасный Демо-режим с примерами. Если захочешь запускать живые генерации прямо в браузере — вставь свой ключ из Google AI Studio (он никуда не отправляется и живёт только в текущей вкладке).',
+ demoNote:'По умолчанию включён безопасный Демо-режим. Свой ключ Google AI Studio вводи только для живых тестов: он живёт только в оперативной памяти вкладки и уходит строго на generativelanguage.googleapis.com (заголовок x-goog-api-key + жёсткий CSP).',
  connect:'Подключить API-ключ',disconnect:'Вернуться в Демо',genBtn:'Сгенерировать',openCode:'Код и промпт агенту',
  modeDemo:'Демо',modeLive:'API',
  keyDemo:'Текущий режим: Демо (готовые примеры)',keyLive:'Текущий режим: Живой API (ключ в памяти вкладки)',
  needKey:'Чтобы включить режим API, вставь свой ключ в Разделе 03',
  copiedCode:'Код скопирован в буфер!',copiedAgent:'Промпт скопирован! Вставь в чат Google Antigravity',
  slotBefore:'Исходник / До',slotAfter:'Результат / После',slotPlaceholder:'Результат / После (посадочное место)',slotReady:'Живой пример подключён',
- h0t:'Навигация',h0:'Листай все 24 карточки клавишами «Влево» и «Вправо» или кнопками под слайдом. В левой панели можно мгновенно перейти на любой кейс.',
- h1t:'Как пользоваться без кода',h1:'Открой правую панель, нажми «Сообщить агенту Antigravity» на нужной карточке и вставь текст своему агенту — он сам встроит эту кнопку Nano Banana 3 в твоё приложение.',
- h2t:'Демо-режим и безопасность',h2:'В странице нет никаких встроенных ключей. Смотри примеры в Демо-режиме или подключи собственный ключ Google AI Studio для живых тестов в браузере.',
+ h0t:'Навигация',h0:'Листай все 26 карточек клавишами «Влево» и «Вправо» или фиксированными кнопками снизу. В левой панели можно мгновенно перейти на любой раздел.',
+ h1t:'Как пользоваться без кода',h1:'Открой правую панель, нажми «Скопировать для Antigravity» на нужной карточке и вставь текст своему агенту — он сам встроит эту кнопку Nano Banana 3 в твоё приложение.',
+ h2t:'Демо-режим и безопасность',h2:'Полностью статическая страница без бэкенда и встроенных ключей. Жёсткий Content-Security-Policy разрешает запросы ТОЛЬКО к generativelanguage.googleapis.com (ключ идёт в заголовке x-goog-api-key, а не в URL). Весь код открыт на GitHub.',
  h3t:'О проекте ATDIGIT',h3:'Автор: Андрей Турцевич (ATDIGIT, atdigit.unseenengine.tech). Открытая интерактивная антология Nano Banana 3 для дизайнеров, иллюстраторов и 3D-художников.'},
-uk:{p1:'Розділи (24)',p2:'Код і Агент',help:'Довідка',theme:'Тема',close:'Закрити',
- sub1:'Повна інтерактивна антологія можливостей Nano Banana 3 для глядачів. Гортай слайди або обери потрібний кейс нижче.',
- go:'Наступний кейс',k1:'Поточний розділ',k2:'Усього розділів',idxTitle:'Мапа антології',
+uk:{p1:'Розділи (26)',p2:'Код і Агент',help:'Довідка',theme:'Тема',close:'Закрити',
+ sub1:'Повна інтерактивна антологія можливостей Nano Banana 3 для глядачів. Гортай слайди або обери потрібний розділ нижче.',
+ go:'Наступний розділ',k1:'Поточний розділ',k2:'Усього розділів',idxTitle:'Мапа антології',
  prev:'Назад',next:'Наступний розділ',
  sub2:'Кожна функція нейромережі — це проста кнопка в дужках. Скопіюй код або готову інструкцію для агента в Google Antigravity.',
  codeHead:'Офіційний фрагмент API',copyCode:'Скопіювати код',copyAgent:'Скопіювати для Antigravity',
  agentHead:'Інструкція для агента',demoHead:'Демо-режим / Твій API-ключ',
- demoNote:'Типово увімкнено безпечний Демо-режим із прикладами. Якщо захочеш запускати живі генерації у браузері — встав власний ключ Google AI Studio (зберігається лише в поточній вкладці).',
+ demoNote:'Типово увімкнено безпечний Демо-режим. Власний ключ Google AI Studio вставляй лише для живих тестів: він живе тільки в пам’яті вкладки та йде напряму до generativelanguage.googleapis.com (заголовок x-goog-api-key + суворий CSP).',
  connect:'Підключити API-ключ',disconnect:'Повернутися в Демо',genBtn:'Згенерувати',openCode:'Код і промпт агенту',
  modeDemo:'Демо',modeLive:'API',
  keyDemo:'Поточний режим: Демо (готові приклади)',keyLive:'Поточний режим: Живий API (ключ у пам’яті вкладки)',
  needKey:'Щоб увімкнути режим API, встав свій ключ у Розділі 03',
  copiedCode:'Код скопійовано!',copiedAgent:'Промпт скопійовано! Встав у чат Google Antigravity',
  slotBefore:'Початковий кадр / До',slotAfter:'Результат / Після',slotPlaceholder:'Результат / Після (посадкове місце)',slotReady:'Живий приклад підключено',
- h0t:'Навігація',h0:'Гортай усі 24 картки клавішами «Ліворуч» і «Праворуч» або кнопками під слайдом. У лівій панелі можна миттєво перейти на будь-який кейс.',
- h1t:'Як користуватися без коду',h1:'Відкрий праву панель, натисни «Повідомити агенту Antigravity» на потрібній картці та встав текст своєму агенту — він сам вбудує цю кнопку Nano Banana 3 у твій застосунок.',
- h2t:'Демо-режим і безпека',h2:'У сторінці немає вбудованих ключів. Переглядай приклади у Демо-режимі або підключи власний ключ Google AI Studio для живих тестів у браузері.',
+ h0t:'Навігація',h0:'Гортай усі 26 карток клавішами «Ліворуч» і «Праворуч» або фіксованими кнопками знизу. У лівій панелі можна миттєво перейти на будь-який розділ.',
+ h1t:'Як користуватися без коду',h1:'Відкрий праву панель, натисни «Скопіювати для Antigravity» на потрібній картці та встав текст своєму агенту — він сам вбудує цю кнопку Nano Banana 3 у твій застосунок.',
+ h2t:'Демо-режим і безпека',h2:'Повністю статична сторінка без бекенду та вбудованих ключів. Суворий Content-Security-Policy дозволяє запити ЛИШЕ до generativelanguage.googleapis.com через заголовок x-goog-api-key. Весь код відкритий на GitHub.',
  h3t:'Про проєкт ATDIGIT',h3:'Автор: Андрій Турцевич (ATDIGIT, atdigit.unseenengine.tech). Відкрита інтерактивна антологія Nano Banana 3 для дизайнерів, ілюстраторів і 3D-художників.'}};
 
 const SLIDES=[
 {num:'01',
- cat:{en:'Introduction',ru:'Введение',uk:'Вступ'},
+ cat:{en:'01 // Introduction',ru:'01 // Введение',uk:'01 // Вступ'},
  title:{en:'Nano Banana 3 God Mode — Plain-Language Guide',ru:'Режим Бога Nano Banana 3 — понятный гид без кода',uk:'Режим Бога Nano Banana 3 — зрозумілий гід без коду'},
  lead:{en:'In the standard Gemini chat you only see a tiny fraction of Nano Banana 3. Behind the scenes, Google ships 20+ direct API switches — and you do not need to be a programmer to use them.',
        ru:'В обычном чате Gemini видна лишь верхушка айсберга. Под капотом Nano Banana 3 скрыто больше 20 прямых команд — и тебе не нужно учить программирование, чтобы ими пользоваться.',
@@ -367,7 +380,7 @@ MODEL_ID = "gemini-nano-banana-3"
  agent:'Собери простое веб-приложение на базе модели gemini-nano-banana-3, в котором скрытые параметры API выведены в понятные кнопки интерфейса (слои, маски, прозрачный фон, SVG и апскейл).'
 },
 {num:'02',
- cat:{en:'Foundation',ru:'Основа',uk:'Основа'},
+ cat:{en:'02 // Foundation',ru:'02 // Основа',uk:'02 // Основа'},
  title:{en:'What is Interactions API (in plain human language)',ru:'Что такое Interactions API (простыми словами)',uk:'Що таке Interactions API (простими словами)'},
  lead:{en:'Old generate_content worked like a one-shot photo booth: send prompt, get image, model forgets everything. Interactions API is a studio session with server-side memory.',
        ru:'Старый generate_content работал как одноразовый фотоавтомат: отправил запрос, получил картинку, модель всё забыла. Interactions API — это студийная сессия с памятью на сервере.',
@@ -398,7 +411,7 @@ turn2 = client.interactions.create(
  agent:'Подключи в приложении Interactions API (client.interactions.create) для gemini-nano-banana-3, сохраняй interaction.id каждого шага и передавай previous_interaction_id для цепочки правок.'
 },
 {num:'03',
- cat:{en:'Connection',ru:'Подключение',uk:'Підключення'},
+ cat:{en:'03 // Connection',ru:'03 // Подключение',uk:'03 // Підключення'},
  title:{en:'Connect your Google AI Studio key (or stay in Demo mode)',ru:'Подключи свой ключ Google AI Studio (или листай в Демо-режиме)',uk:'Підключи свій ключ Google AI Studio (або гортай у Демо-режимі)'},
  lead:{en:'Paste your Google AI Studio API key right here to unlock live "Generate" buttons on every section below. Without a key, every section works safely in Demo mode with ready visual examples.',
        ru:'Вставь свой ключ Google AI Studio прямо на этой странице, чтобы на каждом следующем разделе заработала кнопка «Сгенерировать». Без ключа всё руководство работает в безопасном Демо-режиме с готовыми примерами.',
@@ -423,7 +436,7 @@ MODEL_ID = "gemini-nano-banana-3"`,
  agent:'Сделай в приложении экран настроек с безопасным полем для API-ключа Google AI Studio (хранить только в памяти сессии) и переключателем «Демо-режим / Живая генерация».'
 },
 {num:'04',
- cat:{en:'Case 01 // Thinking',ru:'Кейс 01 // Мысли модели',uk:'Кейс 01 // Думки моделі'},
+ cat:{en:'04 // Thinking',ru:'04 // Мысли модели',uk:'04 // Думки моделі'},
  title:{en:'Text-to-Image + Inspecting model thoughts',ru:'Генерация по тексту + подсмотреть мысли модели',uk:'Генерація за текстом + підглянути думки моделі'},
  lead:{en:'Nano Banana 3 is a thinking model: before rendering pixels, it plans lighting, typography, and layout. You can expose those intermediate thoughts directly in your interface.',
        ru:'Nano Banana 3 — думающая модель: перед отрисовкой пикселей она строит план композиции, света и шрифтов. В API эти промежуточные рассуждения можно вывести прямо на экран.',
@@ -479,11 +492,11 @@ MODEL_ID = "gemini-nano-banana-3"`,
  agent:'Добавь генерацию по тексту на gemini-nano-banana-3 с выбором thinking_level (medium/high) и сворачиваемым блоком «Показать мысли модели» (thinking_summaries="auto").'
 },
 {num:'05',
- cat:{en:'Case 02 // Native Sizes',ru:'Кейс 02 // Нативные размеры',uk:'Кейс 02 // Нативні розміри'},
+ cat:{en:'05 // Native Sizes',ru:'05 // Нативные размеры',uk:'05 // Нативні розміри'},
  title:{en:'Native generation sizes (1K / 2K / 4K) & custom pixels',ru:'Нативные размеры генерации (1K / 2K / 4K) и кастомные пиксели',uk:'Нативні розміри генерації (1K / 2K / 4K) та власні пікселі'},
- lead:{en:'Do not confuse native generation resolution with upscaling. Here you choose the exact canvas resolution and aspect ratio when creating an image from scratch.',
-       ru:'Важно не путать нативное разрешение генерации с апскейлом. На этом шаге ты задаёшь размер холста и пропорции в момент создания картинки с нуля (а отдельный апскейл любой картинки — в Разделе 17).',
-       uk:'Важливо не плутати нативну роздільність генерації з апскейлом. На цьому кроці ти задаєш розмір полотна і пропорції під час створення зображення з нуля (а окремий апскейл — у Розділі 17).'},
+ lead:{en:'Do not confuse native generation resolution with upscaling. Here you choose the exact canvas resolution and aspect ratio when creating an image from scratch (dedicated upscaling is in Section 18).',
+       ru:'Важно не путать нативное разрешение генерации с апскейлом. На этом шаге ты задаёшь размер холста и пропорции в момент создания картинки с нуля (а отдельный апскейл любой картинки — в Разделе 18).',
+       uk:'Важливо не плутати нативну роздільність генерації з апскейлом. На цьому кроці ти задаєш розмір полотна і пропорції під час створення зображення з нуля (а окремий апскейл — у Розділі 18).'},
  facts:{
   en:['1K is default and fastest; 2K is Google\'s recommended sweet spot for crisp text and fine detail; 4K/8K outputs can be requested directly.','Need exact pixel dimensions (WxH)? Pass image_size inside generation_config.image_config and omit aspect_ratio.','For huge lossless 8K PNGs (tens of MB), write straight to Cloud Storage via delivery="uri".'],
   ru:['1K — быстро по умолчанию; 2K — официальный стандарт Google для чёткого текста и мелких фактур; при необходимости можно сразу запросить 4K или 8K.','Нужны точные пиксели WxH под нестандартный баннер? Передай размер в image_config и убери aspect_ratio.','Тяжёлые 8K PNG весят десятки мегабайт — для них в API есть прямая запись в облако (delivery="uri").'],
@@ -513,7 +526,7 @@ MODEL_ID = "gemini-nano-banana-3"`,
  agent:'Сделай в интерфейсе выбор нативного разрешения (1K / 2K / 4K), стандартных пропорций (16:9, 9:16, 1:1, 21:9, 3:2) и режим ввода точных пикселей WxH.'
 },
 {num:'06',
- cat:{en:'Case 03 // Alpha PNG',ru:'Кейс 03 // Прозрачный фон',uk:'Кейс 03 // Прозорий фон'},
+ cat:{en:'06 // Alpha PNG',ru:'06 // Прозрачный фон',uk:'06 // Прозорий фон'},
  title:{en:'Native transparent background (Alpha PNG, no cutout hacks)',ru:'Нативный прозрачный фон (Alpha PNG без вырезания)',uk:'Нативний прозорий фон (Alpha PNG без вирізання)'},
  lead:{en:'A single switch generates objects directly on a true transparent alpha channel — not a white background that you have to cut out later.',
        ru:'Один параметр заставляет модель рисовать объект сразу на настоящем прозрачном фоне (альфа-канал PNG), а не на белой подложке, которую потом приходится вырезать.',
@@ -550,7 +563,7 @@ MODEL_ID = "gemini-nano-banana-3"`,
  agent:'Добавь переключатель фона («Прозрачный PNG / Сплошной / Авто»), передающий параметр background в ImageResponseFormat, и показывай прозрачный результат на шахматной сетке.'
 },
 {num:'07',
- cat:{en:'Case 04 // Grounding',ru:'Кейс 04 // Живой интернет',uk:'Кейс 04 // Живий інтернет'},
+ cat:{en:'07 // Grounding',ru:'07 // Живой интернет',uk:'07 // Живий інтернет'},
  title:{en:'Web Search & Image Search grounding inside generation',ru:'Подключение живого поиска (текст + картинки из Google)',uk:'Підключення живого пошуку (текст + зображення з Google)'},
  lead:{en:'Free web interfaces often block live search for image agents. In the API you explicitly turn on Google Web Search and Image Search so the model pulls fresh facts and real landmarks.',
        ru:'В бесплатных веб-интерфейсах поиск для генератора изображений часто отключён или ограничен. В режиме API ты явно включаешь Web Search и Image Search — и модель сама находит свежие факты, точные коды и реальные фото объектов.',
@@ -584,7 +597,7 @@ interaction = client.interactions.create(
  agent:'Добавь два чекбокса «Поиск в сети» и «Поиск фото», передавая interactions.GoogleSearch(search_types=[...]) в tools, и выводи список найденных источников под картинкой.'
 },
 {num:'08',
- cat:{en:'Case 05 // Video-to-Image',ru:'Кейс 05 // Видео в картинку',uk:'Кейс 05 // Відео в картинку'},
+ cat:{en:'08 // Video-to-Image',ru:'08 // Видео в картинку',uk:'08 // Відео в картинку'},
  title:{en:'Video-to-Image: 5 reasons to feed a video or YouTube URL',ru:'Видео в картинку: 5 задач, зачем модели смотреть ролик',uk:'Відео в картинку: 5 задач, навіщо моделі дивитися ролик'},
  lead:{en:'One of the most underrated features: pass a local MP4 or a direct YouTube link, and Nano Banana 3 analyzes the frames to synthesize brand-new visuals.',
        ru:'Одна из самых недооценённых фишек: ты передаёшь локальный MP4 или прямую ссылку на YouTube — и Nano Banana 3 смотрит кадры ролика, чтобы создать совершенно новое изображение.',
@@ -618,7 +631,7 @@ interaction = client.interactions.create(
  agent:'Добавь режим «Видео в картинку» с полем для ссылки YouTube или загрузки MP4 и 5 пресетами кнопок: Обложка, Инфографика, Раскадровка, Постер персонажей, Студийный товар.'
 },
 {num:'09',
- cat:{en:'Case 06 // Speed & Privacy',ru:'Кейс 06 // Поток, фон и приватность',uk:'Кейс 06 // Потік, фон і приватність'},
+ cat:{en:'09 // Speed & Privacy',ru:'09 // Поток, фон и приватность',uk:'09 // Потік, фон і приватність'},
  title:{en:'Live streaming, background 8K queue, and private mode',ru:'Живой поток, фоновая очередь 8K и режим без сохранения',uk:'Живий потік, фонова черга 8K та режим без збереження'},
  lead:{en:'Three practical workflow switches that turn a slow script into a responsive studio app.',
        ru:'Три практических переключателя, которые превращают скрипт в отзывчивое студийное приложение без зависаний.',
@@ -647,7 +660,7 @@ client.interactions.delete(id=job.id)`,
  agent:'Добавь панель очереди фоновых задач (background=True) с кнопками «Проверить статус», «Отменить» (cancel) и тумблером приватности «Не сохранять на сервере» (store=False).'
 },
 {num:'10',
- cat:{en:'Case 07 // Safety Controls',ru:'Кейс 07 // Фильтры людей',uk:'Кейс 07 // Фільтри людей'},
+ cat:{en:'10 // Safety Controls',ru:'10 // Фильтры людей',uk:'10 // Фільтри людей'},
  title:{en:'People & public figures: how the safety switch really works',ru:'Люди и знаменитости: как на самом деле работает этот фильтр',uk:'Люди та знаменитості: як насправді працює цей фільтр'},
  lead:{en:'Important clarification: prominent_people is NOT a hack to bypass Google safety rules for home use. It is an extra guardrail for app developers.',
        ru:'Важное пояснение: параметр prominent_people — это НЕ «кнопка отключения цензуры для дома». Наоборот, это дополнительный корпоративный предохранитель для разработчиков приложений.',
@@ -683,7 +696,7 @@ client.interactions.delete(id=job.id)`,
  agent:'Добавь в настройки безопасности приложения селекторы person_generation и prominent_people="block" для защиты коммерческого проекта от нежелательных генераций.'
 },
 {num:'11',
- cat:{en:'Case 08 // Localization',ru:'Кейс 08 // Перевод текста',uk:'Кейс 08 // Переклад тексту'},
+ cat:{en:'11 // Localization',ru:'11 // Перевод текста',uk:'11 // Переклад тексту'},
  title:{en:'Image text translation (pure prompt, no special button)',ru:'Перевод текста внутри картинки (чистый промпт без спецкнопки)',uk:'Переклад тексту всередині картинки (чистий промпт без спецкнопки)'},
  lead:{en:'Important note: there is no special translate=True API flag here. This is a specialized prompt workflow where Nano Banana 3 preserves exact fonts, lighting, and perspective.',
        ru:'Важное уточнение: отдельной кодовой кнопки translate=True в API нет. Это специализированный промпт-приём, который в третьей версии заработал с точным сохранением шрифтов, перспективы и фактуры.',
@@ -716,45 +729,46 @@ interaction = client.interactions.create(
  agent:'Сделай кнопку «Локализовать картинку» с выбором языка из списка: отправляет текущее изображение в gemini-nano-banana-3 с готовым промптом перевода текста с сохранением типографики.'
 },
 {num:'12',
- cat:{en:'Case 09 // Multi-Turn',ru:'Кейс 09 // Диалоговые правки',uk:'Кейс 09 // Діалогові правки'},
- title:{en:'Step-by-step conversational edits without breaking the scene',ru:'Пошаговые правки в диалоге без поломки всей сцены',uk:'Покрокові правки в діалозі без ламання всієї сцени'},
- lead:{en:'Change one element at a time across multiple turns — swap a prop, recolor by exact HEX code, or resize a headline while keeping characters and composition locked.',
-       ru:'Меняй детали по одной за несколько шагов — замени предмет в руках, перекрась фон по точному HEX-коду или уменьши заголовок, пока персонаж и композиция остаются на месте.',
-       uk:'Змінюй деталі по одній за кілька кроків — заміни предмет у руках, перефарбуй фон за точним HEX-кодом або зменш заголовок, поки персонаж і композиція залишаються на місці.'},
+ cat:{en:'12 // Multi-Turn & Brand HEX',ru:'12 // Точный цвет и 5–10+ правок',uk:'12 // Точний колір і 5–10+ правок'},
+ title:{en:'5–10+ sequential edits without drift + exact #HEX color matching',ru:'5–10+ правок подряд без «износа» картинки + точный цвет #HEX',uk:'5–10+ правок поспіль без «зносу» картинки + точний колір #HEX'},
+ lead:{en:'Earlier models degraded after 3–4 edits. Nano Banana 3 locks character identity, room geometry, and exact brand #HEX colors across 5–10+ turns via previous_interaction_id.',
+       ru:'Раньше после 3–4 правок картинка «плыла» и теряла резкость. Nano Banana 3 удерживает персонажа, геометрию сцены и точные брендовые цвета (#HEX) через 5–10+ последовательных итераций благодаря памяти сессии previous_interaction_id.',
+       uk:'Раніше після 3–4 правок зображення «пливло» й втрачало різкість. Nano Banana 3 утримує персонажа, геометрію сцени та точні брендові кольори (#HEX) крізь 5–10+ послідовних ітерацій завдяки previous_interaction_id.'},
  facts:{
-  en:['Chain turns with previous_interaction_id so the model keeps full context on the server.','Supports exact brand HEX codes (e.g. #F0402A) and font-family instructions.','Keep a visual history strip in your app so you can roll back to any earlier turn in one click.'],
-  ru:['Связывай шаги через previous_interaction_id — модель удерживает контекст всей сессии на сервере.','Понимает точные HEX-коды из брендбука (например, #F0402A) и названия шрифтов.','Добавь в приложение ленту истории, чтобы откатываться на любой предыдущий шаг в один клик.'],
-  uk:['Зв’язуй кроки через previous_interaction_id — модель утримує контекст усієї сесії на сервері.','Розуміє точні HEX-коди з брендбуку та назви шрифтів.','Додай у застосунок стрічку історії, щоб повертатися на будь-який попередній крок в один клік.']},
+  en:['Multi-turn stability (5–10+ edits): chain steps with previous_interaction_id so the server preserves original structure instead of re-encoding pixels repeatedly.','Brand color precision: pass exact #HEX codes (e.g., #1626C7 or #F0402A) and font-family references directly in prompts for packaging, apparel, and UI.','Interactive history: store each turn\'s interaction.id in an undo timeline so designers can branch or roll back in one click.'],
+  ru:['Устойчивость на дистанции 5–10+ правок: связывая шаги через previous_interaction_id, модель опирается на исходное состояние сессии на сервере и не «замыливает» детали при серии ревизий клиента.','Точное попадание в цвет по #HEX: указывай конкретный код из брендбука (например, #1626C7 или #F0402A) и название гарнитуры — модель перекрашивает только нужный элемент без сдвига палитры сцены.','Лента отката (Undo): сохраняй interaction.id каждого шага, чтобы в любой момент вернуться к удачной версии в 1 клик.'],
+  uk:['Стійкість на дистанції 5–10+ правок: зв’язуючи кроки через previous_interaction_id, модель утримує стан сесії на сервері та не «замилює» деталі після 5–10 ревізій.','Точний колір за #HEX: передавай конкретний код брендбуку (#1626C7, #F0402A) та шрифт — модель перефарбовує лише потрібний елемент без зсуву палітри.','Стрічка історії: зберігай interaction.id кожного кроку для миттєвого відкату.']},
  labelA:'Шаг 1: персонаж держит сосну',
- labelB:'Шаг 2 (previous_interaction_id): замена на красный зонт',
+ labelB:'Шаг 2 (previous_interaction_id): цвет #F0402A без искажения',
  imgA:'__S12_A__',
  imgB:'__S12_B__',
  footA:'Базовый кадр сессии (interaction.id сохранён на сервере)',
- footB:'Изменён только предмет в лапе — персонаж, поза и фон #141414 на месте',
+ footB:'Заменён только предмет и задан точный #F0402A — поза, контур и фон #141414 сохранены',
  prompt:'Замени только зелёную сосну в руках персонажа на яркий красный зонт #F0402A, не меняя позу и фон',
  slotA:'Шаг 1: стартовый персонаж держит сосну',
- slotB:'Шаг 2: замена только сосны на красный зонт',
+ slotB:'Шаг 2: замена только сосны на красный зонт #F0402A',
  code:`turn1 = client.interactions.create(
     model="gemini-nano-banana-3",
     input="Спортивный логотип: персонаж держит сосну на тёмном фоне"
 )
+# Даже на 5-м и 10-м шаге геометрия и точный HEX-цвет не плывут:
 turn2 = client.interactions.create(
     model="gemini-nano-banana-3",
-    input="Замени только сосну на яркий красный зонт #F0402A.",
+    input="Замени только сосну на зонт точного цвета #F0402A, сохранив остальное 1-в-1.",
     previous_interaction_id=turn1.id
 )`,
- agent:'Сделай в приложении историю шагов (timeline): каждый новый промпт автоматически передаёт previous_interaction_id выбранного кадра, с кнопкой отката к любому шагу.'
+ agent:'Сделай в приложении историю шагов (timeline) на базе previous_interaction_id для 5–10+ правок без потери качества и добавь пипетку/поле ввода точного #HEX-цвета бренда.'
 },
 {num:'13',
- cat:{en:'Case 10 // Masks',ru:'Кейс 10 // Маски и кисть',uk:'Кейс 10 // Маски та пензель'},
- title:{en:'Hard & soft masks + reference injection (with brush UI)',ru:'Жёсткие и мягкие маски + подстановка референса',uk:'Жорсткі та м’які маски + підстановка референсу'},
- lead:{en:'Target a strict region using a black-and-white or feathered soft mask, and inject an exact product from a reference photo into that masked area.',
-       ru:'Выдели точную область чёрно-белой или мягкой маской (со скруглёнными/размытыми краями) и вставь в эту зону конкретный предмет с референсного фото.',
-       uk:'Виділи точну ділянку чорно-білою або м’якою маскою (із заокругленими/розмитими краями) і встав у цю зону конкретний предмет із референсного фото.'},
+ cat:{en:'13 // Masks & Interactive Edit',ru:'13 // Маски и интерактивный выбор',uk:'13 // Маски та інтерактивний вибір'},
+ title:{en:'Hard & soft masks + interactive tap/doodle selection',ru:'Жёсткие и мягкие маски + интерактивные пометки и референс',uk:'Жорсткі та м’які маски + інтерактивні позначки й референс'},
+ lead:{en:'Target an exact region using a binary mask, feathered soft mask, or simple doodles/arrows drawn straight over the image, and inject a product from a reference photo.',
+       ru:'Выдели точную область чёрно-белой маской, мягкой растушёвкой (feather) или прямо нарисованной поверх кадра стрелкой/обводкой — и подставь конкретный товар с референсного фото.',
+       uk:'Виділи точну ділянку чорно-білою маскою, м’яким розтушуванням або просто намальованою поверх кадру стрілкою/обведенням — і підстав конкретний товар із референсу.'},
  facts:{
-  en:['Tag inputs via ImageMetadata: reference_type="base_image" and reference_type="mask", plus optional reference photo.','Keep base images at 2K or under for binary mask edits (upscale to 4K/8K afterward).','To draw masks instead of uploading files, your agent adds an HTML5 Canvas brush with feather/radius sliders in 1 minute.'],
-  ru:['Передай три блока с метками ImageMetadata: reference_type="base_image", reference_type="mask" и фото-референс предмета.','Лимит Google для бинарных масок: держи базу не выше 2K (а затем при желании апскейли до 4K/8K).','Чтобы не грузить маску файлом, а рисовать кистью со скруглением краёв — агент за минуту прикрутит HTML5 Canvas-кисть с ползунком мягкости (feather).'],
-  uk:['Передай три блоки з мітками ImageMetadata: reference_type="base_image", reference_type="mask" і фото-референс предмета.','Ліміт Google для бінарних масок: тримай базу не вище 2K (а потім за потреби апскейли до 4K/8K).','Щоб не вантажити маску файлом, а малювати пензлем із м’якими краями — агент за хвилину додасть HTML5 Canvas-пензель.']},
+  en:['Hard mask API: tag inputs via ImageMetadata with reference_type="base_image" and reference_type="mask" (lossless PNG, keep base at 2K or under).','Interactive / Soft-mask editing: annotate an image directly with taps, sketches, arrows, or bounding boxes to isolate one object without manual alpha cutouts; showcase apps also support batch editing up to 5 images at once.','Browser brush UI: your agent adds an HTML5 Canvas brush with size and feather sliders in 1 minute.'],
+  ru:['Жёсткая маска: передай метки ImageMetadata — reference_type="base_image", reference_type="mask" (lossless PNG, база до 2K) и фото-референс предмета.','Интерактивные пометки (Soft mask): поверх картинки можно просто нарисовать обводку, стрелку или штрих — модель поймёт зону правки и естественно вольёт свет и тени; в интерактивных интерфейсах также доступна пакетная правка до 5 кадров сразу.','Кисть в браузере: агент за минуту добавит HTML5 Canvas-кисть с ползунком радиуса и мягкости края (feather).'],
+  uk:['Жорстка маска: передай мітки ImageMetadata — reference_type="base_image", reference_type="mask" (lossless PNG, база до 2K) та фото-референс предмета.','Інтерактивні позначки (Soft mask): поверх кадру можна просто намалювати обведення або стрілку — модель локально змінить об’єкт зі світлом і тінями (у пакетному режимі — до 5 зображень).','Пензель у браузері: агент за хвилину додасть HTML5 Canvas-пензель із налаштуванням м’якості.']},
  labelA:'Вход: базовый стол + мягкая зона маски (SOFT MASK)',
  labelB:'Результат: красная кружка вписана со светом и тенью',
  imgA:'__S13_A__',
@@ -778,7 +792,7 @@ turn2 = client.interactions.create(
  agent:'Сделай поверх картинки Canvas-кисть для рисования маски (ползунки размера и мягкости/скругления края), конвертируй её в PNG и отправляй с reference_type="base_image" и reference_type="mask".'
 },
 {num:'14',
- cat:{en:'Case 11 // Multi-Reference',ru:'Кейс 11 // Много референсов',uk:'Кейс 11 // Багато референсів'},
+ cat:{en:'14 // Multi-Reference',ru:'14 // Множественные референсы',uk:'14 // Множинні референси'},
  title:{en:'Multiple reference images (virtual try-on & brand catalogs)',ru:'Множественные референсы (примерка образов и брендбук)',uk:'Множинні референси (примірка образів і брендбук)'},
  lead:{en:'Send 6 to 14 separate reference photos in a single request — model, boots, bag, jacket, pants, and style guide — and compose one consistent studio shot.',
        ru:'Отправь сразу от 6 до 14 отдельных фото в одном запросе — модель, обувь, сумку, куртку, брюки и стиль фона — и получи цельную студийную композицию.',
@@ -806,24 +820,25 @@ interaction = client.interactions.create(
  agent:'Добавь в приложение панель «Галерея референсов» (перетаскивание до 10 картинок), которые передаются списком ImageContent в один запрос gemini-nano-banana-3.'
 },
 {num:'15',
- cat:{en:'Case 12 // RGBA Layers',ru:'Кейс 12 // Разбивка на слои',uk:'Кейс 12 // Розбивка на шари'},
- title:{en:'Image decomposition: split any flat photo into RGBA layers',ru:'Разбивка на слои: раскладываем плоскую картинку на RGBA',uk:'Розбивка на шари: розкладаємо плоску картинку на RGBA'},
- lead:{en:'Surprise from Google\'s official notebook: layer decomposition needs NO special API flag. A clean prompt returns the inpainted background plus every foreground object on a transparent background.',
-       ru:'Сюрприз из официального кода Google: для разбивки на слои даже не нужен спецпараметр API! Достаточно промпта — и модель возвращает чистый дорисованный фон плюс каждый объект отдельно на прозрачном фоне (RGBA).',
-       uk:'Сюрприз з офіційного коду Google: для розбивки на шари навіть не потрібен спецпараметр API! Достатньо промпта — і модель повертає чистий домальований фон плюс кожен об’єкт окремо на прозорому тлі (RGBA).'},
+ cat:{en:'15 // RGBA Layers & Acetate',ru:'15 // Слои RGBA и Acetate',uk:'15 // Шари RGBA та Acetate'},
+ title:{en:'Image decomposition: split any flat photo into RGBA layers (Acetate)',ru:'Разбивка на слои: раскладываем плоское фото на RGBA (приложение Acetate)',uk:'Розбивка на шари: розкладаємо плоске фото на RGBA (застосунок Acetate)'},
+ lead:{en:'Official Google AI Studio app Acetate shows how layer decomposition works in practice: upload any photo and Nano Banana 3 splits it into an inpainted base plus 4 transparent RGBA depth layers (Z0–Z3).',
+       ru:'Официальное приложение Google AI Studio Acetate наглядно показывает этот приём: загружаешь плоское фото — и Nano Banana 3 раскладывает его на 4 точных прозрачных RGBA-слоя (Z0–Z3) с дорисованным фоном, без спецфлага API.',
+       uk:'Офіційний застосунок Google AI Studio Acetate наочно показує цей прийом: завантажуєш плоске фото — і Nano Banana 3 розкладає його на 4 точні прозорі RGBA-шари (Z0–Z3) із домальованим фоном.'},
+ isAcetate:true,
  facts:{
-  en:['Model automatically inpaints what was hidden behind each moved or removed object.','Collect all image blocks from interaction.steps -> now you can drag any object by 1 pixel on a canvas and re-composite!','This solves the missing drag-and-drop problem in basic chat interfaces.'],
-  ru:['Модель сама дорисовывает (inpainting) то, что было спрятано за каждым объектом.','Забираешь все image-блоки из interaction.steps — и двигаешь любой объект мышкой с точностью до миллиметра на своём холсте!','Именно так обходится отсутствие ручного перетаскивания слоёв в обычном чате.'],
-  uk:['Модель сама домальовує те, що було сховано за кожним об’єктом.','Забираєш усі image-блоки з interaction.steps — і рухаєш будь-який об’єкт мишкою з точністю до пікселя на своєму полотні!','Саме так вирішується відсутність ручного перетягування шарів у звичайному чаті.']},
- labelA:'Исходная плоская иллюстрация комнаты (1 слой)',
- labelB:'Разложение на независимые прозрачные RGBA-слои',
+  en:['Real Acetate breakdown (Alpine Method): Z3 Frosted pine branch -> Z2 Snowboarder & board -> Z1 Powder snow spray -> Z0 Base Alpine peaks & ridge (2720x1536, ZIP export).','Prompt-driven in API: no extra flag needed — just ask to decompose layers and read all image blocks from interaction.steps (model_output).','Built-in Relight stack & New background presets let you swap the backdrop or relight the separated stack in 1K/2K.'],
+  ru:['Реальный разбор в Acetate (Alpine Method): Z3 заснеженная ветка → Z2 сноубордист → Z1 снежная пыль → Z0 горный фон (дорисовано всё, что пряталось за райдером, выгрузка в ZIP).','В API не нужен спецфлаг: просто передаёшь картинку и промпт декомпозиции, а затем забираешь все PNG-слои из interaction.steps (model_output).','Открой живое приложение Acetate прямо в браузере по кнопке ниже — внутри есть ползунок Explode 0..100, Relight stack и замена фона.'],
+  uk:['Реальний розбір в Acetate (Alpine Method): Z3 засніжена гілка → Z2 сноубордист → Z1 сніжний шлейф → Z0 гірське тло (із заповненим фоном та експортом у ZIP).','В API не потрібен спецпрапорець: передаєш зображення і промпт декомпозиції та забираєш усі PNG-шари з interaction.steps.','Відкрий живий застосунок Acetate за кнопкою нижче — там є повзунок Explode 0..100, Relight stack і заміна фону.']},
+ labelA:'Acetate (Explode = 0): выбор сноубордиста на кадре',
+ labelB:'Acetate (Explode = 100): 4 точных RGBA-слоя Z0–Z3',
  imgA:'__S15_A__',
  imgB:'__S15_B__',
- footA:'Обычный плоский рендер интерьера',
- footB:'Чистый дорисованный фон + диван, лампа и растение отдельно на альфа-канале',
- prompt:'Decompose the layers in this room illustration: clean inpainted background + separate RGBA layers for sofa, lamp, and plant',
- slotA:'Исходная плоская комната (1 слой)',
- slotB:'Выход API: отдельные прозрачные PNG-слои',
+ footA:'Исходник Alpine Method в Google AI Studio Acetate — выделен объект Z2',
+ footB:'Z3 Ветка · Z2 Сноубордист · Z1 Снежная пыль · Z0 Дорисованный горный фон',
+ prompt:'Decompose the layers in this image. Display only each individual layer.',
+ slotA:'Acetate: плоский кадр с выделением объекта',
+ slotB:'Acetate Explode 100: 4 точных прозрачных слоя',
  code:`interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=[
@@ -835,36 +850,36 @@ interaction = client.interactions.create(
     response_format=[interactions.TextResponseFormat(), interactions.ImageResponseFormat(mime_type="image/png")],
     generation_config=interactions.GenerationConfig(thinking_level="high"),
 )`,
- agent:'Сделай кнопку «Разбить на слои (RGBA)»: отправляет картинку с промптом декомпозиции, раскладывает все полученные PNG на интерактивный холст с перетаскиванием мышкой, z-index и кнопкой «Слить и перегенерировать».'
+ agent:'Сделай кнопку «Разбить на слои (RGBA)» в стиле Acetate: отправляет фото с промптом декомпозиции, раскладывает полученные PNG по Z-слоям с ползунком Explode 0..100, включением/скрытием слоёв и выгрузкой в ZIP.'
 },
 {num:'16',
- cat:{en:'Case 13 // Editable SVG',ru:'Кейс 13 // Многослойный SVG',uk:'Кейс 13 // Багатошаровий SVG'},
- title:{en:'SVG Layering: PSD-level layers + live editable text in one SVG',ru:'Многослойный SVG: слои уровня PSD и живой текст в одном файле',uk:'Багатошаровий SVG: шари рівня PSD і живий текст в одному файлі'},
+ cat:{en:'16 // Editable SVG',ru:'16 // Многослойный SVG и <text>',uk:'16 // Багатошаровий SVG і <text>'},
+ title:{en:'SVG Layering: PSD-level layers + live editable <text> in one SVG',ru:'Многослойный SVG: слои уровня PSD и живой <text> в одном файле',uk:'Багатошаровий SVG: шари рівня PSD і живий <text> в одному файлі'},
  lead:{en:'One flag — task="svg_layering" — returns a self-contained SVG (image/svg+xml) with named groups, embedded transparent PNG layers, and live editable <text> elements.',
        ru:'Один флаг — task="svg_layering" — возвращает самодостаточный файл .svg (image/svg+xml) с именованными группами слоёв, встроенными прозрачными PNG и живым редактируемым текстом <text>.',
        uk:'Один прапорець — task="svg_layering" — повертає самодостатній файл .svg (image/svg+xml) з іменованими групами шарів, вбудованими прозорими PNG і живим редагованим текстом <text>.'},
  facts:{
   en:[
-    'How to get editable <text> in SVG: write the exact headline/subtitles you want directly inside your prompt (e.g. "Create a magazine cover with title CITY DRIVE and subtitle ISSUE 04") and pass task="svg_layering". Nano Banana 3 puts the typography into real <text> tags instead of baking pixels!',
-    'Does task="svg_layering" create pure Bezier vector paths besides text? In task="svg_layering", complex illustrations/photos stay as separated transparent raster <image> layers, while text (<text>) and simple layout boxes/groups (<g>) are vector. Need 100% pure vector <path> icons or logos? Ask Nano Banana 3 in text mode (response_modalities=["text"]) to output raw SVG code.',
-    'Live test & Illustrator v25 fix: our watercolor split into 5 named layers (town, interior, cat, woman, car) with the empty street inpainted behind the car. For older Illustrator (v25), replace SVG 2 href="data:..." with xlink:href=. Limitation: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
+    'How to get editable <text> in SVG: write the exact headline/subtitles you want directly inside your prompt (e.g. "Create a magazine cover with title CITY DRIVE and subtitle ISSUE 04") and pass task="svg_layering". Nano Banana 3 puts typography into real <text> tags instead of baking pixels!',
+    'Does task="svg_layering" create pure Bezier <path> shapes besides text? Complex illustrations/photos stay as separated transparent raster <image> layers, while text (<text>) and layout boxes/groups (<g>) are vector. Need 100% pure vector <path> icons or logos? Ask Nano Banana 3 in text mode (response_modalities=["text"]) to output raw <svg> code.',
+    'Live test & Illustrator v25 fix: our watercolor split into 5 named layers (town, interior, cat, woman, car) with the empty street inpainted behind the car. For older Illustrator (v25), replace SVG 2 href="data:..." with xlink:href=. Test the Explode 3D slider & download the live <text> SVG below!'
   ],
   ru:[
     'Как получить SVG с живым текстом на практике: перечисли нужные заголовки и подписи прямо в промпте (например: «Сделай обложку с заголовком CITY DRIVE и подписью ISSUE 04») и добавь флаг task="svg_layering" — модель сама положит текст в редактируемые векторные теги <text>, а не впечёт его в пиксели.',
-    'Делает ли task="svg_layering" векторную геометрию кроме текста? Нет: сложные рисунки, фото и акварель внутри task="svg_layering" всегда идут встроенными прозрачными растровыми PNG-слоями (<image>), а настоящим вектором идут живой текст (<text>) и базовые плашки/группы. Если нужен 100% чистый вектор из кривых <path> (логотип, иконка, простая схема) — запрашивай код <svg> в текстовом режиме (response_modalities=["text"]).',
-    'Живой тест и фикс для Illustrator v25: акварель разложилась на 5 именованных слоёв с дорисованной улицей за машиной. Для старого Illustrator (v25) замени href= на xlink:href=. Ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют ручной правки маски.'
+    'Делает ли task="svg_layering" векторную геометрию кроме текста? Сложные рисунки, фото и акварель внутри task="svg_layering" идут встроенными прозрачными растровыми PNG-слоями (<image>), а настоящим вектором идут живой текст (<text>), плашки (<rect>), обтравка и фильтры. Если нужен 100% чистый вектор из кривых <path> (логотип, иконка, простая схема) — запрашивай код <svg> в текстовом режиме (response_modalities=["text"]).',
+    'Живой тест и фикс для Illustrator v25: акварель разложилась на 5 именованных слоёв с дорисованной улицей за машиной. Для старого Illustrator (v25) замени href= на xlink:href=. Покрути ползунок «Explode 3D» ниже и скачай живой .svg с редактируемым <text>!'
   ],
   uk:[
     'Як отримати SVG із живим текстом на практиці: вкажи потрібні заголовки прямо в промпті й передай task="svg_layering" — модель сама покладе написи у редаговані теги <text>, а не в пікселі.',
-    'Чи створює task="svg_layering" векторні криві крім тексту? У task="svg_layering" складні ілюстрації й фото йдуть растровими PNG-шарами (<image>), а вектором — живі тексти (<text>) та прості плашки. Для 100% чистого вектора (<path>) проси SVG-код у текстовому режимі (response_modalities=["text"]).',
-    'Живий тест: акварель розклалася на 5 шарів із домальованою вулицею. Для старого Illustrator (v25) заміни href= на xlink:href=. Складні 3D-перекриття поки потребують швидкої ручної правки маски.'
+    'Чи створює task="svg_layering" векторні криві крім тексту? У task="svg_layering" складні ілюстрації й фото йдуть прозорими PNG-шарами (<image>), а вектором — живі тексти (<text>), плашки та фільтри. Для 100% чистого вектора (<path>) проси код <svg> у текстовому режимі (response_modalities=["text"]).',
+    'Живий тест: акварель розклалася на 5 шарів із домальованою вулицею. Для старого Illustrator (v25) заміни href= на xlink:href=. Покрути повзунок Explode 3D нижче та завантаж живий .svg!'
   ]},
  isSvgLayers:true,
  labelA:'Исходник: акварель «Девушка и кот в машине»',
  labelB:'Интерактивные 5 слоёв из реального nb3_car_cat_0.svg',
  imgA:'__S16_A__',
  footA:'Один плоский JPG-файл (photo_2026-12-12_19-03-37.jpg)',
- footB:'Включай и выключай слои ниже — за машиной реально дорисованная пустая улица!',
+ footB:'Кликай слои или двигай Explode 3D — за машиной реально дорисованная пустая улица!',
  prompt:'Разложи эту акварель на 5 независимых слоёв SVG (task="svg_layering"): фон-город, салон, кот, девушка, кузов',
  svgLayers:[
   {id:'bg',name:'1 · Город (фон)',src:'__S16_L4__'},
@@ -892,14 +907,62 @@ interaction = client.interactions.create(
         )
     ),
 )`,
- agent:'Добавь кнопку «Экспорт в многослойный SVG» (task="svg_layering"): сохраняй .svg, показывай чекбоксы видимости для каждой группы <g id="..."> и добавь кнопку «Очистить C2PA для Adobe Illustrator».'
+ agent:'Добавь кнопку «Экспорт в многослойный SVG» (task="svg_layering"): сохраняй .svg, показывай чекбоксы видимости и Explode 3D для каждой группы <g id="...">, редактор <text> и кнопку «Очистить C2PA для Adobe Illustrator».'
 },
 {num:'17',
- cat:{en:'Case 14 // Upscale',ru:'Кейс 14 // Апскейл любой картинки',uk:'Кейс 14 // Апскейл будь-якої картинки'},
+ cat:{en:'17 // SVG Scene-Aware Effects',ru:'17 // Scene-Aware эффекты в SVG',uk:'17 // Scene-Aware ефекти в SVG'},
+ title:{en:'Wrapping text on cans & bags, refraction, shadows & SVG adaptive lighting',ru:'Обтекание текста на банке/пакете, преломление, тени и свет внутри SVG',uk:'Обтікання тексту на банці/пакеті, заломлення, тіні та світло всередині SVG'},
+ lead:{en:'All 6 "Vector graphics" demos on DeepMind\'s showcase (can, bag, lamp, chess knight, vase, portrait) run on ONE mechanism: task="svg_layering" combining live <text> and <g> layers with scene-aware SVG filters.',
+       ru:'Все 6 примеров из раздела «Vector graphics» на сайте DeepMind (жестяная банка, пакет OUT OF ORDER, оранжевая лампа, конь GAMBIT, ваза с тенью, коллаж CREATIVES) работают внутри одного SVG-файла (task="svg_layering" / Google Flow) — без Python и без перегенерации!',
+       uk:'Усі 6 прикладів із розділу «Vector graphics» на сайті DeepMind (банка, пакет OUT OF ORDER, лампа, кінь GAMBIT, ваза, колаж CREATIVES) працюють усередині одного SVG-файлу (task="svg_layering" / Google Flow) — без Python і без перегенерації!'},
+ facts:{
+  en:[
+    '1. Editable text & Wrapping graphics (can + OUT OF ORDER bag): NOT a separate 3D engine — live <text> / vector logo sits in an SVG <g> group warped by an SVG <filter> (<feDisplacementMap> surface wrinkle/curve map) + blend mode + foreground droplets/foam PNG layer.',
+    '2. Reflection, refraction & Realistic shadows (GAMBIT knight + blue glass vase): translucent foreground object layer with optical <feDisplacementMap> refraction sits over editable <text>, while a linked shadow layer (<feGaussianBlur> + skew/multiply) moves automatically when you drag the vase.',
+    '3. Adaptive lighting & Layered elements (orange lamp + CREATIVES): a scene-aware <radialGradient> / lighting layer attached to the lamp <g> group illuminates the wall and armchair as you drag it inside the SVG — whereas full 60 FPS WebGL G-Buffer relighting (Workflows) is covered separately in Section 19!'
+  ],
+  ru:[
+    '1. Текст по форме / Wrapping graphics (жестяная банка с каплями и пакет «OUT OF ORDER»): это НЕ магия 3D-движка и не перерисовка — живой векторный <text> или логотип проходит через SVG-фильтр искажения (<feDisplacementMap> по карте складок и изгиба) + режим наложения, а поверх лежит прозрачный PNG-слой капель, пены и бликов.',
+    '2. Преломление и живые тени (шахматный конь «GAMBIT» и синяя ваза): полупрозрачный слой стекла с картой оптического искажения двигается ПОВЕРХ живого текста <text>, а к слою вазы привязана векторно-фильтрованная тень (<feGaussianBlur> + сдвиг), которая едет по столу вслед за объектом.',
+    '3. Адаптивный свет в SVG и порядок слоёв (оранжевая лампа и «CREATIVES»): внутри самого SVG к группе <g> лампы привязан слой мягкого градиентного свечения/подсветки сцены — двигаешь лампу в редакторе, и свет едет по комнате без Python. (А про полноценные 60 FPS WebGL-сайты из раздела Workflows с картами Depth/Normal смотри Раздел 19!)'
+  ],
+  uk:[
+    '1. Текст за формою / Wrapping graphics (банка з краплями та пакет «OUT OF ORDER»): живий векторний <text> проходить крізь SVG-фільтр викривлення (<feDisplacementMap> за картою складок) + накладання, а зверху лежить прозорий PNG-шар крапель і відблисків.',
+    '2. Заломлення і тіні (кінь «GAMBIT» і синя ваза): напівпрозорий шар скла рухається поверх живого <text>, а пов’язана тінь (<feGaussianBlur>) пересувається столом разом із вазою.',
+    '3. Адаптивне світло в SVG та шари (лампа і «CREATIVES»): усередині SVG до групи лампи прив’язаний шар світла, що рухається без перегенерації. (А повноцінні 60 FPS WebGL-сайти з Workflows — у Розділі 19!)'
+  ]},
+ labelA:'DeepMind Vector Graphics: Живой <text> (банка) + Свет лампы в SVG',
+ labelB:'DeepMind Vector Graphics: GAMBIT · Ваза (тень) · Пакет (изгиб) · Слои',
+ imgA:'__S17_FX_A__',
+ imgB:'__S17_FX_B__',
+ footA:'Скриншот deepmind.google: Editable text + Adaptive lighting (оба внутри SVG)',
+ footB:'Скриншот deepmind.google: Refraction · Realistic shadows · Wrapping · Layered elements',
+ prompt:'Create an editable layered SVG (task="svg_layering") with wrapping <text> on a curved surface and linked shadow/lighting layers',
+ slotA:'DeepMind showcase: Editable text & Adaptive lighting',
+ slotB:'DeepMind showcase: Refraction, Shadows, Wrapping & Layers',
+ code:`# Все 6 сцен-эффектов создаются запросом многослойного SVG (task="svg_layering"):
+interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=[
+        interactions.TextContent(
+            text="Create a layered SVG product graphic of a crumpled white bag with "
+                 "editable blue <text> 'OUT OF ORDER' wrapped across the folds via "
+                 "SVG <feDisplacementMap> and a separate foreground highlight layer."
+        ),
+    ],
+    response_modalities=["text", "image"],
+    generation_config=interactions.GenerationConfig(
+        image_config=interactions.ImageConfig(aspect_ratio="4:3", image_size="1K", task="svg_layering")
+    ),
+)`,
+ agent:'Сделай в SVG-редакторе поддержку сцен-эффектов (task="svg_layering"): привязку фильтра <feDisplacementMap> для обтекания <text> по складкам упаковки, linked-тень под объектом и перетаскиваемый слой света лампы.'
+},
+{num:'18',
+ cat:{en:'18 // Upscale',ru:'18 // Апскейл 2K / 4K / 8K',uk:'18 // Апскейл 2K / 4K / 8K'},
  title:{en:'Image Upscaling: 2K / 4K / 8K for ANY photo or 3D render',ru:'Прямой апскейл до 2K / 4K / 8K для любой картинки',uk:'Прямий апскейл до 2K / 4K / 8K для будь-якої картинки'},
- lead:{en:'Unlike native generation (Case 02), task="upscale" takes ANY existing image — an old photo, a screenshot, or a Blender render — and reconstructs crisp 2K, 4K, or 8K detail.',
-       ru:'В отличие от нативной генерации (кейс 02), команда task="upscale" берёт ЛЮБУЮ картинку — старое фото, скриншот, чужую генерацию или рендер из Blender — и достраивает детализацию до 2K, 4K или 8K.',
-       uk:'На відміну від нативної генерації (кейс 02), команда task="upscale" бере БУДЬ-ЯКУ картинку — старе фото, скріншот чи рендер із Blender — і добудовує деталізацію до 2K, 4K або 8K.'},
+ lead:{en:'Unlike native generation (Section 05), task="upscale" takes ANY existing image — an old photo, a screenshot, or a Blender render — and reconstructs crisp 2K, 4K, or 8K detail.',
+       ru:'В отличие от нативной генерации (Раздел 05), команда task="upscale" берёт ЛЮБУЮ картинку — старое фото, скриншот, чужую генерацию или рендер из Blender — и достраивает детализацию до 2K, 4K или 8K.',
+       uk:'На відміну від нативної генерації (Розділ 05), команда task="upscale" бере БУДЬ-ЯКУ картинку — старе фото, скріншот чи рендер із Blender — і добудовує деталізацію до 2K, 4K або 8K.'},
  facts:{
   en:['Critical API rule: for 8K upscaling, the input must be at least ~2K (smaller files fail with INVALID_ARGUMENT).','Pro workflow: upscale small images to 2K first, then run a second pass to 8K for billboard-grade sharpness.'],
   ru:['Важное правило API: для апскейла в 8K входной файл обязан быть не меньше ~2K, иначе сервер вернёт ошибку INVALID_ARGUMENT.','Рабочий рецепт для мелких картинок: двухступенчатый апскейл — сначала до 2K, затем вторым шагом до 8K.'],
@@ -925,16 +988,16 @@ interaction = client.interactions.create(
 )`,
  agent:'Добавь кнопку «Апскейл 2K / 4K / 8K» (task="upscale"). Если пользователь выбрал 8K для картинки меньше 2K, автоматически запускай двухступенчатый апскейл (2K -> 8K).'
 },
-{num:'18',
- cat:{en:'Case 15 // G-Buffer & Relighting',ru:'Кейс 15 // Свет, лампа и параллакс',uk:'Кейс 15 // Світло, лампа й паралакс'},
- title:{en:'Moving lamp (relighting) & 3D parallax websites: how it really works',ru:'Движение лампы и параллакс-сайты: как устроен этот трюк',uk:'Рух лампи та паралакс-сайти: як влаштований цей трюк'},
- lead:{en:'There is no magic "move lamp at 60 FPS" button inside the neural network. The secret documented by Google AI Studio is pixel-aligned G-Buffer maps paired with a tiny WebGL shader.',
-       ru:'Внутри самой нейросети нет «волшебной кнопки двигать лампу в 60 FPS». Секрет из технической документации Google AI Studio — генерация выровненных по пикселям карт глубины и нормалей (3D G-Buffer) плюс лёгкий WebGL-шейдер.',
-       uk:'Всередині самої нейромережі немає кнопки «рухати лампу в 60 FPS». Секрет із документації Google AI Studio — генерація вирівняних за пікселями карт глибини й нормалей (3D G-Buffer) плюс легкий WebGL-шейдер.'},
+{num:'19',
+ cat:{en:'19 // Workflows: G-Buffer & Relighting',ru:'19 // Workflows: 60 FPS свет и параллакс',uk:'19 // Workflows: 60 FPS світло і паралакс'},
+ title:{en:'Workflows: 60 FPS 3D parallax & G-Buffer relighting (Python/WebGL)',ru:'Workflows: 60 FPS параллакс-сайты и G-Buffer переосвещение (код + ИИ)',uk:'Workflows: 60 FPS паралакс-сайти та G-Buffer переосвітлення (код + ШІ)'},
+ lead:{en:'Do not confuse this with native SVG lighting (Section 17)! In Google\'s "Workflows" demos, developers combine Nano Banana 3 with Python/WebGL: AI renders pixel-aligned Depth + Normal maps, and a 30-line shader moves lights & camera parallax at 60 FPS.',
+       ru:'Важное различие: в Разделе 17 был встроенный свет внутри SVG-файла. А здесь — полноценные пайплайны из раздела «Workflows»: разработчики связывают Nano Banana 3 с Python/WebGL, чтобы модель сгенерировала карты глубины и нормалей (3D G-Buffer), а шейдер в браузере крутил 3D-параллакс и лампу в 60 FPS.',
+       uk:'Важливе розмежування: у Розділі 17 було вбудоване світло всередині SVG. А тут — пайплайни з розділу «Workflows»: розробники поєднують Nano Banana 3 із Python/WebGL, отримуючи карти глибини й нормалей (3D G-Buffer) для 60 FPS паралаксу та переосвітлення.'},
  facts:{
-  en:['Step 1 (AI): request a pixel-aligned Metric Depth Map and Camera-Space Normal Map from any 2D photo.','Step 2 (Browser): feed Albedo + Depth + Normal into a 30-line GLSL shader -> real-time movable point light, shadows, depth-of-field rack focus, and mouse-driven website parallax!'],
-  ru:['Шаг 1 (ИИ): запрашиваешь у Nano Banana 3 выровненные по пикселям карту глубины (Depth Map) и карту нормалей (Normal Map) по 2D-фото.','Шаг 2 (Браузер): передаёшь Фото + Depth + Normal в короткий GLSL-шейдер — и получаешь движение лампы, тени, перефокусировку по глубине и 3D-параллакс сайта вслед за мышкой в 60 FPS!'],
-  uk:['Крок 1 (ШІ): запитуєш у Nano Banana 3 вирівняні за пікселями карту глибини (Depth Map) і карту нормалей (Normal Map) за 2D-фото.','Крок 2 (Браузер): передаєш Фото + Depth + Normal у короткий GLSL-шейдер — і отримуєш рух лампи, тіні, перефокусування та 3D-паралакс сайту за мишкою у 60 FPS!']},
+  en:['Step 1 (Nano Banana 3): request a pixel-aligned Metric Depth Map and Camera-Space Normal Map from any 2D photo (or Arch Build Engine grey-box render).','Step 2 (WebGL / GLSL): feed Albedo + Depth + Normal into a lightweight shader -> real-time 60 FPS point light, shadows, and mouse-driven 3D website parallax!'],
+  ru:['Шаг 1 (Nano Banana 3): запрашиваешь выровненные по пикселям карту глубины (Metric Depth Map) и карту нормалей (Normal Map) для 2D-фото.','Шаг 2 (Браузер / WebGL): передаёшь Фото + Depth + Normal в лёгкий GLSL-шейдер — и получаешь полноценный 3D-параллакс сайта и динамическое переосвещение по нормалям в 60 FPS!'],
+  uk:['Крок 1 (Nano Banana 3): запитуєш вирівняні за пікселями карту глибини (Depth Map) і карту нормалей (Normal Map) для 2D-фото.','Крок 2 (Браузер / WebGL): передаєш Фото + Depth + Normal у GLSL-шейдер — і отримуєш 60 FPS 3D-паралакс сайту та динамічне світло!']},
  isRelight:true,
  labelA:'G-Buffer от Nano Banana 3: Albedo · Depth · Normal',
  labelB:'Интерактивный 60 FPS свет + 3D-параллакс (поводи мышкой!)',
@@ -944,81 +1007,115 @@ interaction = client.interactions.create(
  prompt:'Generate pixel-aligned metric Depth Map and Camera-Space Normal Map for real-time 60 FPS browser relighting',
  slotA:'Входное фото + карты Depth и Normal',
  slotB:'Интерактивный превью света и параллакса',
- code:`# Шаг 1: запрашиваем pixel-aligned карты G-Buffer (Depth + Normal)
+ code:`# Workflow (API + WebGL):
+# Шаг 1: запрашиваем pixel-aligned карты G-Buffer (Depth + Normal)
 prompt = (
     "Generate a pixel-aligned metric depth map (grayscale, white=near) "
     "and camera-space normal map matching every pixel of the input photo."
 )
 # Шаг 2: WebGL-шейдер в браузере двигает свет (uLightPos) и параллакс (uMouse) в 60 FPS!`,
- agent:'Собери режим «Свет и Параллакс»: 1) сгенерируй в gemini-nano-banana-3 карты Depth и Normal для загруженного фото, 2) отрендери их на WebGL-холсте с интерактивным источником света и 3D-параллаксом от мыши.'
-},
-{num:'19',
- cat:{en:'Case 16 // Showcases & Games',ru:'Кейс 16 // Витрины и игры',uk:'Кейс 16 // Вітрини та ігри'},
- title:{en:'Interactive jewelry zoom, rack focus & 2.5D game shader sheets',ru:'Интерактивные витрины (8K-зум, фокус) и игровые ассеты 2.5D',uk:'Інтерактивні вітрини (8K-зум, фокус) та ігрові асети 2.5D'},
- lead:{en:'Creative teams combine Nano Banana 3\'s consistency, 8K sharpness, and transparent outputs to build interactive product showcases and game-ready sprite/shader sheets.',
-       ru:'Как создатели делают «живые» витрины ювелирных украшений с зумом и сменой фокуса, а также наборы игровых спрайтов и текстурных листов для Unity, Godot и Unreal.',
-       uk:'Як творці роблять «живі» вітрини ювелірних прикрас із зумом та зміною фокусу, а також набори ігрових спрайтів і текстурних аркушів для Unity, Godot та Unreal.'},
- facts:{
-  en:['Interactive rack focus (focus stack): you do NOT rely on a single static frame — you generate a series of several aligned images (via previous_interaction_id) where each frame places sharp focus at a distinct depth point (foreground -> gemstone -> background), and then blend/scrub between those frames in the browser!','Product variants & 2.5D game sprites: swap stones/materials on the locked camera frame, or output a 6-frame transparent sprite sheet (background="transparent") alongside matching normal/roughness maps.'],
-  ru:['Интерактивная перефокусировка (focus stack): генерируется не одна картинка, а серия из нескольких выровненных кадров через previous_interaction_id — на каждой картинке фокус наведён в отдельную точку по глубине (передний край → главный камень → задний план), а затем эти кадры собираются в браузере в плавный слайдер смены фокуса.','Серия вариантов и 2.5D-спрайты: на том же зафиксированном кадре меняй камни/материалы, либо генерируй прозрачный спрайт-лист (background="transparent") с картами нормалей и шероховатости в одном стиле.'],
-  uk:['Інтерактивне перефокусування (focus stack): генерується серія з кількох вирівняних кадрів через previous_interaction_id, де на кожному зображенні фокус стоїть у власній точці по глибині, а потім вони збираються у плавний слайдер фокусу в браузері.','Ігрові асети (2.5D): прозорий спрайт-аркуш (background="transparent") + узгоджені карти нормалей і шорсткості в одному стилі.']},
- labelA:'Ювелирная витрина: макро-рендер кольца с изумрудом',
- labelB:'Игровой спрайт-лист 2.5D: 6 кадров ходьбы робота',
- imgA:'__S19_A__',
- imgB:'__S19_B__',
- footA:'Базовый кадр для серии вариантов камня через previous_interaction_id',
- footB:'6 консистентных кадров анимации в едином стиле для Unity / Godot / Unreal',
- prompt:'2D animated sprite sheet of a minimalist white-and-red retro robot walking, 6 consistent frames',
- slotA:'Витрина: макро-рендер ювелирного изделия',
- slotB:'Игровой спрайт-лист (6 кадров анимации)',
- code:`# 1. Серия вариантов товара на одном фоне:
-var2 = client.interactions.create(
-    model="gemini-nano-banana-3",
-    input="Замени камень в кольце на изумруд, сохранив свет и ракурс 1-в-1",
-    previous_interaction_id=base.id,
-)
-# 2. Игровой спрайт-лист на прозрачном фоне:
-sprites = client.interactions.create(
-    model="gemini-nano-banana-3",
-    input="2D animated sprite sheet of a retro robot walking, 6 frames",
-    response_format=interactions.ImageResponseFormat(background="transparent", image_size="2K")
-)`,
- agent:'Добавь шаблон «Витрина / Спрайты»: генерация серии вариантов товара через previous_interaction_id и генератор 6-кадрового спрайт-листа с прозрачным фоном и предпросмотром анимации.'
+ agent:'Собери Workflow «Свет и Параллакс»: 1) сгенерируй в gemini-nano-banana-3 карты Depth и Normal для загруженного фото, 2) отрендери их на WebGL-холсте с интерактивным источником света и 3D-параллаксом от мыши.'
 },
 {num:'20',
- cat:{en:'Case 17 // 3D & Blender UV',ru:'Кейс 17 // UV-карты и Blender',uk:'Кейс 17 // UV-карти та Blender'},
- title:{en:'3D UV texture repaint & orthographic panel projection in Blender',ru:'Перерисовка UV-карт и ортографических панелей для 3D и Blender',uk:'Перемальовування UV-карт і ортографічних панелей для 3D та Blender'},
- lead:{en:'Turn a rough low-poly 3D mesh (from Tripo3D, Meshy, or Blender) into a photorealistic asset by repainting its 2D UV atlas or orthographic panels in Nano Banana 3.',
-       ru:'Как превратить простенькую 3D-модель (сделанную в Blender, Tripo3D или Meshy) в фотореалистичный ассет: перерисовываем её плоскую 2D UV-развёртку или ортографические панели в Nano Banana 3 и натягиваем обратно на 3D-сетку!',
-       uk:'Як перетворити простеньку 3D-модель (з Blender, Tripo3D чи Meshy) на фотореалістичний асет: перемальовуємо її плоску 2D UV-розгортку або ортографічні панелі в Nano Banana 3 і натягуємо назад на 3D-сітку!'},
+ cat:{en:'20 // Showcases & Focus Stack',ru:'20 // Витрины и Focus Stack',uk:'20 // Вітрини та Focus Stack'},
+ title:{en:'Interactive product showcases, 8K zoom & multi-frame Focus Stack',ru:'Интерактивные витрины, 8K-зум и перефокусировка Focus Stack',uk:'Інтерактивні вітрини, 8K-зум і перефокусування Focus Stack'},
+ lead:{en:'How creators build live jewelry and product showcases in the browser: lock the camera via previous_interaction_id, generate material variants + a Focus Stack series across depths, and scrub focus smoothly with a slider.',
+       ru:'Как создатели делают «живые» витрины ювелирных украшений: фиксируют камеру через previous_interaction_id, генерируют серию кадров Focus Stack (фокус в разных плоскостях глубины) и собирают интерактивный зум и ползунок перефокусировки в браузере.',
+       uk:'Як творці роблять «живі» вітрини прикрас: фіксують камеру через previous_interaction_id, генерують серію кадрів Focus Stack (фокус на різній глибині) і збирають плавний повзунок перефокусування у браузері.'},
+ isFocusStack:true,
  facts:{
-  en:['Full 3-step pipeline: (1) Generate concept in Nano Banana 3 -> (2) Convert to 3D mesh + base UV in Tripo3D/Meshy/Blender -> (3) Repaint the flat UV texture or orthographic face panels in Nano Banana 3 (4K, pixel-aligned) and reload in Blender.','Nano Banana Studio PRO for Blender (https://blender.unseenengine.tech/) — our Blender add-on by ATDIGIT (upcoming update adds native Nano Banana 3, RGBA layers, and UV repaint).'],
-  ru:['Полный 3-шаговый пайплайн: (1) Генерируешь концепт машины/робота -> (2) Получаешь 3D-меш с базовой UV-картой (Tripo3D / Meshy / Blender) -> (3) Отправляешь плоскую UV-текстуру или ортографическую панель в Nano Banana 3 (4K, без смещения границ) и возвращаешь в Blender!','Аддон ATDIGIT Nano Banana Studio PRO для Blender: blender.unseenengine.tech (готовится обновление с поддержкой Nano Banana 3, слоёв и AI-перерисовки UV-текстур; все ссылки — в Разделе 24).'],
-  uk:['Повний 3-кроковий пайплайн: (1) Генеруєш концепт -> (2) Отримуєш 3D-меш із базовою UV-картою (Tripo3D / Meshy / Blender) -> (3) Перемальовуєш плоску UV-текстуру або ортографічну панель у Nano Banana 3 (4K) і повертаєш у Blender!','Аддон ATDIGIT Nano Banana Studio PRO для Blender: blender.unseenengine.tech (усі посилання — у Розділі 24).']},
- labelA:'Вход: серый low-poly 3D-меш + сетка UV-развёртки',
- labelB:'Выход: фотореалистичный рендер в Blender после UV-перерисовки',
+  en:['Interactive rack focus (Focus Stack): generate 3–5 aligned frames via previous_interaction_id where each frame focuses sharply on a different depth plane (foreground -> gemstone -> background), then blend/scrub them in the browser!','Material & SKU variants: swap emeralds, rubies, or titanium finishes on the exact same studio frame, paired with 8K upscaling (Microscope app style) for crisp macro inspection.'],
+  ru:['Серия Focus Stack (перефокусировка): генерируется не одна картинка, а 3–5 выровненных кадров через previous_interaction_id — на каждом фокус наведён в свою точку (передний камень → изумруд → задний план), а ползунок в браузере плавно переключает глубину резкости.','Подвигай ползунок «Глубина фокуса» под превью ниже! Параллельно на том же кадре можно менять камни/металлы и поднимать резкость до 8K для витрины.'],
+  uk:['Серія Focus Stack: генерується 3–5 вирівняних кадрів через previous_interaction_id із фокусом на різній глибині (передній план → смарагд → фон), а повзунок у браузері плавно перемикає різкість.','Порухай повзунок нижче! На тому самому кадрі можна змінювати матеріали та робити 8K-зум для вітрини.']},
+ labelA:'Базовый макро-рендер кольца с изумрудом',
+ labelB:'Интерактивный Focus Stack (подвигай ползунок ниже!)',
+ imgA:'__S19_A__',
+ footA:'Фиксированная камера для серии вариантов и смены камней (previous_interaction_id)',
+ footB:'Демо-симуляция смены плоскости фокуса по глубине кадра',
+ prompt:'Macro product shot of a faceted titanium ring with emerald, focus locked on the gemstone, sharp studio lighting',
+ slotA:'Витрина: макро-рендер ювелирного изделия',
+ slotB:'Интерактивная перефокусировка (Focus Stack)',
+ code:`# Серия кадров Focus Stack + смена вариантов на одном ракурсе:
+f_near = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="Focus strictly on the foreground black slate edge, softly blur the ring and background.",
+    previous_interaction_id=base.id,
+)
+f_gem = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="Rack focus onto the center emerald facets, keep framing 100% identical.",
+    previous_interaction_id=base.id,
+)`,
+ agent:'Собери интерактивную витрину товара: генерация серии вариантов материала и 3–5 кадров Focus Stack через previous_interaction_id с плавным ползунком глубины резкости и 8K-зумом.'
+},
+{num:'21',
+ cat:{en:'21 // Sprite Sheets & Animation',ru:'21 // Спрайт-листы и анимация 2D/2.5D',uk:'21 // Спрайт-аркуші та анімація 2D/2.5D'},
+ title:{en:'Sprite sheets & 2D/2.5D animation (how Sprite Hop & Zoetrope work)',ru:'Спрайт-листы и анимация из рисунка: как на самом деле работает Nano Banana 3',uk:'Спрайт-аркуші та анімація з малюнка: як насправді працює Nano Banana 3'},
+ lead:{en:'Important fact: Nano Banana 3 does NOT have a built-in task="animation" video/GIF button (only task="svg_layering" and "upscale"). Official apps like Sprite Hop & Zoetrope generate an N-frame sprite sheet grid and slice it into animation in code.',
+       ru:'Важное уточнение: встроенного флага «сделай готовый GIF/видео» (как task="animation") в API Nano Banana 3 НЕТ (поддерживаются только task="svg_layering" и "upscale"). Официальные приложения Sprite Hop и Zoetrope делают так: модель рисует ровную сетку кадров на прозрачном фоне, а JS/Python нарезает её в живую анимацию.',
+       uk:'Важливе уточнення: вбудованого прапорця task="animation" в API Nano Banana 3 НЕМАЄ (підтримуються лише task="svg_layering" і "upscale"). Застосунки Sprite Hop і Zoetrope працюють через генерацію сітки кадрів (спрайт-аркуша) з наступним нарізанням у JS/Python.'},
+ isSpriteAnim:true,
+ facts:{
+  en:['Official 3-step pipeline: (1) Prompt an N-frame sprite sheet grid (e.g. 6 walk-cycle frames) with background="transparent" and thinking_level="high" -> (2) Slice uniform cells in JS Canvas or Python PIL -> (3) Play loop at 4–12 FPS or export GIF/Unity/Godot sprite sheet!','2.5D shader bonus: pass the finished sprite sheet back via previous_interaction_id to generate matching Normal & Roughness maps in the exact same grid for dynamic 2D game lighting.'],
+  ru:['Официальный пайплайн (Sprite Hop / Zoetrope): (1) Просишь ровную сетку из 6–8 кадров цикла ходьбы с background="transparent" и thinking_level="high" → (2) Нарезаешь ячейки в JS Canvas или Python PIL → (3) Крутишь цикл на сайте или грузишь в Unity / Godot / Unreal!','Нажми Play и меняй FPS в живом плеере под спрайт-листом ниже — он прямо сейчас нарезает 6 кадров из картинки слева в реальную анимацию.'],
+  uk:['Офіційний пайплайн (Sprite Hop / Zoetrope): (1) Генеруєш рівну сітку з 6–8 кадрів із background="transparent" → (2) Нарізаєш клітинки в JS Canvas або Python PIL → (3) Відтворюєш анімацію чи експортуєш у Unity / Godot!','Натисни Play та перемикай FPS у живому плеєрі нижче — він нарізає 6 кадрів із картинки ліворуч у реальному часі.']},
+ labelA:'Сгенерированный спрайт-лист (6 кадров ходьбы)',
+ labelB:'Живой Canvas-плеер (нарезка кадров 01..06 в цикле)',
+ imgA:'__S19_B__',
+ footA:'Ровная 6-кадровая сетка из gemini-nano-banana-3 (один стиль и пропорции)',
+ footB:'Нарезка ячеек в браузере (Play / Pause · 4 / 8 / 12 FPS)',
+ prompt:'2D animated sprite sheet of a minimalist white-and-red retro robot walking, 6 consistent side-view frames in a uniform horizontal grid',
+ slotA:'Спрайт-лист (6 кадров)',
+ slotB:'Живой предпросмотр анимации',
+ code:`# Встроенного task="animation" в API нет — генерируем сетку с background="transparent":
+sprites = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="2D sprite sheet of a retro robot walking, 6 uniform side-view frames in 1 row",
+    response_format=interactions.ImageResponseFormat(
+        background="transparent", aspect_ratio="3:2", image_size="2K", mime_type="image/png"
+    ),
+    generation_config=interactions.GenerationConfig(thinking_level="high"),
+)
+# Далее 15 строк JS Canvas (drawImage с sx, sy, sw, sh) или Python PIL нарезают кадры в анимацию!`,
+ agent:'Добавь генератор 2D/2.5D-анимации: запрашивай у gemini-nano-banana-3 ровную сетку спрайтов с background="transparent", автоматически нарезай кадры на HTML5 Canvas с кнопками Play/Pause, FPS (4/8/12) и экспортом кадров.'
+},
+{num:'22',
+ cat:{en:'22 // 3D, UV Maps & Blender',ru:'22 // 3D, UV-карты и Blender',uk:'22 // 3D, UV-карти та Blender'},
+ title:{en:'3D UV texture repaint & ATDIGIT Nano Banana Studio PRO for Blender',ru:'Перерисовка UV-карт для 3D и аддон ATDIGIT Nano Banana Studio PRO для Blender',uk:'Перемальовування UV-карт для 3D та аддон ATDIGIT Nano Banana Studio PRO для Blender'},
+ lead:{en:'Nano Banana 3 works directly inside 3D pipelines: repaint flat UV atlases at 4K without shifting island borders, or run post-render AI re-rendering straight from Blender\'s Rendering tab with ATDIGIT\'s Nano Banana Studio PRO v2.6.0.',
+       ru:'Nano Banana 3 отлично работает в связке с 3D: перерисовывает плоские UV-развёртки в 4K с сохранением границ островков, а для финальных рендеров в Blender есть наше готовое расширение ATDIGIT Nano Banana Studio PRO v2.6.0 с прямой поддержкой Nano Banana 3.',
+       uk:'Nano Banana 3 чудово працює у 3D-пайплайнах: перемальовує плоскі UV-розгортки в 4K зі збереженням меж острівців, а для фінальних рендерів у Blender є наше розширення ATDIGIT Nano Banana Studio PRO v2.6.0 із підтримкою Nano Banana 3.'},
+ isBlenderNbs:true,
+ facts:{
+  en:['UV texture repaint via API: send a flat 2D UV map or orthographic panel to Nano Banana 3 (4K) to generate weathered metal, paint, and surface wear while keeping UV island boundaries aligned.','ATDIGIT Nano Banana Studio PRO v2.6.0 (blender.unseenengine.tech): Blender 4.2+ / 5.1 / 5.2 add-on already supporting Nano Banana 3 (gemini-nano-banana-3, 1K/2K/4K) + 5 more models, 12 Visual Styles, 6 mode presets (Render, Retouch, Color, Reimagine, Action, Remove BG), and dual auth (Google AI Studio API Key & Vertex AI ADC) with direct encrypted connection to Google.'],
+  ru:['AI-перерисовка UV-текстур через API: отправляешь плоскую UV-развёртку в Nano Banana 3 (4K) — модель рисует детализированный металл, царапины и материалы строго внутри границ UV-островков для обратной загрузки в 3D-сцену.','Наш аддон ATDIGIT Nano Banana Studio PRO v2.6.0 (blender.unseenengine.tech): для Blender 4.2+ / 5.1 / 5.2 уже встроена флагманская модель Nano Banana 3 (1K/2K/4K) + ещё 5 моделей, 12 визуальных стилей (Blender Classic, Arcviz Daylight, Crystal Corporate, Noir Portrait и др.), 6 режимов пресетов (Render, Retouch, Color, Reimagine, Action, Remove BG) и прямой шифрованный коннект к Google AI Studio / Vertex AI без посредников.'],
+  uk:['AI-перемальовування UV-текстур через API: надсилаєш плоску UV-розгортку в 4K — модель генерує деталізовані матеріали строго в межах UV-острівців.','Наш аддон ATDIGIT Nano Banana Studio PRO v2.6.0 (blender.unseenengine.tech): для Blender 4.2+ / 5.1 / 5.2 вже підтримує Nano Banana 3 (1K/2K/4K) + 5 моделей, 12 візуальних стилів, 6 режимів пресетів і пряме шифроване з’єднання з Google AI Studio / Vertex AI без посередників.']},
+ labelA:'Вход: 3D-модель и плоская сетка UV-развёртки',
+ labelB:'Выход: фотореалистичная 4K-текстура и рендер в Blender',
  imgA:'__S20_A__',
  imgB:'__S20_B__',
- footA:'Черновая геометрия и плоские островки UV из Blender / Tripo3D',
- footB:'Перерисованная 4K PBR-текстура металла натянута обратно на тот же 3D-меш',
- prompt:'Repaint this 3D rover UV texture into weathered white-and-titanium painted metal with #F0402A hazard stripes for Blender Cycles',
- slotA:'Исходник: черновой 3D-меш и UV-развёртка',
- slotB:'Результат: фотореалистичная текстура в Blender',
- code:`interaction = client.interactions.create(
+ footA:'Исходная UV-развёртка без потери координат островков',
+ footB:'4K-текстура металла и финальный рендер в Blender (ATDIGIT Nano Banana Studio PRO)',
+ prompt:'Repaint this 3D UV texture atlas into weathered white-and-titanium painted metal with #F0402A accents, keeping exact UV island boundaries',
+ slotA:'Исходник: UV-развёртка 3D-объекта',
+ slotB:'Результат: детализированная текстура и рендер',
+ code:`# 1. AI-перерисовка UV-развёртки в 4K с сохранением границ:
+interaction = client.interactions.create(
     model="gemini-nano-banana-3",
     input=[
-        interactions.ImageContent(data=uv_panel_b64, mime_type="image/png"),
+        interactions.ImageContent(data=uv_atlas_b64, mime_type="image/png"),
         interactions.TextContent(
-            text="Repaint this 3D orthographic panel / UV texture into clean full-bleed "
-                 "photorealistic painted metal without extraneous borders or fold marks."
+            text="Repaint this 2D UV texture atlas into clean photorealistic painted titanium "
+                 "while strictly preserving all UV island borders and alignment."
         ),
     ],
     response_format=interactions.ImageResponseFormat(image_size="4K", mime_type="image/png"),
-)`,
- agent:'Сделай модуль «UV / Панель-ретекстур»: загрузка UV-развёртки или ортографической проекции, перерисовка в 4K через gemini-nano-banana-3 со строгим сохранением границ островков и скачивание готовой текстуры.'
+)
+# 2. Готовый пост-рендер в Blender (Nano Banana Studio PRO v2.6.0): https://blender.unseenengine.tech/`,
+ agent:'Сделай модуль «UV-ретекстур»: загрузка плоской UV-развёртки, перерисовка в 4K через gemini-nano-banana-3 со строгим сохранением границ островков и скачивание готовой текстуры.'
 },
-{num:'21',
- cat:{en:'Case 18 // Sound via Spectrogram',ru:'Кейс 18 // Генерация звука',uk:'Кейс 18 // Генерація звуку'},
+{num:'23',
+ cat:{en:'23 // Sound via Spectrogram',ru:'23 // Генерация звука',uk:'23 // Генерація звуку'},
  title:{en:'How Nano Banana 3 generates sound (via spectrogram images)',ru:'Как Nano Banana 3 генерирует звук (через спектрограмму)',uk:'Як Nano Banana 3 генерує звук (через спектрограму)'},
  lead:{en:'Nano Banana 3 is an image model — yet it can synthesize real sound effects! The trick: ask it to draw a scientific audio spectrogram (frequency vs time), then convert pixels back to audio in the browser.',
        ru:'Nano Banana 3 рисует картинки — но умеет создавать реальные звуки! Секрет: модель генерирует научную спектрограмму (частота по вертикали, время по горизонтали), а браузер за 30 строк Web Audio API превращает яркие пиксели обратно в звук.',
@@ -1047,8 +1144,8 @@ spec = client.interactions.create(
 # Шаг 2: в браузере Web Audio API (или Python librosa.griffinlim) читает яркость пикселей и играет звук!`,
  agent:'Сделай модуль «Звук из спектрограммы»: генерируй спектрограмму в gemini-nano-banana-3, читай яркость пикселей через Canvas и воспроизводи звук в браузере с помощью Web Audio API.'
 },
-{num:'22',
- cat:{en:'Case 19 // Text-Only & Multimodal',ru:'Кейс 19 // Чистый текст и аудит',uk:'Кейс 19 // Чистий текст і аудит'},
+{num:'24',
+ cat:{en:'24 // Text-Only & Multimodal',ru:'24 // Чистый текст без рендера',uk:'24 // Чистий текст без рендеру'},
  title:{en:'Pure text answers without generating an image (response_modalities)',ru:'Чистый текст без картинки: как модель сама решает, рисовать или отвечать',uk:'Чистий текст без картинки: як модель сама вирішує, малювати чи відповідати'},
  lead:{en:'Nano Banana 3 is a native multimodal Gemini model, not a blind pixel generator. Ask a design question and it answers in pure text automatically — or lock response_modalities explicitly in the API.',
        ru:'Nano Banana 3 — нативно мультимодальная модель семейства Gemini, а не просто «генератор пикселей». Если задать ей вопрос по дизайну или композиции, она сама поймёт, что картинка не нужна, и ответит текстом — а в API этим можно управлять жёстко.',
@@ -1079,64 +1176,128 @@ interaction = client.interactions.create(
 response_modalities=["image"]`,
  agent:'Добавь в приложение переключатель режима ответа («Авто / Только текст / Только картинка»), передающий response_modalities в gemini-nano-banana-3, чтобы дизайнеры могли сначала обсуждать и критиковать макет текстом, а затем рендерить финал.'
 },
-{num:'23',
- cat:{en:'Official Gallery',ru:'Галерея Google AI Studio',uk:'Галерея Google AI Studio'},
+{num:'25',
+ cat:{en:'25 // Official Gallery',ru:'25 // Галерея Google AI Studio',uk:'25 // Галерея Google AI Studio'},
  title:{en:'8 official Nano Banana 3 apps in Google AI Studio Gallery',ru:'8 готовых приложений Nano Banana 3 в Google AI Studio',uk:'8 готових застосунків Nano Banana 3 у Google AI Studio'},
  lead:{en:'Google published 8 interactive Nano Banana 3 showcase apps in AI Studio (all with built-in Demo mode). Explore them directly or remix them with your agent.',
        ru:'Google выложил в галерее AI Studio сразу 8 готовых приложений на Nano Banana 3 (во всех есть Демо-режим с готовыми примерами). Кликай и изучай первоисточники.',
        uk:'Google виклав у галереї AI Studio одразу 8 готових застосунків на Nano Banana 3 (у всіх є Демо-режим із прикладами). Клікай і вивчай першоджерела.'},
  isGallery:true,
  apps:[
-  {name:'NB3 Playground',desc:'Hard-mask editing, native alpha transparency, raster layer decomposition, layered SVG'},
-  {name:'Sprite Hop',desc:'Turn any photo or doodle into an animated transparent sprite sheet'},
-  {name:'Sticker Press',desc:'Transparent die-cut vinyl stickers and 300 DPI printable sheets'},
-  {name:'Acetate',desc:'Drop any image onto a light table to split into clean background + RGBA layers'},
-  {name:'Zoetrope Museum',desc:'Spin interactive 3D Victorian zoetrope animation strips generated by NB3'},
-  {name:'Arch Build Engine',desc:'Turn 3D grey-box massing & site photos into photoreal architecture + relight'},
-  {name:'Sticker Clicker',desc:'Interactive 3D sticker customization studio powered by transparent PNGs'},
-  {name:'Microscope',desc:'Zoomable high-detail creative exploration with 4K/8K generation'}
+  {name:'NB3 Playground',
+   desc:{en:'Hard-mask editing, native alpha transparency, raster layer decomposition, layered SVG',
+         ru:'Редактор жёстких масок, нативный прозрачный фон, разбивка на растровые слои и многослойный SVG',
+         uk:'Редактор жорстких масок, прозоре тло, розбивка на растрові шари та багатошаровий SVG'}},
+  {name:'Sprite Hop',
+   desc:{en:'Turn any photo or doodle into an animated transparent sprite sheet',
+         ru:'Превращает любое фото или набросок в анимированный прозрачный спрайт-лист',
+         uk:'Перетворює будь-яке фото чи ескіз на анімований прозорий спрайт-аркуш'}},
+  {name:'Sticker Press',
+   desc:{en:'Transparent die-cut vinyl stickers and 300 DPI printable sheets',
+         ru:'Прозрачные вырубные стикеры и готовые листы для печати в 300 DPI',
+         uk:'Прозорі вирізні стікери та аркуші для друку у 300 DPI'}},
+  {name:'Acetate',url:'https://aistudio.google.com/apps/bundled/acetate?showPreview=true&showAssistant=true',
+   desc:{en:'Drop any image onto a light table to split into clean background + RGBA layers',
+         ru:'Световой стол для разбивки любого фото на дорисованный фон и прозрачные RGBA-слои (Z0–Z3)',
+         uk:'Світловий стіл для розбивки будь-якого фото на чисте тло та прозорі RGBA-шари (Z0–Z3)'}},
+  {name:'Zoetrope Museum',
+   desc:{en:'Spin interactive 3D Victorian zoetrope animation strips generated by NB3',
+         ru:'Интерактивный 3D-зоотроп с лентами покадровой анимации от Nano Banana 3',
+         uk:'Інтерактивний 3D-зоотроп зі стрічками покадрової анімації від Nano Banana 3'}},
+  {name:'Arch Build Engine',
+   desc:{en:'Turn 3D grey-box massing & site photos into photoreal architecture + relight',
+         ru:'Превращение серых 3D-болванок зданий и фото участка в фотореалистичную архитектуру со светом',
+         uk:'Перетворення сірих 3D-об’ємів і фото ділянки на фотореалістичну архітектуру зі світлом'}},
+  {name:'Sticker Clicker',
+   desc:{en:'Interactive 3D sticker customization studio powered by transparent PNGs',
+         ru:'Интерактивная 3D-студия кастомизации наклеек на базе прозрачных Alpha PNG',
+         uk:'Інтерактивна 3D-студія кастомізації наліпок на базі прозорих Alpha PNG'}},
+  {name:'Microscope',
+   desc:{en:'Zoomable high-detail creative exploration with 4K/8K generation',
+         ru:'Глубокий интерактивный зум и исследование микродеталей в 4K/8K генерациях',
+         uk:'Глибокий інтерактивний зум і дослідження мікродеталей у 4K/8K генераціях'}}
  ],
  code:`# Открыть официальную галерею приложений Google AI Studio:
 # https://aistudio.google.com/apps?source=showcase&showcaseTag=all
 # Фильтр в верхней строке: "Nano Banana"`,
  agent:'Возьми механику приложения Acetate (разложение на слои на световом столе) или NB3 Playground из Google AI Studio и перенеси её в своё веб-приложение.'
 },
-{num:'24',
- cat:{en:'Sources & ATDIGIT Tools',ru:'Первоисточники и приложения ATDIGIT',uk:'Першоджерела та застосунки ATDIGIT'},
+{num:'26',
+ cat:{en:'26 // Sources & ATDIGIT Tools',ru:'26 // Первоисточники и ATDIGIT',uk:'26 // Першоджерела та ATDIGIT'},
  title:{en:'All official Google docs, Colab & ATDIGIT Nano Banana apps',ru:'Все официальные ссылки Google, Colab и приложения ATDIGIT',uk:'Усі офіційні посилання Google, Colab та застосунки ATDIGIT'},
- lead:{en:'Every official Google developer resource plus ATDIGIT\'s Nano Banana Studio for Blender and web tools in one place.',
-       ru:'Все проверенные первоисточники программистов Google и актуальные приложения ATDIGIT (включая Nano Banana Studio для Blender и веб-инструменты) в одном месте.',
-       uk:'Усі перевірені першоджерела Google та актуальні застосунки ATDIGIT (включно з Nano Banana Studio для Blender і веб-інструментами) в одному місці.'},
+ lead:{en:'Every official Google developer resource plus ATDIGIT\'s Nano Banana Studio for Blender, open-source GitHub repo, and web tools in one place.',
+       ru:'Все проверенные первоисточники программистов Google, открытый код этого стенда на GitHub и актуальные приложения ATDIGIT (включая Nano Banana Studio PRO v2.6.0 для Blender) в одном месте.',
+       uk:'Усі перевірені першоджерела Google, відкритий код цього стенда на GitHub та актуальні застосунки ATDIGIT (включно з Nano Banana Studio PRO v2.6.0 для Blender) в одному місці.'},
  isLinks:true,
  links:[
-  {name:'Nano Banana Studio PRO (Blender)',url:'https://blender.unseenengine.tech/',desc:'Наш аддон AI-рендеринга и текстур для Blender (готовится обновление под NB3)'},
-  {name:'Nano Banana Studio (Web)',url:'https://ai.studio/apps/9c86c170-4415-421d-a0dd-3a743e8ad4ae?fullscreenApplet=true',desc:'Облачный веб-рендерер ATDIGIT (скоро обновление с поддержкой Nano Banana 3)'},
-  {name:'Nano Banana Camera (Web)',url:'https://ai.studio/apps/drive/1iXog0AirgwtpyB63eiulyFcfzWuTUY8C',desc:'Умный визуальный захват и генерация от ATDIGIT'},
-  {name:'Nano Banana Pro Restorer',url:'https://ai.studio/apps/a5cea4aa-9961-4b0d-a50c-319481877e82?fullscreenApplet=true',desc:'SOTA-реставрация фотографий от ATDIGIT'},
-  {name:'NanoFusion + Agent',url:'https://ai.studio/apps/c4f9e547-8d33-4309-9d65-62a01fe1484d?fullscreenApplet=true',desc:'Мультимодальная AI-генерация с агентом'},
-  {name:'ATDIGIT AI Vision Lab (Портал)',url:'https://atdigit.unseenengine.tech',desc:'Главный сайт со всеми инструментами, симуляциями и аддонами ATDIGIT'},
-  {name:'YouTube-канал @atdigit',url:'https://www.youtube.com/@atdigit',desc:'Разборы ИИ, 3D и видеоинструкции'},
-  {name:'Google Colab (89 ячеек API)',url:'https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/vision/getting-started/gemini_nano_banana_3_image_gen.ipynb',desc:'Официальный ноутбук Google со всеми командами'},
-  {name:'Developer\'s Guide (Google Cloud)',url:'https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3',desc:'Полный официальный гайд для разработчиков'},
-  {name:'Interactions API Reference',url:'https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api',desc:'Документация нового API с памятью'},
-  {name:'Google AI Studio Showcase',url:'https://aistudio.google.com/apps?source=showcase&showcaseTag=all',desc:'8 готовых интерактивных приложений NB3'},
-  {name:'Google DeepMind — Nano Banana 3',url:'https://deepmind.google/models/nano-banana/nano-banana-3/',desc:'Официальная страница модели и бенчмарки'}
+  {name:'Nano Banana Studio PRO v2.6.0 (Blender)',url:'https://blender.unseenengine.tech/',
+   desc:{en:'ATDIGIT Blender 4.2+/5.x add-on with native Nano Banana 3 (1K/2K/4K), 12 Visual Styles, AI Studio & Vertex AI',
+         ru:'Аддон ATDIGIT для Blender 4.2+/5.x — уже поддерживает Nano Banana 3 (1K/2K/4K), 12 стилей, AI Studio и Vertex AI',
+         uk:'Аддон ATDIGIT для Blender 4.2+/5.x — вже підтримує Nano Banana 3 (1K/2K/4K), 12 стилів, AI Studio та Vertex AI'}},
+  {name:'UNSEEN BANANA (GitHub Open Source)',url:'https://github.com/engineunseen/unseen-banana',
+   desc:{en:'Open-source code of this anthology (index.html) — inspect security, star & fork for Antigravity',
+         ru:'Открытый исходный код этого стенда — проверь безопасность ключа, поставь звезду и форкни для Antigravity',
+         uk:'Відкритий код цього стенда — перевір безпеку ключа, постав зірку та форкни для Antigravity'}},
+  {name:'Nano Banana Studio (Web)',url:'https://ai.studio/apps/9c86c170-4415-421d-a0dd-3a743e8ad4ae?fullscreenApplet=true',
+   desc:{en:'Cloud web renderer by ATDIGIT in Google AI Studio',
+         ru:'Облачный веб-рендерер ATDIGIT в Google AI Studio',
+         uk:'Хмарний веб-рендерер ATDIGIT у Google AI Studio'}},
+  {name:'Nano Banana Camera (Web)',url:'https://ai.studio/apps/drive/1iXog0AirgwtpyB63eiulyFcfzWuTUY8C',
+   desc:{en:'Smart visual capture and AI generation by ATDIGIT',
+         ru:'Умный визуальный захват и генерация от ATDIGIT',
+         uk:'Розумне візуальне захоплення та генерація від ATDIGIT'}},
+  {name:'Nano Banana Pro Restorer',url:'https://ai.studio/apps/a5cea4aa-9961-4b0d-a50c-319481877e82?fullscreenApplet=true',
+   desc:{en:'High-precision photo restoration app by ATDIGIT',
+         ru:'Высокоточная реставрация фотографий от ATDIGIT',
+         uk:'Високоточна реставрація фотографій від ATDIGIT'}},
+  {name:'NanoFusion + Agent',url:'https://ai.studio/apps/c4f9e547-8d33-4309-9d65-62a01fe1484d?fullscreenApplet=true',
+   desc:{en:'Multimodal AI generation with built-in assistant agent',
+         ru:'Мультимодальная AI-генерация со встроенным агентом',
+         uk:'Мультимодальна AI-генерація із вбудованим агентом'}},
+  {name:'ATDIGIT AI Vision Lab (Portal)',url:'https://atdigit.unseenengine.tech',
+   desc:{en:'Main ATDIGIT portal with all tools, simulations, and Blender add-ons',
+         ru:'Главный сайт со всеми инструментами, симуляциями и аддонами ATDIGIT',
+         uk:'Головний сайт з усіма інструментами, симуляціями та аддонами ATDIGIT'}},
+  {name:'YouTube @atdigit',url:'https://www.youtube.com/@atdigit',
+   desc:{en:'AI breakdowns, 3D workflows, and practical tutorials',
+         ru:'Разборы ИИ, 3D и видеоинструкции',
+         uk:'Розбори ШІ, 3D та відеоінструкції'}},
+  {name:'Google Colab (89 API cells)',url:'https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/vision/getting-started/gemini_nano_banana_3_image_gen.ipynb',
+   desc:{en:'Official Google notebook covering all Nano Banana 3 API flags',
+         ru:'Официальный ноутбук Google со всеми командами API',
+         uk:'Офіційний ноутбук Google з усіма командами API'}},
+  {name:'Developer\'s Guide (Google Cloud)',url:'https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3',
+   desc:{en:'Official developer guide to Nano Banana 3',
+         ru:'Полный официальный гайд для разработчиков',
+         uk:'Повний офіційний гід для розробників'}},
+  {name:'Interactions API Reference',url:'https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api',
+   desc:{en:'Stateful session API documentation',
+         ru:'Документация нового API с памятью',
+         uk:'Документація нового API із пам’яттю'}},
+  {name:'Google DeepMind — Nano Banana 3',url:'https://deepmind.google/models/nano-banana/nano-banana-3/',
+   desc:{en:'Official model showcase, capabilities, and creator demos',
+         ru:'Официальная страница модели, примеры и демонстрации',
+         uk:'Офіційна сторінка моделі, приклади та демонстрації'}}
  ],
- code:`# Полная антология UNSEEN BANANA v1.5 (ATDIGIT)
+ code:`# Полная антология UNSEEN BANANA v1.6 (ATDIGIT)
 # Адрес стенда:     https://banana.unseenengine.tech
+# Исходный код:     https://github.com/engineunseen/unseen-banana
 # Портал ATDIGIT:   https://atdigit.unseenengine.tech
 # Blender-аддон:    https://blender.unseenengine.tech/
 # Канал автора:     https://www.youtube.com/@atdigit`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.5 (ATDIGIT) на banana.unseenengine.tech со всеми 24 разделами.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.6 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
 }
 ];
 
-let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR={},SVG_VIS={bg:true,int:true,cat:true,woman:true,car:true},SVG_PRESET=0,SVG_HEAD='CITY DRIVE',SVG_SUB='ISSUE 04 · LIVE VECTOR <TEXT>',SVG_COL='#F0402A',TEXT_MODE=0,Q_STORE=false,Q_JOBS=[
+let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR={},SVG_VIS={bg:true,int:true,cat:true,woman:true,car:true},SVG_EXP=0,SVG_PRESET=0,SVG_HEAD='CITY DRIVE',SVG_SUB='ISSUE 04 · LIVE VECTOR <TEXT>',SVG_COL='#F0402A',TEXT_MODE=0,Q_STORE=false,Q_JOBS=[
   {id:'job_4k_01',label:'4K Архитектурный рендер (Minimal Pavilion)',pct:100,st:'Готово'},
   {id:'job_8k_02',label:'8K Апскейл макро-часов (task="upscale")',pct:68,st:'В работе...'},
   {id:'job_svg_03',label:'SVG-слои иллюстрации (task="svg_layering")',pct:34,st:'В очереди'}
-],RELIGHT_RAF=0;
+],RELIGHT_RAF=0,SPRITE_RAF=0,SPRITE_PLAY=true,SPRITE_FPS=8,SPRITE_IDX=0,FOCUS_VAL=50;
 const PROXY_BASE='http://127.0.0.1:8787';
+const IS_LOCAL_HOST=(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:');
+const escXml=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtFact=f=>escXml(f).replace(/&lt;(\/?(?:text|image|path|svg|g|rect|filter|feDisplacementMap|feGaussianBlur|radialGradient|clipPath))&gt;/g,'<code>&lt;$1&gt;</code>');
 const nf=(x,d=0)=>{const s=x.toFixed(d);return LG=='en'?s:s.replace('.',',')};
 function canLive(){return Boolean(USER_KEY||LOCAL_VERTEX)}
 function syncModeBtn(){
@@ -1147,6 +1308,7 @@ function syncModeBtn(){
   b.classList.toggle('on',!LIVE_MODE);
 }
 async function probeLocalVertex(){
+  if(!IS_LOCAL_HOST)return;
   try{
     const ac=new AbortController();
     const tm=setTimeout(()=>ac.abort(),500);
@@ -1209,7 +1371,7 @@ function renderIndex(){
   SLIDES.forEach((s,i)=>{
     const b=document.createElement('button');
     b.className='idx-btn'+(i===CUR?' on':'');
-    b.innerHTML=`<span class="n">${s.num}</span><span>${s.title[LG]}</span>`;
+    b.innerHTML=`<span class="n">${s.num}</span><span>${escXml(s.title[LG])}</span>`;
     b.onclick=()=>goSlide(i);
     box.appendChild(b);
   });
@@ -1225,36 +1387,52 @@ function renderSlide(){
 
   let extra='';
   if(s.isGallery){
-    const cards=s.apps.map(a=>`<a class="link-card" href="https://aistudio.google.com/apps?source=showcase&showcaseTag=all" target="_blank" rel="noopener"><strong>${a.name}</strong><span>${a.desc}</span></a>`).join('');
+    const cards=s.apps.map(a=>{
+      const d=(a.desc&&typeof a.desc==='object')?(a.desc[LG]||a.desc.en||''):(a.desc||'');
+      const href=a.url||'https://aistudio.google.com/apps?source=showcase&showcaseTag=all';
+      return `<a class="link-card" href="${escXml(href)}" target="_blank" rel="noopener"><strong>${escXml(a.name)}</strong><span>${escXml(d)}</span></a>`;
+    }).join('');
     extra=`<div class="links-grid">${cards}</div>`;
   }else if(s.isLinks){
-    const cards=s.links.map(l=>`<a class="link-card" href="${l.url}" target="_blank" rel="noopener"><strong>${l.name}</strong><span>${l.desc}</span></a>`).join('');
+    const cards=s.links.map(l=>{
+      const d=(l.desc&&typeof l.desc==='object')?(l.desc[LG]||l.desc.en||''):(l.desc||'');
+      return `<a class="link-card" href="${escXml(l.url)}" target="_blank" rel="noopener"><strong>${escXml(l.name)}</strong><span>${escXml(d)}</span></a>`;
+    }).join('');
     extra=`<div class="links-grid">${cards}</div>`;
   }else if(s.isConnect){
-    const lis=(s.facts[LG]||[]).map(f=>`<li>${f}</li>`).join('');
-    const bodyA=s.imgA?`<img class="slot-img" alt="API Key" src="${s.imgA}">`:s.slotA;
+    const lis=(s.facts[LG]||[]).map(f=>`<li>${fmtFact(f)}</li>`).join('');
+    const bodyA=s.imgA?`<img class="slot-img" alt="API Key" src="${s.imgA}">`:escXml(s.slotA);
     const localBox=LOCAL_VERTEX?`
       <div style="border:2px solid var(--accent);padding:10px 12px;margin-bottom:10px;background:var(--paper)">
         <strong style="color:var(--accent)">Локальный Vertex AI обнаружен (127.0.0.1:8787)</strong>
         <p style="margin:4px 0 8px;font-size:13.5px">Можешь тестировать реальную генерацию <code>gemini-nano-banana-3</code> прямо сейчас без покупки отдельного ключа AI Studio.</p>
         <button id="useVertexBtn" class="${LIVE_MODE?'':'btn-red'} sm">${LIVE_MODE?t.disconnect:'Включить живой Vertex AI'}</button>
       </div>`:'';
+    const secTitle={en:'Security audit & zero-trust verification',ru:'Проверка безопасности ключа (BYOK)',uk:'Перевірка безпеки ключа (BYOK)'}[LG];
+    const secBody={
+      en:'Static HTML with zero backend. Your key stays in RAM (cleared on tab close), travels via x-goog-api-key header (never in URL), and strict CSP blocks all connections except generativelanguage.googleapis.com.',
+      ru:'Полностью статический HTML без бэкенда. Ключ хранится только в оперативной памяти вкладки (исчезает при закрытии), передаётся в заголовке x-goog-api-key (не в URL), а жёсткий CSP блокирует любые запросы, кроме generativelanguage.googleapis.com.',
+      uk:'Повністю статичний HTML без бекенду. Ключ живе лише в оперативній пам’яті вкладки, передається в заголовку x-goog-api-key (не в URL), а суворий CSP блокує всі запити, крім generativelanguage.googleapis.com.'
+    }[LG];
+    const secLink={en:'Inspect index.html source on GitHub ->',ru:'Проверить исходный код index.html на GitHub ->',uk:'Перевірити код index.html на GitHub ->'}[LG];
     extra=`<div class="slots">
       <div class="slot"><div class="slot-head"><span>Google AI Studio</span><span class="slot-tag">API KEY</span></div>
         <div class="slot-body">
           ${localBox}
           <p style="margin:0 0 8px"><strong>${LIVE_MODE?(LOCAL_VERTEX&&!USER_KEY?'Текущий режим: Живой Vertex AI (локальный стенд)':t.keyLive):t.keyDemo}</strong></p>
-          <div class="key-row"><input id="cardKey" type="password" value="${USER_KEY}" placeholder="AIza... (Google AI Studio)"><button id="cardConnect" class="btn-red">${t.connect}</button></div>
+          <div class="key-row"><input id="cardKey" type="password" autocomplete="off" spellcheck="false" value="${escXml(USER_KEY)}" placeholder="AIza... (Google AI Studio)"><button id="cardConnect" class="btn-red">${t.connect}</button></div>
           ${LIVE_MODE&&USER_KEY?`<div style="margin-top:8px"><button id="cardDemo" class="sm">${t.disconnect}</button></div>`:''}
           <p style="margin:8px 0 0;font-size:13px"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Получить ключ в Google AI Studio &rarr;</a></p>
         </div>
         <div class="slot-foot">Ключ хранится только в оперативной памяти вкладки</div>
       </div>
-      <div class="slot"><div class="slot-head"><span>${s.labelA||t.slotBefore}</span><span class="slot-tag">A</span></div><div class="slot-body">${bodyA}</div><div class="slot-foot">${s.footA||'atdigit.unseenengine.tech'}</div></div>
-    </div><ul class="facts">${lis}</ul>`;
+      <div class="slot"><div class="slot-head"><span>${escXml(s.labelA||t.slotBefore)}</span><span class="slot-tag">A</span></div><div class="slot-body">${bodyA}</div><div class="slot-foot">${escXml(s.footA||'atdigit.unseenengine.tech')}</div></div>
+    </div>
+    <div class="sec-badge"><strong>${secTitle}</strong><span>${secBody}</span><a href="https://github.com/engineunseen/unseen-banana/blob/main/index.html" target="_blank" rel="noopener">${secLink}</a></div>
+    <ul class="facts">${lis}</ul>`;
   }else{
-    const lis=(s.facts[LG]||[]).map(f=>`<li>${f}</li>`).join('');
-    const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=22;
+    const lis=(s.facts[LG]||[]).map(f=>`<li>${fmtFact(f)}</li>`).join('');
+    const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=24;
     const vIdx=(s.demoVariants&&s.demoVariants.length)?(DEMO_VAR[s.num]||0)%s.demoVariants.length:-1;
     const activeV=vIdx>=0?s.demoVariants[vIdx]:null;
     const activeThoughts=activeV&&activeV.thoughtA?activeV.thoughtA:s.thoughtA;
@@ -1271,12 +1449,12 @@ function renderSlide(){
        out:'<strong>Nano Banana 3 → Только бинарное изображение:</strong><span>Текстовые комментарии отключены. API возвращает строго готовый PNG/JPEG — удобно для пакетной генерации карточек, спрайтов и авто-вёрстки.</span>'}
     ];
     const bodyA=s.isTextMode
-      ? `<div class="mode-pills">${TM_MODES.map((m,idx)=>`<button class="mode-pill ${TEXT_MODE===idx?'on':''}" data-tm="${idx}"><strong>${m.code}</strong><span>${m.label}</span></button>`).join('')}</div>`
+      ? `<div class="mode-pills">${TM_MODES.map((m,idx)=>`<button class="mode-pill ${TEXT_MODE===idx?'on':''}" data-tm="${idx}"><strong>${escXml(m.code)}</strong><span>${escXml(m.label)}</span></button>`).join('')}</div>`
       : (s.isQueue
-      ? `<div class="q-list">${Q_JOBS.map((j,idx)=>`<div class="q-item"><div class="q-top"><span>${j.label}</span><span style="color:var(--accent)">${j.st} (${j.pct}%)</span></div><div class="q-bar"><div class="q-fill" style="width:${j.pct}%"></div></div><div style="display:flex;gap:6px"><button class="sm" data-q-step="${idx}">Обновить статус</button><button class="sm" data-q-del="${idx}">cancel(id)</button></div></div>`).join('')}</div>`
+      ? `<div class="q-list">${Q_JOBS.map((j,idx)=>`<div class="q-item"><div class="q-top"><span>${escXml(j.label)}</span><span style="color:var(--accent)">${escXml(j.st)} (${j.pct}%)</span></div><div class="q-bar"><div class="q-fill" style="width:${j.pct}%"></div></div><div style="display:flex;gap:6px"><button class="sm" data-q-step="${idx}">Обновить статус</button><button class="sm" data-q-del="${idx}">cancel(id)</button></div></div>`).join('')}</div>`
       : (activeThoughts
-        ? `<div class="thought-box">${activeThoughts.map(x=>`<div class="thought-step"><strong>${x.t}</strong><span>${x.b}</span></div>`).join('')}</div>`
-        : (activeImgA?`<img class="slot-img ${s.clsA||''}" alt="Before" src="${activeImgA}">`:s.slotA)));
+        ? `<div class="thought-box">${activeThoughts.map(x=>`<div class="thought-step"><strong>${escXml(x.t)}</strong><span>${escXml(x.b)}</span></div>`).join('')}</div>`
+        : (activeImgA?`<img class="slot-img ${s.clsA||''}" alt="Before" src="${activeImgA}">`:escXml(s.slotA))));
     const bodyB=s.isTextMode
       ? `<div class="thought-box"><div class="thought-step">${TM_MODES[TEXT_MODE].out}</div><div class="thought-step"><strong>Почему это работает?</strong><span>Nano Banana 3 построена на нативно мультимодальной архитектуре Gemini: понимание текста и генерация пикселей живут в одной модели.</span></div></div>`
       : (s.isQueue
@@ -1286,15 +1464,43 @@ function renderSlide(){
         </div>`
       : (s.isRelight
         ? `<div class="relight-box" id="relightBox"><canvas id="relightCanvas"></canvas></div>`
-        : (s.isSvgLayers
-          ? `<div class="svg-stage" id="svgStage">${s.svgLayers.map(l=>`<img data-lid="${l.id}" class="${SVG_VIS[l.id]===false?'off':''}" alt="${l.name}" src="${l.src}">`).join('')}</div>`
-          : (activeImgB?`<img class="slot-img ${activeClsB}" alt="After" src="${activeImgB}">`:s.slotB))));
-    const escXml=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        : (s.isFocusStack
+          ? `<div class="widget-box" id="focusBox"><canvas id="focusCanvas"></canvas></div>`
+          : (s.isSpriteAnim
+            ? `<div class="widget-box light-grid" id="spriteBox"><canvas id="spriteCanvas"></canvas></div>`
+            : (s.isSvgLayers
+              ? `<div class="svg-stage" id="svgStage">${s.svgLayers.map((l,idx)=>`<img data-lid="${l.id}" data-lidx="${idx}" class="${SVG_VIS[l.id]===false?'off':''}" alt="${escXml(l.name)}" src="${l.src}">`).join('')}</div>`
+              : (activeImgB?`<img class="slot-img ${activeClsB}" alt="After" src="${activeImgB}">`:escXml(s.slotB)))))));
+    const acetateUI=s.isAcetate?`
+      <div class="cta-bar">
+        <a class="cta-link" href="https://aistudio.google.com/apps/bundled/acetate?showPreview=true&showAssistant=true" target="_blank" rel="noopener">Открыть живое приложение Acetate в Google AI Studio &rarr;</a>
+      </div>`:'';
+    const focusUI=s.isFocusStack?`
+      <div class="layer-bar">
+        <strong style="font-size:13.5px">Focus Stack (глубина резкости):</strong>
+        <input id="focusSlider" type="range" min="0" max="100" value="${FOCUS_VAL}" style="flex:1;min-width:150px;accent-color:var(--accent)">
+        <span id="focusLabel" style="font-size:13px;font-weight:800;min-width:120px;text-align:right">Изумруд (центр)</span>
+      </div>`:'';
+    const spriteUI=s.isSpriteAnim?`
+      <div class="layer-bar">
+        <strong style="font-size:13.5px">Плеер спрайт-листа:</strong>
+        <button id="sprPlayBtn" class="sm btn-red">${SPRITE_PLAY?'&#10074;&#10074; Пауза':'&#9654; Play'}</button>
+        <button class="sm ${SPRITE_FPS===4?'on':''}" data-spr-fps="4">4 FPS</button>
+        <button class="sm ${SPRITE_FPS===8?'on':''}" data-spr-fps="8">8 FPS</button>
+        <button class="sm ${SPRITE_FPS===12?'on':''}" data-spr-fps="12">12 FPS</button>
+        <span id="sprFrameLbl" style="margin-left:auto;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums">Кадр 1 / 6</span>
+      </div>`:'';
+    const blenderUI=s.isBlenderNbs?`
+      <div class="cta-bar">
+        <a class="cta-link" href="https://blender.unseenengine.tech/" target="_blank" rel="noopener">Открыть Nano Banana Studio PRO v2.6.0 для Blender &rarr;</a>
+      </div>`:'';
     const svgUI=s.isSvgLayers?`
       <div class="layer-bar">
         <strong style="font-size:13.5px;margin-right:4px">Слои SVG (кликай):</strong>
-        ${s.svgLayers.map(l=>`<button class="sm ${SVG_VIS[l.id]!==false?'on':''}" data-svg-tgl="${l.id}">${l.name}</button>`).join('')}
+        ${s.svgLayers.map(l=>`<button class="sm ${SVG_VIS[l.id]!==false?'on':''}" data-svg-tgl="${l.id}">${escXml(l.name)}</button>`).join('')}
         <button id="svgAllBtn" class="sm btn-red">Показать все 5</button>
+        <span style="font-size:13px;font-weight:800;margin-left:8px">Explode 3D:</span>
+        <input id="svgExpSlider" type="range" min="0" max="100" value="${SVG_EXP}" style="width:110px;accent-color:var(--accent)">
       </div>
       <div class="svg-text-lab">
         <div class="svg-ctrl">
@@ -1307,10 +1513,11 @@ function renderSlide(){
             <button class="sm ${SVG_COL==='#F0402A'?'on':''}" data-svg-col="#F0402A">Красный</button>
             <button class="sm ${SVG_COL==='#141414'?'on':''}" data-svg-col="#141414">Графит</button>
             <button class="sm ${SVG_COL==='#1D5FD6'?'on':''}" data-svg-col="#1D5FD6">Синий</button>
+            <button id="svgDownloadBtn" class="sm btn-red" style="margin-left:auto">Скачать живой .svg</button>
           </div>
         </div>
         <div class="svg-live-wrap">
-          <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+          <svg id="svgLiveDoc" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
             <image href="${s.imgA}" x="0" y="0" width="640" height="360" preserveAspectRatio="xMidYMid slice"/>
             <rect id="svgBadgeRect" x="24" y="24" width="210" height="34" fill="${SVG_COL}"/>
             <text x="36" y="46" fill="#FFFFFF" font-family="Inter Tight,Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1">LIVE VECTOR SVG</text>
@@ -1329,12 +1536,12 @@ function renderSlide(){
         <button id="play3" class="sm">&#9654; 3 &middot; Sweep</button>
       </div>`:'';
     const headA=(activeV&&activeV.labelA)||s.labelA||t.slotBefore;
-    const headB=(activeV&&activeV.labelB)||s.labelB||(activeImgB||s.isSvgLayers?t.slotAfter:t.slotPlaceholder);
+    const headB=(activeV&&activeV.labelB)||s.labelB||(activeImgB||s.isSvgLayers||s.isFocusStack||s.isSpriteAnim?t.slotAfter:t.slotPlaceholder);
     const footA=(activeV&&activeV.footA)||s.footA||'Nano Banana 3 &middot; atdigit.unseenengine.tech';
     const footB=LIVE_MODE
       ?(LOCAL_VERTEX&&!USER_KEY?'Готово к живой генерации через Vertex AI':'Готово к живой генерации через Google AI Studio API')
       :((activeV&&activeV.footB)||(s.demoVariants?`Демо-пример ${vIdx+1} из ${s.demoVariants.length} — нажми «Сгенерировать» для другого примера`:(s.footB||'Демо-пример (переключи «Демо / API» в шапке для живого запуска)')));
-    const promptVal=activePrompt.replace(/"/g,'&quot;');
+    const promptVal=escXml(activePrompt);
     const roAttr=!LIVE_MODE?'readonly title="В Демо-режиме используется готовый промпт — нажми «Сгенерировать» для переключения примера"':'';
     const roStyle=!LIVE_MODE?'background:var(--panel);cursor:default;':'background:var(--paper);';
     const rOpen=!hid('pM');
@@ -1348,16 +1555,16 @@ function renderSlide(){
         <button id="openCodeBtn" class="sm ${rOpen?'on':''}">${t.openCode}</button>
       </div>`;
     extra=`<div class="slots">
-      <div class="slot"><div class="slot-head"><span>${headA}</span><span class="slot-tag">A</span></div><div class="slot-body" id="liveIn">${bodyA}</div><div class="slot-foot" id="liveInFoot">${footA}</div></div>
-      <div class="slot"><div class="slot-head"><span>${headB}</span><span class="slot-tag">B</span></div><div class="slot-body" id="liveOut">${bodyB}</div><div class="slot-foot" id="liveStatus">${footB}</div></div>
-    </div>${svgUI}${audioUI}${runUI}<ul class="facts">${lis}</ul>`;
+      <div class="slot"><div class="slot-head"><span>${escXml(headA)}</span><span class="slot-tag">A</span></div><div class="slot-body" id="liveIn">${bodyA}</div><div class="slot-foot" id="liveInFoot">${escXml(footA)}</div></div>
+      <div class="slot"><div class="slot-head"><span>${escXml(headB)}</span><span class="slot-tag">B</span></div><div class="slot-body" id="liveOut">${bodyB}</div><div class="slot-foot" id="liveStatus">${escXml(footB)}</div></div>
+    </div>${acetateUI}${svgUI}${focusUI}${spriteUI}${blenderUI}${audioUI}${runUI}<ul class="facts">${lis}</ul>`;
   }
 
   $('slideCard').innerHTML=`
     <canvas class="bgd" id="d3"></canvas>
-    <div class="slide-bar"><span class="slide-cat">${s.cat[LG]}</span><span>${s.num} / ${SLIDES.length}</span></div>
+    <div class="slide-bar"><span class="slide-cat">${escXml(s.cat[LG])}</span><span>${s.num} / ${SLIDES.length}</span></div>
     <div class="slide-main">
-      <div><h1 class="slide-title">${s.title[LG]}</h1><p class="slide-lead" style="margin-top:10px">${s.lead[LG]}</p></div>
+      <div><h1 class="slide-title">${escXml(s.title[LG])}</h1><p class="slide-lead" style="margin-top:10px">${escXml(s.lead[LG])}</p></div>
       ${extra}
     </div>`;
   renderIndex();
@@ -1371,6 +1578,7 @@ function renderSlide(){
   };
   if($('openCodeBtn'))$('openCodeBtn').onclick=()=>{tgl('pM','pS')};
   if(RELIGHT_RAF){cancelAnimationFrame(RELIGHT_RAF);RELIGHT_RAF=0}
+  if(SPRITE_RAF){cancelAnimationFrame(SPRITE_RAF);SPRITE_RAF=0}
   if(s.isQueue){
     document.querySelectorAll('[data-q-step]').forEach(b=>b.onclick=()=>{
       const j=Q_JOBS[+b.dataset.qStep];
@@ -1384,6 +1592,70 @@ function renderSlide(){
     if($('qStoreBtn'))$('qStoreBtn').onclick=()=>{
       Q_STORE=!Q_STORE;renderSlide();showToast(Q_STORE?'store=True (сессия сохраняется)':'store=False (приватный режим)');
     };
+  }
+  if(s.isFocusStack && $('focusCanvas')){
+    const cv=$('focusCanvas'),box=$('focusBox'),sl=$('focusSlider'),lbl=$('focusLabel');
+    const im=new Image();im.src=s.imgA;
+    const drawFocus=()=>{
+      if(!$('focusCanvas')||!im.complete||!im.naturalWidth)return;
+      const d=devicePixelRatio||1,w=box.clientWidth||360,h=box.clientHeight||240;
+      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+      const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+      const t=FOCUS_VAL/100;
+      const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);
+      const dw=im.naturalWidth*sc,dh=im.naturalHeight*sc,dx=(w-dw)*0.5,dy=(h-dh)*0.5;
+      g.clearRect(0,0,w,h);
+      // Base blurred plane
+      g.save();g.filter=`blur(${(2+Math.abs(t-0.5)*7).toFixed(1)}px)`;g.drawImage(im,dx,dy,dw,dh);g.restore();
+      // Sharp focal band sliding from foreground (bottom-left) -> center emerald -> background (top)
+      const fy=h*(0.82-t*0.64),fx=w*(0.35+t*0.30);
+      const rx=w*(0.42+0.12*(1-Math.abs(t-0.5))),ry=h*0.24;
+      g.save();
+      g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.clip();
+      g.drawImage(im,dx,dy,dw,dh);
+      g.restore();
+      // Subtle focal reticle indicator
+      g.strokeStyle='rgba(240,64,42,0.85)';g.lineWidth=1.5;g.setLineDash([5,4]);
+      g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.stroke();
+      g.setLineDash([]);
+      if(lbl)lbl.textContent=t<0.33?'Передний план (сланец)':(t<0.67?'Изумруд (центр)':'Задний план (камень)');
+    };
+    im.onload=drawFocus;if(im.complete)drawFocus();
+    if(sl)sl.oninput=e=>{FOCUS_VAL=+e.target.value;drawFocus()};
+  }
+  if(s.isSpriteAnim && $('spriteCanvas')){
+    const cv=$('spriteCanvas'),box=$('spriteBox'),lbl=$('sprFrameLbl');
+    const FRAMES=[[22,188,128,223],[168,188,128,223],[313,188,128,223],[458,188,128,223],[603,188,128,223],[749,188,128,223]];
+    const im=new Image();im.src=s.imgA;
+    let lastT=0;
+    const drawFrame=()=>{
+      if(!$('spriteCanvas')||!im.complete||!im.naturalWidth)return;
+      const d=devicePixelRatio||1,w=box.clientWidth||360,h=box.clientHeight||240;
+      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+      const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+      g.clearRect(0,0,w,h);
+      const [sx,sy,sw,sh]=FRAMES[SPRITE_IDX%FRAMES.length];
+      const sc=Math.min((w*0.72)/sw,(h*0.84)/sh);
+      const dw=sw*sc,dh=sh*sc,dx=(w-dw)*0.5,dy=(h-dh)*0.5;
+      g.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);
+      g.fillStyle='#141414';g.font='700 12px Consolas,monospace';
+      g.fillText(`FRAME 0${(SPRITE_IDX%6)+1}/06  ·  ${SPRITE_FPS} FPS  ·  ${sw}x${sh}px`,10,h-10);
+      if(lbl)lbl.textContent=`Кадр ${(SPRITE_IDX%6)+1} / 6`;
+    };
+    const tick=(now)=>{
+      if(!$('spriteCanvas'))return;
+      if(SPRITE_PLAY && now-lastT >= 1000/SPRITE_FPS){
+        SPRITE_IDX=(SPRITE_IDX+1)%FRAMES.length;lastT=now;drawFrame();
+      }
+      SPRITE_RAF=requestAnimationFrame(tick);
+    };
+    im.onload=drawFrame;if(im.complete)drawFrame();
+    SPRITE_RAF=requestAnimationFrame(tick);
+    if($('sprPlayBtn'))$('sprPlayBtn').onclick=()=>{SPRITE_PLAY=!SPRITE_PLAY;$('sprPlayBtn').innerHTML=SPRITE_PLAY?'&#10074;&#10074; Пауза':'&#9654; Play'};
+    document.querySelectorAll('[data-spr-fps]').forEach(b=>b.onclick=()=>{
+      SPRITE_FPS=+b.dataset.sprFps;
+      document.querySelectorAll('[data-spr-fps]').forEach(x=>x.classList.toggle('on',+x.dataset.sprFps===SPRITE_FPS));
+    });
   }
   if(s.isRelight && $('relightCanvas')){
     const cv=$('relightCanvas'),box=$('relightBox');
@@ -1432,6 +1704,16 @@ function renderSlide(){
     });
   }
   if(s.isSvgLayers){
+    const applySvgExp=()=>{
+      const k=SVG_EXP/100;
+      document.querySelectorAll('#svgStage img[data-lidx]').forEach(im=>{
+        const idx=+im.dataset.lidx;
+        const dx=(idx-2)*k*14,dy=(2-idx)*k*9;
+        im.style.transform=k>0?`translate(${dx}px, ${dy}px) scale(${1-k*0.08})`:'none';
+      });
+    };
+    applySvgExp();
+    if($('svgExpSlider'))$('svgExpSlider').oninput=e=>{SVG_EXP=+e.target.value;applySvgExp()};
     document.querySelectorAll('[data-svg-tgl]').forEach(btn=>{
       btn.onclick=()=>{
         const id=btn.dataset.svgTgl;
@@ -1442,7 +1724,7 @@ function renderSlide(){
       };
     });
     if($('svgAllBtn'))$('svgAllBtn').onclick=()=>{
-      Object.keys(SVG_VIS).forEach(k=>SVG_VIS[k]=true);
+      Object.keys(SVG_VIS).forEach(k=>SVG_VIS[k]=true);SVG_EXP=0;
       renderSlide();showToast('Все 5 слоёв SVG включены');
     };
     if($('svgHeadIn'))$('svgHeadIn').oninput=e=>{SVG_HEAD=e.target.value;if($('svgLiveHead'))$('svgLiveHead').textContent=SVG_HEAD};
@@ -1452,6 +1734,16 @@ function renderSlide(){
       if($('svgBadgeRect'))$('svgBadgeRect').setAttribute('fill',SVG_COL);
       document.querySelectorAll('[data-svg-col]').forEach(x=>x.classList.toggle('on',x.dataset.svgCol===SVG_COL));
     });
+    if($('svgDownloadBtn'))$('svgDownloadBtn').onclick=()=>{
+      const svgEl=$('svgLiveDoc');if(!svgEl)return;
+      const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+svgEl.outerHTML;
+      const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='unseen_banana_live_text.svg';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      showToast('Скачан .svg с живыми тегами <text>!');
+    };
   }
   if(s.isAudio){
     let actx=null;
@@ -1549,7 +1841,7 @@ function renderSlide(){
               const lines=th.trim().split('\n').filter(Boolean);
               const title=(lines[0]||`Step ${idx+1}`).replace(/\*\*/g,'');
               const body=lines.slice(1).join(' ')||title;
-              return `<div class="thought-step"><strong>${idx+1}. ${title}</strong><span>${body}</span></div>`;
+              return `<div class="thought-step"><strong>${idx+1}. ${escXml(title)}</strong><span>${escXml(body)}</span></div>`;
             }).join('')}</div>`;
           }
           showToast('Живая генерация готова!');
@@ -1558,15 +1850,15 @@ function renderSlide(){
         }
         return;
       }
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent?key='+encodeURIComponent(USER_KEY),{
-        method:'POST',headers:{'Content-Type':'application/json'},
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent',{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':USER_KEY},
         body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:{responseModalities:['IMAGE','TEXT']}})
       });
       const j=await r.json();
       const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const imgP=parts.find(p=>p.inlineData&&p.inlineData.data);
       if(imgP){
-        out.innerHTML=`<img class="slot-img" alt="Result" src="data:${imgP.inlineData.mimeType};base64,${imgP.inlineData.data}">`;
+        out.innerHTML=`<img class="slot-img" alt="Result" src="data:${escXml(imgP.inlineData.mimeType)};base64,${imgP.inlineData.data}">`;
         st.textContent='Готово! Живая генерация через Google AI Studio API';
         showToast('Живая генерация готова!');
       }else{
@@ -1576,7 +1868,7 @@ function renderSlide(){
   };
   if(PAL.ink&&$('d3'))dots($('d3'),CUR+11);
 }
-function goSlide(i){CUR=(i+SLIDES.length)%SLIDES.length;renderSlide()}
+function goSlide(i){CUR=(i+SLIDES.length)%SLIDES.length;if($('stageScroll'))$('stageScroll').scrollTop=0;renderSlide()}
 $('prevBtn').onclick=()=>goSlide(CUR-1);
 $('nextBtn').onclick=()=>goSlide(CUR+1);
 $('go').onclick=()=>goSlide(CUR+1);
@@ -1629,5 +1921,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.5 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.5 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.6 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.6 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
