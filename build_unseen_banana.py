@@ -4,7 +4,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(BASE_DIR, "swiss_ref")
 DEMO_DIR = os.path.join(BASE_DIR, "assets_demo")
 OUT_WEB = os.path.join(BASE_DIR, "index.html")
-OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_v1.2_standalone.html")
+OUT_STANDALONE = os.path.join(BASE_DIR, "unseen_banana_v1.3_standalone.html")
 
 logo_b64 = open(os.path.join(REF_DIR, "logo_b64.txt"), encoding="ascii").read().strip()
 
@@ -68,8 +68,8 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>UNSEEN BANANA v1.2 — Nano Banana 3 God Mode Anthology</title>
-<meta name="description" content="Complete interactive Swiss guide to Nano Banana 3 API capabilities, layers, masks, SVG, 8K upscale, and creative pipelines by UNSEEN ENGINE.">
+<title>UNSEEN BANANA v1.3 — Nano Banana 3 God Mode Anthology</title>
+<meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,6 +142,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .svg-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .18s ease}
 .svg-stage img.off{opacity:0;pointer-events:none}
 .layer-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:2px solid var(--ink);background:var(--panel)}
+.svg-text-lab{border:2px solid var(--ink);background:var(--panel);padding:12px 14px;display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:center}
+@media (max-width:760px){.svg-text-lab{grid-template-columns:1fr}}
+.svg-ctrl{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.svg-ctrl input{font:14px var(--font);padding:7px 10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.svg-live-wrap{border:2px solid var(--ink);background:var(--paper);overflow:hidden}
+.svg-live-wrap svg{display:block;width:100%;height:auto}
+.mode-pills{display:flex;flex-direction:column;gap:8px}
+.mode-pill{text-align:left;border:2px solid var(--ink);background:var(--paper);padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.mode-pill strong{font-size:13.5px;font-family:Consolas,"Cascadia Code",monospace}
+.mode-pill span{font-size:13px;opacity:.85}
+.mode-pill.on{background:var(--ink);color:var(--paper)}
 .q-list{display:flex;flex-direction:column;gap:8px}
 .q-item{border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
 .q-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
@@ -191,7 +202,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="UNSEEN ENGINE" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.2</span>
+    <span class="vb">v1.3</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -221,7 +232,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   </div>
   <div class="kpis">
     <div class="kpi"><div class="kn" id="k1">01</div><div class="kl" data-i="k1"></div></div>
-    <div class="kpi"><div class="kn" id="k2">23</div><div class="kl" data-i="k2"></div></div>
+    <div class="kpi"><div class="kn" id="k2">24</div><div class="kl" data-i="k2"></div></div>
   </div>
   <div class="head"><h2 data-i="idxTitle"></h2></div>
   <div class="idx-list" id="idxList"></div>
@@ -231,7 +242,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <article class="slide-card" id="slideCard"></article>
   <div class="slide-nav">
     <button id="prevBtn" data-i="prev"></button>
-    <span id="navPos" style="font-weight:800;font-variant-numeric:tabular-nums">01 / 23</span>
+    <span id="navPos" style="font-weight:800;font-variant-numeric:tabular-nums">01 / 24</span>
     <button id="nextBtn" class="btn-red" data-i="next"></button>
   </div>
 </main>
@@ -273,7 +284,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
 <script>
 const $=i=>document.getElementById(i);
 const TX={
-en:{p1:'Sections (23)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close',
+en:{p1:'Sections (24)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close',
  sub1:'Interactive anthology of every Nano Banana 3 capability. Flip horizontally or jump to any case below.',
  go:'Next case',k1:'Current section',k2:'Total sections',idxTitle:'Anthology map',
  prev:'Previous',next:'Next section',
@@ -287,11 +298,11 @@ en:{p1:'Sections (23)',p2:'Code & Agent',help:'Help',theme:'Theme',close:'Close'
  needKey:'Paste your Google AI Studio key in Section 03 to switch to Live API mode',
  copiedCode:'Code copied to clipboard!',copiedAgent:'Prompt copied! Paste into Google Antigravity chat',
  slotBefore:'Input / Before',slotAfter:'Output / After',slotPlaceholder:'Output / After (Placeholder)',slotReady:'Live sample attached',
- h0t:'Navigation',h0:'Use Left and Right arrow keys or the buttons below the slide to flip through all 23 cards. Click any case in the left panel to jump directly.',
+ h0t:'Navigation',h0:'Use Left and Right arrow keys or the buttons below the slide to flip through all 24 cards. Click any case in the left panel to jump directly.',
  h1t:'How to use without coding',h1:'Open the right panel, click "Send to Antigravity agent" on any card, and paste the instruction into Google Antigravity. Your agent will wire that exact Nano Banana 3 button into your app.',
  h2t:'Demo mode and privacy',h2:'No private keys are bundled in this page. Browse all examples safely in Demo mode, or test live with your own Google AI Studio API key inside your browser session.',
  h3t:'About UNSEEN ENGINE',h3:'Author: Andrew Turtsevych (ATDIGIT, atdigit.unseenengine.tech). Research stand and visual anthology for creators, designers, and 3D artists.'},
-ru:{p1:'Разделы (23)',p2:'Код и Агент',help:'Справка',theme:'Тема',close:'Закрыть',
+ru:{p1:'Разделы (24)',p2:'Код и Агент',help:'Справка',theme:'Тема',close:'Закрыть',
  sub1:'Полная интерактивная антология возможностей Nano Banana 3 для зрителей. Листай слайды или выбери нужный кейс ниже.',
  go:'Следующий кейс',k1:'Текущий раздел',k2:'Всего разделов',idxTitle:'Карта антологии',
  prev:'Назад',next:'Следующий раздел',
@@ -305,11 +316,11 @@ ru:{p1:'Разделы (23)',p2:'Код и Агент',help:'Справка',the
  needKey:'Чтобы включить режим API, вставь свой ключ в Разделе 03',
  copiedCode:'Код скопирован в буфер!',copiedAgent:'Промпт скопирован! Вставь в чат Google Antigravity',
  slotBefore:'Исходник / До',slotAfter:'Результат / После',slotPlaceholder:'Результат / После (посадочное место)',slotReady:'Живой пример подключён',
- h0t:'Навигация',h0:'Листай все 23 карточки клавишами «Влево» и «Вправо» или кнопками под слайдом. В левой панели можно мгновенно перейти на любой кейс.',
+ h0t:'Навигация',h0:'Листай все 24 карточки клавишами «Влево» и «Вправо» или кнопками под слайдом. В левой панели можно мгновенно перейти на любой кейс.',
  h1t:'Как пользоваться без кода',h1:'Открой правую панель, нажми «Сообщить агенту Antigravity» на нужной карточке и вставь текст своему агенту — он сам встроит эту кнопку Nano Banana 3 в твоё приложение.',
  h2t:'Демо-режим и безопасность',h2:'В странице нет никаких встроенных ключей. Смотри примеры в Демо-режиме или подключи собственный ключ Google AI Studio для живых тестов в браузере.',
  h3t:'Об авторе и UNSEEN ENGINE',h3:'Автор: Андрей Турцевич (ATDIGIT, atdigit.unseenengine.tech). Открытая антология и исследовательский стенд для дизайнеров, иллюстраторов и 3D-художников.'},
-uk:{p1:'Розділи (23)',p2:'Код і Агент',help:'Довідка',theme:'Тема',close:'Закрити',
+uk:{p1:'Розділи (24)',p2:'Код і Агент',help:'Довідка',theme:'Тема',close:'Закрити',
  sub1:'Повна інтерактивна антологія можливостей Nano Banana 3 для глядачів. Гортай слайди або обери потрібний кейс нижче.',
  go:'Наступний кейс',k1:'Поточний розділ',k2:'Усього розділів',idxTitle:'Мапа антології',
  prev:'Назад',next:'Наступний розділ',
@@ -323,7 +334,7 @@ uk:{p1:'Розділи (23)',p2:'Код і Агент',help:'Довідка',the
  needKey:'Щоб увімкнути режим API, встав свій ключ у Розділі 03',
  copiedCode:'Код скопійовано!',copiedAgent:'Промпт скопійовано! Встав у чат Google Antigravity',
  slotBefore:'Початковий кадр / До',slotAfter:'Результат / Після',slotPlaceholder:'Результат / Після (посадкове місце)',slotReady:'Живий приклад підключено',
- h0t:'Навігація',h0:'Гортай усі 23 картки клавішами «Ліворуч» і «Праворуч» або кнопками під слайдом. У лівій панелі можна миттєво перейти на будь-який кейс.',
+ h0t:'Навігація',h0:'Гортай усі 24 картки клавішами «Ліворуч» і «Праворуч» або кнопками під слайдом. У лівій панелі можна миттєво перейти на будь-який кейс.',
  h1t:'Як користуватися без коду',h1:'Відкрий праву панель, натисни «Повідомити агенту Antigravity» на потрібній картці та встав текст своєму агенту — він сам вбудує цю кнопку Nano Banana 3 у твій застосунок.',
  h2t:'Демо-режим і безпека',h2:'У сторінці немає вбудованих ключів. Переглядай приклади у Демо-режимі або підключи власний ключ Google AI Studio для живих тестів у браузері.',
  h3t:'Про автора та UNSEEN ENGINE',h3:'Автор: Андрій Турцевич (ATDIGIT, atdigit.unseenengine.tech). Відкрита антологія та дослідницький стенд для дизайнерів, ілюстраторів і 3D-художників.'}};
@@ -371,12 +382,12 @@ MODEL_ID = "gemini-nano-banana-3"
  imgB:'__S02_B__',
  footA:'Базовый постер KOFFEE — сервер вернул interaction.id',
  footB:'Правка по ID: красный акцент #F0402A без искажения верстки',
- slotA:'Шаг 1: монохромный швейцарский постер KOFFEE',
+ slotA:'Шаг 1: монохромный минималистичный постер KOFFEE',
  slotB:'Шаг 2: точечная правка цвета через previous_interaction_id',
  code:`# Шаг 1: создаём сессию с памятью на сервере
 turn1 = client.interactions.create(
     model="gemini-nano-banana-3",
-    input="Сделай постер кофейни в швейцарском стиле"
+    input="Сделай минималистичный постер кофейни KOFFEE"
 )
 # Шаг 2: правим деталь по ID прошлой сессии
 turn2 = client.interactions.create(
@@ -443,10 +454,10 @@ MODEL_ID = "gemini-nano-banana-3"`,
     ]
   },
   {
-    prompt:'Минималистичная швейцарская архитектурная фотография в золотой час: кофемашина из матового титана на столе из травертина и парящая над ней матовая красная стеклянная сфера',
+    prompt:'Минималистичная архитектурная фотография в золотой час: кофемашина из матового титана на столе из травертина и парящая над ней матовая красная стеклянная сфера',
     imgB:'__S04_B_ALT__',
     thoughtA:[
-      {t:'1. Design architectural scene and lighting',b:'Модель выстраивает баланс швейцарского модернизма и сюрреалистичного акцента: бетонные стены, тёплый травертин, вид на Альпы и титановая кофемашина.'},
+      {t:'1. Design architectural scene and lighting',b:'Модель выстраивает баланс архитектурного минимализма и сюрреалистичного акцента: бетонные стены, тёплый травертин, вид на горы и титановая кофемашина.'},
       {t:'2. Refine architectural realism and lighting',b:'Самокритика материала: сфера сначала выглядела как резиновый мяч — модель заменяет материал на полупрозрачное матовое стекло с внутренним свечением.'},
       {t:'3. Revise machine geometry and shadow length',b:'Коррекция геометрии: модель убирает «бытовой пластик», делает строгие прямые грани из шлифованного титана и удлиняет тени закатного солнца.'}
     ]
@@ -518,11 +529,11 @@ MODEL_ID = "gemini-nano-banana-3"`,
  clsA:'alpha-check',
  clsB:'alpha-poster',
  footA:'Настоящий альфа-канал (0..255) прямо из response_format.background="transparent"',
- footB:'Хрустальный флакон с полупрозрачными гранями поверх швейцарского фона',
+ footB:'Хрустальный флакон с полупрозрачными гранями поверх цветного градиентного фона',
  prompt:'Минималистичный хрустальный флакон-призма с красной крышкой на прозрачном фоне (background="transparent")',
  demoVariants:[
   {prompt:'Минималистичный хрустальный флакон-призма с красной крышкой на прозрачном фоне (background="transparent")',labelB:'Alpha PNG: хрустальный флакон на цветном фоне',footB:'Демо 1/2 · Полупрозрачное стекло поверх постера — нажми «Сгенерировать» для 2-го примера',imgB:'__S06_B__',clsB:'alpha-poster'},
-  {prompt:'Швейцарская титановая дальномерная камера CH-RF01 с красным кольцом объектива (background="transparent")',labelB:'Alpha PNG: титановая камера на шахматке',footB:'Демо 2/2 · Настоящий альфа-канал PNG (0..255) — нажми «Сгенерировать» снова для флакона',imgB:'__S06_B_ALT__',clsB:'alpha-check'}
+  {prompt:'Минималистичная титановая дальномерная камера CH-RF01 с красным кольцом объектива (background="transparent")',labelB:'Alpha PNG: титановая камера на шахматке',footB:'Демо 2/2 · Настоящий альфа-канал PNG (0..255) — нажми «Сгенерировать» снова для флакона',imgB:'__S06_B_ALT__',clsB:'alpha-check'}
  ],
  slotA:'Стикер на прозрачной шахматке (Alpha PNG)',
  slotB:'Стеклянный объект поверх цветного постера',
@@ -583,12 +594,12 @@ interaction = client.interactions.create(
   ru:['1) Генерация обложки (thumbnail) прямо по готовому ролику. 2) Инфографика и визуальный конспект по всем темам видео.','3) Раскадровка (storyboard) или комикс по ключевым сценам. 4) Перенос персонажей и стиля из видео в постер. 5) Вытягивание товара из живого видеообзора в студийную рекламу.'],
   uk:['1) Генерація обкладинки (thumbnail) просто за готовим роликом. 2) Інфографіка та візуальний конспект за всіма темами відео.','3) Розкладання на кадри (storyboard) чи комікс. 4) Перенесення персонажів і стилю з відео у постер. 5) Витягування товару з відеоогляду в студійну рекламу.']},
  labelA:'Вход: YouTube-ролик или локальный MP4',
- labelB:'Выход: швейцарская инфографика по видео',
+ labelB:'Выход: чистая редакционная инфографика по видео',
  imgA:'__S08_A__',
  imgB:'__S08_B__',
  footA:'Модель сама анализирует ключевые кадры и речь из видео',
  footB:'Готовый визуальный конспект по темам ролика (1 запрос в API)',
- prompt:'Создай чистую швейцарскую инфографику по главным темам этого YouTube-видео (Слои, Маски, Векторы)',
+ prompt:'Создай чистую минималистичную инфографику по главным темам этого YouTube-видео (Слои, Маски, Векторы)',
  slotA:'Вход: ссылка на YouTube-ролик или короткий клип MP4',
  slotB:'Выход: готовая инфографика по содержанию видео',
  code:`interaction = client.interactions.create(
@@ -654,7 +665,7 @@ client.interactions.delete(id=job.id)`,
  prompt:'Минималистичный рекламный постер футуристичного кроссовка на травертине (person_generation="allow_none")',
  demoVariants:[
   {prompt:'Минималистичный рекламный постер футуристичного кроссовка на травертине (person_generation="allow_none")',labelB:'Результат allow_none: постер кроссовка (0 людей)',footB:'Демо 1/2 · Строго 0 людей в кадре — нажми «Сгенерировать» для 2-го примера',imgB:'__S10_B__'},
-  {prompt:'Швейцарский рекламный постер титановых студийных наушников T-01 на травертине (person_generation="allow_none")',labelB:'Результат allow_none: постер наушников T-01 (0 людей)',footB:'Демо 2/2 · Строго 0 людей в кадре — нажми «Сгенерировать» снова для кроссовка',imgB:'__S10_B_ALT__'}
+  {prompt:'Минималистичный рекламный постер титановых студийных наушников T-01 на травертине (person_generation="allow_none")',labelB:'Результат allow_none: постер наушников T-01 (0 людей)',footB:'Демо 2/2 · Строго 0 людей в кадре — нажми «Сгенерировать» снова для кроссовка',imgB:'__S10_B_ALT__'}
  ],
  slotA:'Схема: Базовая политика Google -> Фильтр разработчика',
  slotB:'Рекламный постер строго без людей (allow_none)',
@@ -834,19 +845,19 @@ interaction = client.interactions.create(
        uk:'Один прапорець — task="svg_layering" — повертає самодостатній файл .svg (image/svg+xml) з іменованими групами шарів, вбудованими прозорими PNG і живим редагованим текстом <text>.'},
  facts:{
   en:[
+    'Why SVG instead of plain PNG? True hybrid layout: Nano Banana 3 keeps photorealistic/painted artwork as separated raster <image> layers while putting headlines into LIVE editable <text> elements and flat badges/frames into crisp vector <rect>/<path> shapes (just like a magazine cover in Illustrator or Figma).',
     'Live test verified: our watercolor car+cat illustration split into 5 named layers inside one 1200x900 SVG (background-town, car-interior, subject-cat, subject-woman, car-exterior) — and the model cleanly inpainted the empty street behind the car!',
-    'Illustrator 2020 (v25) fix: Nano Banana 3 outputs SVG 2 (href="data:..."). Older Illustrator versions throw "Could not find linked file" until you replace href= with SVG 1.1 xlink:href= (a 3-line script fixes it completely).',
-    'Honest limitation we discovered in live tests (both API & Adobe Firefly): 2D layers struggle with interlocking 3D occlusions (e.g., hands wrapping in front of a steering wheel while the torso sits behind it) — the model placed the wheel behind the driver in SVG and duplicated it in Firefly. Huge time-saver for backgrounds, but complex foreground overlaps still need a quick mask touch-up.'
+    'Illustrator 2020 (v25) fix: Nano Banana 3 outputs SVG 2 (href="data:..."). Replacing href= with SVG 1.1 xlink:href= restores full multi-layer import. Honest limit: interlocking 3D occlusions (hands wrapping in front of a steering wheel) still need a quick manual mask touch-up.'
   ],
   ru:[
-    'Проверено в живом тесте: акварель «девушка и кот в машине» разложилась на 5 именованных слоёв (город, салон, кот, девушка, кузов) — причём модель честно дорисовала пустую улицу за машиной!',
-    'Нюанс для старого Adobe Illustrator (2020 / v25): модель отдаёт SVG 2 (href="data:..."), из-за чего старый AI ругается на «потерянный файл». Замена href= на xlink:href= полностью чинит импорт со всеми слоями.',
-    'Честное ограничение модели (подтверждено и через API, и в Adobe Firefly): плоская стопка 2D-слоёв буксует на «переплетённой» 3D-окклюзии — когда руки впереди руля, а корпус за ним. В SVG руль провалился за спину девушки, а в Firefly продублировался. Для фонов и отдельных объектов — прорыв, но сложные перекрытия рук пока требуют быстрой ручной доводки маски.'
+    'Зачем вообще SVG, если слои внутри растровые? Суть — в гибридной вёрстке (как в Illustrator/Figma): сложная акварель или фото лежат отдельными растровыми <image>-слоями, а заголовки, подписи и плашки создаются как ЖИВОЙ редактируемый <text> и чистый вектор (<rect>, <path>) — попробуй изменить текст в тренажёре ниже!',
+    'Проверено в живом тесте: акварель «девушка и кот в машине» разложилась на 5 именованных слоёв (город, салон, кот, девушка, кузов), а пустая улица за машиной была честно дорисована.',
+    'Нюанс для старого Adobe Illustrator (v25): модель отдаёт SVG 2 (href="data:..."), замена на xlink:href= полностью чинит импорт. Честное ограничение: переплетённые 3D-перекрытия (руки поверх руля, корпус за ним) пока требуют быстрой ручной доводки маски.'
   ],
   uk:[
-    'Перевірено в живому тесті: акварель розклалася на 5 іменованих шарів (місто, салон, кіт, дівчина, кузов) — і модель чесно домалювала порожню вулицю за машиною!',
-    'Нюанс для старого Adobe Illustrator (2020 / v25): модель видає SVG 2 (href="data:..."). Заміна href= на xlink:href= повністю лагодить імпорт з усіма шарами.',
-    'Чесне обмеження моделі (підтверджено і в API, і в Adobe Firefly): плоскі 2D-шари плутаються на переплетених 3D-перекриттях (руки на кермі). Для фонів та окремих об’єктів це прорив, але складні перекриття поки потребують швидкої ручної правки маски.'
+    'Навіщо SVG, якщо шари растрові? Суть — у гібридній верстці: складна акварель чи фото лежать окремими <image>-шарами, а заголовки й плашки створюються як ЖИВИЙ редагований <text> та чистий вектор (<rect>, <path>) — спробуй змінити текст нижче!',
+    'Перевірено у живому тесті: акварель розклалася на 5 іменованих шарів (місто, салон, кіт, дівчина, кузов), а порожня вулиця за машиною чесно домальована.',
+    'Нюанс для старого Adobe Illustrator (v25): заміна href= на xlink:href= лагодить імпорт. Складні 3D-перекриття (руки на кермі) поки потребують швидкої ручної правки маски.'
   ]},
  isSvgLayers:true,
  labelA:'Исходник: акварель «Девушка и кот в машине»',
@@ -895,7 +906,7 @@ interaction = client.interactions.create(
  imgB:'__S17_B__',
  footA:'Исходный фрагмент с потерей резкости и мелких деталей',
  footB:'Демо-сравнение task="upscale": восстановление шрифтов, рубинов и шлифовки стали',
- prompt:'Апскейл макро-механизма швейцарских часов (task="upscale"): восстановить резкость шестерёнок и гравировки',
+ prompt:'Апскейл макро-механизма механических часов (task="upscale"): восстановить резкость шестерёнок и гравировки',
  slotA:'Вход: размытое фото низкого разрешения',
  slotB:'Выход task="upscale": чёткая микрофактура',
  code:`interaction = client.interactions.create(
@@ -953,7 +964,7 @@ prompt = (
  imgB:'__S19_B__',
  footA:'Базовый кадр для серии вариантов камня через previous_interaction_id',
  footB:'6 консистентных кадров анимации в едином стиле для Unity / Godot / Unreal',
- prompt:'2D animated sprite sheet of a minimalist white-and-red Swiss retro robot walking, 6 consistent frames',
+ prompt:'2D animated sprite sheet of a minimalist white-and-red retro robot walking, 6 consistent frames',
  slotA:'Витрина: макро-рендер ювелирного изделия',
  slotB:'Игровой спрайт-лист (6 кадров анимации)',
  code:`# 1. Серия вариантов товара на одном фоне:
@@ -1033,6 +1044,38 @@ spec = client.interactions.create(
  agent:'Сделай модуль «Звук из спектрограммы»: генерируй спектрограмму в gemini-nano-banana-3, читай яркость пикселей через Canvas и воспроизводи звук в браузере с помощью Web Audio API.'
 },
 {num:'22',
+ cat:{en:'Case 19 // Text-Only & Multimodal',ru:'Кейс 19 // Чистый текст и аудит',uk:'Кейс 19 // Чистий текст і аудит'},
+ title:{en:'Pure text answers without generating an image (response_modalities)',ru:'Чистый текст без картинки: как модель сама решает, рисовать или отвечать',uk:'Чистий текст без картинки: як модель сама вирішує, малювати чи відповідати'},
+ lead:{en:'Nano Banana 3 is a native multimodal Gemini model, not a blind pixel generator. Ask a design question and it answers in pure text automatically — or lock response_modalities explicitly in the API.',
+       ru:'Nano Banana 3 — нативно мультимодальная модель семейства Gemini, а не просто «генератор пикселей». Если задать ей вопрос по дизайну или композиции, она сама поймёт, что картинка не нужна, и ответит текстом — а в API этим можно управлять жёстко.',
+       uk:'Nano Banana 3 — нативно мультимодальна модель родини Gemini. Якщо поставити їй питання з дизайну, вона сама відповість чистим текстом без рендеру — а в API цим можна керувати явно.'},
+ isTextMode:true,
+ facts:{
+  en:['Default response_modalities=["text", "image"]: model decides autonomously — conceptual questions return pure text, visual requests return images + commentary.','Set response_modalities=["text"] to force text-only mode: critique layouts, check spelling on posters, or refine prompts without paying for image generation.','Set response_modalities=["image"] to suppress chatty text and return pure image bytes for automated pipelines.'],
+  ru:['Режим по умолчанию response_modalities=["text", "image"]: модель сама решает — на вопрос «зачем совмещать вектор и растр в SVG?» даст развёрнутый текст без картинки, а на задачу рисования выдаст рендер.','Флаг response_modalities=["text"] принудительно включает чисто текстовый режим: разбор композиции, аудит макета и доработка промпта без траты токенов на рендер картинки.','Флаг response_modalities=["image"] отключает лишний текст и возвращает только картинку — удобно для автоматических пайплайнов.'],
+  uk:['Типово response_modalities=["text", "image"]: модель сама вирішує, відповісти текстом чи згенерувати зображення.','Прапорець response_modalities=["text"] примусово вмикає текстовий режим для критики макетів без витрат на рендер.','Прапорець response_modalities=["image"] повертає лише зображення без зайвого тексту.']},
+ labelA:'Выбери режим response_modalities (кликай)',
+ labelB:'Ответ Nano Banana 3 в выбранном режиме',
+ footA:'Один параметр API задаёт поведение модели: Авто / Только текст / Только картинка',
+ footB:'Нажми на любой режим слева или кнопку «Сгенерировать» ниже',
+ prompt:'Объясни дизайнеру, в каких случаях растровые слои внутри SVG оправданы, а когда это псевдовектор (без генерации картинки)',
+ slotA:'Переключатель response_modalities',
+ slotB:'Ответ модели',
+ code:`# 1. Авто-режим (модель сама решает: текст или картинка):
+response_modalities=["text", "image"]
+
+# 2. Только текст (аудит макета, критика, советы — без цены рендера):
+interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="Разбери композицию этого постера и предложи 3 правки типографики",
+    response_modalities=["text"],
+)
+
+# 3. Только картинка (без текстовых комментариев для пайплайнов):
+response_modalities=["image"]`,
+ agent:'Добавь в приложение переключатель режима ответа («Авто / Только текст / Только картинка»), передающий response_modalities в gemini-nano-banana-3, чтобы дизайнеры могли сначала обсуждать и критиковать макет текстом, а затем рендерить финал.'
+},
+{num:'23',
  cat:{en:'Official Gallery',ru:'Галерея Google AI Studio',uk:'Галерея Google AI Studio'},
  title:{en:'8 official Nano Banana 3 apps in Google AI Studio Gallery',ru:'8 готовых приложений Nano Banana 3 в Google AI Studio',uk:'8 готових застосунків Nano Banana 3 у Google AI Studio'},
  lead:{en:'Google published 8 interactive Nano Banana 3 showcase apps in AI Studio (all with built-in Demo mode). Explore them directly or remix them with your agent.',
@@ -1052,9 +1095,9 @@ spec = client.interactions.create(
  code:`# Открыть официальную галерею приложений Google AI Studio:
 # https://aistudio.google.com/apps?source=showcase&showcaseTag=all
 # Фильтр в верхней строке: "Nano Banana"`,
- agent:'Возьми механику приложения Acetate (разложение на слои на световом столе) или NB3 Playground из Google AI Studio и перенеси её в наш швейцарский интерфейс UNSEEN ENGINE.'
+ agent:'Возьми механику приложения Acetate (разложение на слои на световом столе) или NB3 Playground из Google AI Studio и перенеси её в своё веб-приложение.'
 },
-{num:'23',
+{num:'24',
  cat:{en:'Sources & Ecosystem',ru:'Первоисточники и ссылки',uk:'Першоджерела та посилання'},
  title:{en:'All official Google docs, Colab notebook & UNSEEN ENGINE',ru:'Все официальные ссылки Google, Colab и экосистема UNSEEN ENGINE',uk:'Усі офіційні посилання Google, Colab та екосистема UNSEEN ENGINE'},
  lead:{en:'Every official developer resource verified and linked in one place — zero hidden sources.',
@@ -1069,19 +1112,19 @@ spec = client.interactions.create(
   {name:'Google Blog & DeepMind',url:'https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/',desc:'Официальный анонс Nano Banana 3'},
   {name:'Google DeepMind Model Page',url:'https://deepmind.google/models/nano-banana/nano-banana-3/',desc:'Презентация возможностей и бенчмарки'},
   {name:'UNSEEN BANANA (Этот стенд)',url:'https://banana.unseenengine.tech',desc:'Постоянный адрес интерактивной антологии Nano Banana 3'},
-  {name:'UNSEEN ENGINE (Портал @atdigit)',url:'https://atdigit.unseenengine.tech',desc:'Все наши приложения, стенды и инструменты'},
+  {name:'UNSEEN ENGINE (Портал @atdigit)',url:'https://atdigit.unseenengine.tech',desc:'Каталог приложений, стендов и инструментов @atdigit'},
   {name:'YouTube-канал @atdigit',url:'https://www.youtube.com/@atdigit',desc:'Разборы ИИ, 3D и видеоинструкции'}
  ],
- code:`# Полная антология UNSEEN BANANA v1.2
+ code:`# Полная антология UNSEEN BANANA v1.3
 # Адрес стенда:     https://banana.unseenengine.tech
 # Зонтичный портал: https://atdigit.unseenengine.tech
 # Канал автора:     https://www.youtube.com/@atdigit`,
- agent:'Опубликуй эту швейцарскую антологию UNSEEN BANANA v1.2 на banana.unseenengine.tech с живыми примерами «До / После» на каждом из 23 слайдов.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.3 на banana.unseenengine.tech с живыми примерами «До / После» на каждом из 24 слайдов.'
 }
 ];
 
-let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR={},SVG_VIS={bg:true,int:true,cat:true,woman:true,car:true},SVG_PRESET=0,Q_STORE=false,Q_JOBS=[
-  {id:'job_4k_01',label:'4K Архитектурный рендер (Swiss Pavilion)',pct:100,st:'Готово'},
+let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR={},SVG_VIS={bg:true,int:true,cat:true,woman:true,car:true},SVG_PRESET=0,SVG_HEAD='CITY DRIVE',SVG_SUB='ISSUE 04 · LIVE VECTOR <TEXT>',SVG_COL='#F0402A',TEXT_MODE=0,Q_STORE=false,Q_JOBS=[
+  {id:'job_4k_01',label:'4K Архитектурный рендер (Minimal Pavilion)',pct:100,st:'Готово'},
   {id:'job_8k_02',label:'8K Апскейл макро-часов (task="upscale")',pct:68,st:'В работе...'},
   {id:'job_svg_03',label:'SVG-слои иллюстрации (task="svg_layering")',pct:34,st:'В очереди'}
 ],RELIGHT_RAF=0;
@@ -1203,7 +1246,7 @@ function renderSlide(){
     </div><ul class="facts">${lis}</ul>`;
   }else{
     const lis=(s.facts[LG]||[]).map(f=>`<li>${f}</li>`).join('');
-    const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=21;
+    const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=22;
     const vIdx=(s.demoVariants&&s.demoVariants.length)?(DEMO_VAR[s.num]||0)%s.demoVariants.length:-1;
     const activeV=vIdx>=0?s.demoVariants[vIdx]:null;
     const activeThoughts=activeV&&activeV.thoughtA?activeV.thoughtA:s.thoughtA;
@@ -1211,12 +1254,24 @@ function renderSlide(){
     const activeImgB=(activeV&&activeV.imgB)||s.imgB;
     const activeClsB=(activeV&&activeV.clsB)||s.clsB||'';
     const activePrompt=(activeV&&activeV.prompt)||s.prompt||s.slotA||'';
-    const bodyA=s.isQueue
+    const TM_MODES=[
+      {code:'response_modalities=["text", "image"]',label:'Авто-выбор модели (по умолчанию)',
+       out:'<strong>Nano Banana 3 → Чистый текст (без картинки):</strong><span>«Векторный контейнер SVG оправдан, когда поверх растрового фото или акварели лежат живые редактируемые шрифты &lt;text&gt;, логотипы и плашки — как в журнальной вёрстке. А вот просто обернуть плоский JPEG в &lt;image&gt; без векторных слоёв — действительно псевдовектор.»</span>'},
+      {code:'response_modalities=["text"]',label:'Только текст (аудит макета без рендера)',
+       out:'<strong>Nano Banana 3 → Текстовый разбор (0 затрат на рендер):</strong><span>«1) Увеличь контраст заголовка на +25%. 2) Смести акцентный объект на правую треть кадра. 3) Для печати в Illustrator запроси task="svg_layering", чтобы шрифт остался живым.»</span>'},
+      {code:'response_modalities=["image"]',label:'Только картинка (чистый пайплайн)',
+       out:'<strong>Nano Banana 3 → Только бинарное изображение:</strong><span>Текстовые комментарии отключены. API возвращает строго готовый PNG/JPEG — удобно для пакетной генерации карточек, спрайтов и авто-вёрстки.</span>'}
+    ];
+    const bodyA=s.isTextMode
+      ? `<div class="mode-pills">${TM_MODES.map((m,idx)=>`<button class="mode-pill ${TEXT_MODE===idx?'on':''}" data-tm="${idx}"><strong>${m.code}</strong><span>${m.label}</span></button>`).join('')}</div>`
+      : (s.isQueue
       ? `<div class="q-list">${Q_JOBS.map((j,idx)=>`<div class="q-item"><div class="q-top"><span>${j.label}</span><span style="color:var(--accent)">${j.st} (${j.pct}%)</span></div><div class="q-bar"><div class="q-fill" style="width:${j.pct}%"></div></div><div style="display:flex;gap:6px"><button class="sm" data-q-step="${idx}">Обновить статус</button><button class="sm" data-q-del="${idx}">cancel(id)</button></div></div>`).join('')}</div>`
       : (activeThoughts
         ? `<div class="thought-box">${activeThoughts.map(x=>`<div class="thought-step"><strong>${x.t}</strong><span>${x.b}</span></div>`).join('')}</div>`
-        : (activeImgA?`<img class="slot-img ${s.clsA||''}" alt="Before" src="${activeImgA}">`:s.slotA));
-    const bodyB=s.isQueue
+        : (activeImgA?`<img class="slot-img ${s.clsA||''}" alt="Before" src="${activeImgA}">`:s.slotA)));
+    const bodyB=s.isTextMode
+      ? `<div class="thought-box"><div class="thought-step">${TM_MODES[TEXT_MODE].out}</div><div class="thought-step"><strong>Почему это работает?</strong><span>Nano Banana 3 построена на нативно мультимодальной архитектуре Gemini: понимание текста и генерация пикселей живут в одной модели.</span></div></div>`
+      : (s.isQueue
       ? `<div class="thought-box">
           <div class="thought-step"><strong>store=${Q_STORE?'True (сохранять сессию)':'False (приватный режим — 0 следов на сервере)'}</strong><span>Переключи режим хранения данных на сервере Google одним кликом.</span><div style="margin-top:6px"><button id="qStoreBtn" class="sm ${Q_STORE?'':'btn-red'}">${Q_STORE?'Включить приватность (store=False)':'Приватность активна (store=False)'}</button></div></div>
           <div class="thought-step"><strong>stream=True // Живой поток мыслей</strong><span>1. Планирую 4K свет → 2. Проверяю геометрию → 3. Рендерю финальные пиксели...</span></div>
@@ -1225,12 +1280,37 @@ function renderSlide(){
         ? `<div class="relight-box" id="relightBox"><canvas id="relightCanvas"></canvas></div>`
         : (s.isSvgLayers
           ? `<div class="svg-stage" id="svgStage">${s.svgLayers.map(l=>`<img data-lid="${l.id}" class="${SVG_VIS[l.id]===false?'off':''}" alt="${l.name}" src="${l.src}">`).join('')}</div>`
-          : (activeImgB?`<img class="slot-img ${activeClsB}" alt="After" src="${activeImgB}">`:s.slotB)));
+          : (activeImgB?`<img class="slot-img ${activeClsB}" alt="After" src="${activeImgB}">`:s.slotB))));
+    const escXml=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const svgUI=s.isSvgLayers?`
       <div class="layer-bar">
         <strong style="font-size:13.5px;margin-right:4px">Слои SVG (кликай):</strong>
         ${s.svgLayers.map(l=>`<button class="sm ${SVG_VIS[l.id]!==false?'on':''}" data-svg-tgl="${l.id}">${l.name}</button>`).join('')}
         <button id="svgAllBtn" class="sm btn-red">Показать все 5</button>
+      </div>
+      <div class="svg-text-lab">
+        <div class="svg-ctrl">
+          <strong style="font-size:15px">Главная фишка SVG: живой векторный &lt;text&gt; + фигуры поверх растра</strong>
+          <span style="color:var(--sub);font-size:13.5px">В отличие от «псевдовектора» (голого JPG внутри SVG), <code>task="svg_layering"</code> оставляет текст и геометрические плашки настоящим вектором — правь заголовок без перегенерации картинки:</span>
+          <input id="svgHeadIn" type="text" value="${escXml(SVG_HEAD)}" placeholder="Заголовок <text>">
+          <input id="svgSubIn" type="text" value="${escXml(SVG_SUB)}" placeholder="Подпись <text>">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:800">Цвет плашки &lt;rect&gt;:</span>
+            <button class="sm ${SVG_COL==='#F0402A'?'on':''}" data-svg-col="#F0402A">Красный</button>
+            <button class="sm ${SVG_COL==='#141414'?'on':''}" data-svg-col="#141414">Графит</button>
+            <button class="sm ${SVG_COL==='#1D5FD6'?'on':''}" data-svg-col="#1D5FD6">Синий</button>
+          </div>
+        </div>
+        <div class="svg-live-wrap">
+          <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+            <image href="${s.imgA}" x="0" y="0" width="640" height="360" preserveAspectRatio="xMidYMid slice"/>
+            <rect id="svgBadgeRect" x="24" y="24" width="210" height="34" fill="${SVG_COL}"/>
+            <text x="36" y="46" fill="#FFFFFF" font-family="Inter Tight,Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1">LIVE VECTOR SVG</text>
+            <rect x="24" y="246" width="592" height="90" fill="rgba(20,20,20,0.82)"/>
+            <text id="svgLiveHead" x="42" y="294" fill="#FFFFFF" font-family="Inter Tight,Arial,sans-serif" font-size="40" font-weight="800">${escXml(SVG_HEAD)}</text>
+            <text id="svgLiveSub" x="42" y="322" fill="#E8E8E5" font-family="Consolas,monospace" font-size="14">${escXml(SVG_SUB)}</text>
+          </svg>
+        </div>
       </div>`:'';
     const audioUI=s.isAudio?`
       <div class="audio-bar">
@@ -1338,6 +1418,11 @@ function renderSlide(){
     };
     RELIGHT_RAF=requestAnimationFrame(drawRelight);
   }
+  if(s.isTextMode){
+    document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
+      TEXT_MODE=+b.dataset.tm;renderSlide();showToast('Режим response_modalities обновлён');
+    });
+  }
   if(s.isSvgLayers){
     document.querySelectorAll('[data-svg-tgl]').forEach(btn=>{
       btn.onclick=()=>{
@@ -1352,6 +1437,13 @@ function renderSlide(){
       Object.keys(SVG_VIS).forEach(k=>SVG_VIS[k]=true);
       renderSlide();showToast('Все 5 слоёв SVG включены');
     };
+    if($('svgHeadIn'))$('svgHeadIn').oninput=e=>{SVG_HEAD=e.target.value;if($('svgLiveHead'))$('svgLiveHead').textContent=SVG_HEAD};
+    if($('svgSubIn'))$('svgSubIn').oninput=e=>{SVG_SUB=e.target.value;if($('svgLiveSub'))$('svgLiveSub').textContent=SVG_SUB};
+    document.querySelectorAll('[data-svg-col]').forEach(b=>b.onclick=()=>{
+      SVG_COL=b.dataset.svgCol;
+      if($('svgBadgeRect'))$('svgBadgeRect').setAttribute('fill',SVG_COL);
+      document.querySelectorAll('[data-svg-col]').forEach(x=>x.classList.toggle('on',x.dataset.svgCol===SVG_COL));
+    });
   }
   if(s.isAudio){
     let actx=null;
@@ -1401,6 +1493,10 @@ function renderSlide(){
       out.innerHTML=`<div style="padding:28px 12px;text-align:center;font-weight:800;color:var(--accent)">Демо-генерация Nano Banana 3...</div>`;
       st.textContent='Симуляция рендера в Демо-режиме...';
       setTimeout(()=>{
+        if(s.isTextMode){
+          TEXT_MODE=(TEXT_MODE+1)%3;
+          renderSlide();showToast(`Переключён режим response_modalities (${TEXT_MODE+1}/3)`);return;
+        }
         if(s.isQueue){
           Q_JOBS.forEach(j=>{j.pct=j.pct>=100?20:Math.min(100,j.pct+35);j.st=j.pct>=100?'Готово':'В работе...'});
           renderSlide();showToast('Очередь фоновых задач обновлена!');return;
@@ -1525,5 +1621,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.2 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.2 (STANDALONE):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.3 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.3 (STANDALONE):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
