@@ -74,7 +74,7 @@ HTML = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com;">
-<title>UNSEEN BANANA v1.9 — Nano Banana 3 God Mode Anthology</title>
+<title>UNSEEN BANANA v1.10 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,7 +231,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="ATDIGIT" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.9</span>
+    <span class="vb">v1.10</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -1354,13 +1354,13 @@ response_modalities=["image"]`,
          ru:'Открытый исходный код этого стенда — проверь безопасность, поставь звезду и форкни',
          uk:'Відкритий код цього стенда — перевір безпеку, постав зірку та форкни'}}
  ],
- code:`# Полная антология UNSEEN BANANA v1.9 (ATDIGIT)
+ code:`# Полная антология UNSEEN BANANA v1.10 (ATDIGIT)
 # Адрес стенда:     https://banana.unseenengine.tech
 # Blender-аддон:    https://superhivemarket.com/products/nano-banana-studio-ai-rendering-blender
 # Главный сайт:     https://atdigit.unseenengine.tech
 # Видео @atdigit:   https://www.youtube.com/@atdigit/search?query=nano%20banana
 # Исходный код:     https://github.com/engineunseen/unseen-banana`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.9 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.10 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
 }
 ];
 
@@ -1368,7 +1368,7 @@ let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR
   {id:'job_4k_01',label:'4K Архитектурный рендер (Minimal Pavilion)',pct:100,st:'Готово'},
   {id:'job_8k_02',label:'8K Апскейл макро-часов (task="upscale")',pct:68,st:'В работе...'},
   {id:'job_svg_03',label:'SVG-слои иллюстрации (task="svg_layering")',pct:34,st:'В очереди'}
-],RELIGHT_RAF=0,SPRITE_RAF=0,SPRITE_PLAY=true,SPRITE_FPS=8,SPRITE_IDX=0,FOCUS_VAL=50,UPLOADED_IMG={},MULTI_REFS={},MASK_BRUSH=28,MASK_STROKES={},MASK_DATA_B64={},UPSCALE_SIZE='2K',LIVE_SVG_XML={},AUDIO_CTX=null,AUDIO_NODES=[],FORCE_SHOW_KEY_BOX=false;
+],RELIGHT_RAF=0,SPRITE_RAF=0,SPRITE_PLAY=true,SPRITE_FPS=8,SPRITE_IDX=0,FOCUS_VAL=50,UPLOADED_IMG={},MULTI_REFS={},MASK_BRUSH=28,MASK_STROKES={},MASK_DATA_B64={},UPSCALE_SIZE='2K',LIVE_SVG_XML={},GEN_PENDING={},GEN_RESULT={},AUDIO_CTX=null,AUDIO_NODES=[],FORCE_SHOW_KEY_BOX=false;
 const PROXY_BASE='http://127.0.0.1:8787';
 const DEFAULT_SVG_SRC='__S17_PRISM_SVG__';
 const IS_LOCAL_HOST=(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:');
@@ -1535,7 +1535,11 @@ function renderIndex(){
   SLIDES.forEach((s,i)=>{
     const b=document.createElement('button');
     b.className='idx-btn'+(i===CUR?' on':'');
-    b.innerHTML=`<span class="n">${s.num}</span><span>${escXml(s.title[LG])}</span>`;
+    const stBadge=GEN_PENDING[s.num]
+      ?'<span style="margin-left:auto;color:var(--accent);font-weight:800" title="Генерируется в фоне">&#9203;</span>'
+      :((GEN_RESULT[s.num]||(s.num!=='17'&&LIVE_SVG_XML[s.num]))
+        ?'<span style="margin-left:auto;color:var(--accent);font-weight:800" title="Готово">&#10003;</span>':'');
+    b.innerHTML=`<span class="n">${s.num}</span><span>${escXml(s.title[LG])}</span>${stBadge}`;
     b.onclick=()=>goSlide(i);
     box.appendChild(b);
   });
@@ -1600,7 +1604,15 @@ function renderSlide(){
     const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=24;
     const vIdx=(s.demoVariants&&s.demoVariants.length)?(DEMO_VAR[s.num]||0)%s.demoVariants.length:-1;
     const activeV=vIdx>=0?s.demoVariants[vIdx]:null;
-    const activeThoughts=activeV&&activeV.thoughtA?activeV.thoughtA:s.thoughtA;
+    const isPend=Boolean(GEN_PENDING[s.num]);
+    const genRes=GEN_RESULT[s.num]||null;
+    const liveThoughts=(genRes&&genRes.thoughts&&genRes.thoughts.length)?genRes.thoughts.slice(0,3).map((th,idx)=>{
+      const lines=String(th||'').trim().split('\n').filter(Boolean);
+      const title=(lines[0]||`Step ${idx+1}`).replace(/\*\*/g,'');
+      const bodyT=lines.slice(1).join(' ')||title;
+      return {t:`${idx+1}. ${title}`,b:bodyT};
+    }):null;
+    const activeThoughts=liveThoughts||(activeV&&activeV.thoughtA?activeV.thoughtA:s.thoughtA);
     const upObj=UPLOADED_IMG[s.num]||null;
     const activeImgA=(upObj&&upObj.dataUrl)||(activeV&&activeV.imgA)||s.imgA;
     const activeImgB=(activeV&&activeV.imgB)||s.imgB;
@@ -1638,7 +1650,7 @@ function renderSlide(){
                <div class="ref-strip">${refsArr.map(r=>`<div class="ref-thumb"><img src="${r.dataUrl}" alt="${escXml(r.name)}"></div>`).join('')}</div>`
             : (activeImgA?`<img class="slot-img ${s.clsA||''}" alt="Before" src="${activeImgA}">`:escXml(s.slotA))))));
     const hasLiveSvg=!s.isSvgEffectsLab&&Boolean(LIVE_SVG_XML[s.num]);
-    const bodyB=hasLiveSvg
+    const rawBodyB=hasLiveSvg
       ? `<div class="svg-live-wrap" id="apiSvgHost"></div>`
       : (s.isTextMode
       ? `<div class="thought-box"><div class="thought-step">${TM_MODES[TEXT_MODE].out}</div><div class="thought-step"><strong>Почему это работает?</strong><span>Nano Banana 3 построена на нативно мультимодальной архитектуре Gemini: понимание текста и генерация пикселей живут в одной модели.</span></div></div>`
@@ -1660,6 +1672,13 @@ function renderSlide(){
             : (s.isSvgLayers
               ? `<div class="svg-stage" id="svgStage">${s.svgLayers.map((l,idx)=>`<img data-lid="${l.id}" data-lidx="${idx}" class="${SVG_VIS[l.id]===false?'off':''}" alt="${escXml(l.name)}" src="${l.src}">`).join('')}</div>`
               : (activeImgB?`<img class="slot-img ${activeClsB}" alt="After" src="${activeImgB}">`:escXml(s.slotB))))))));
+    const bodyB=(!s.isSvgEffectsLab&&isPend)
+      ? `<div style="padding:28px 12px;text-align:center;font-weight:800;color:var(--accent)">Генерация идёт в фоне…<div style="font-size:13px;font-weight:500;color:var(--sub);margin-top:6px">Можешь свободно листать другие разделы — результат сохранится здесь</div></div>`
+      : ((!s.isSvgEffectsLab&&genRes&&genRes.image_b64)
+        ? `<img class="slot-img" alt="Live Result" src="data:${genRes.mime||'image/png'};base64,${genRes.image_b64}">`
+        : ((!s.isSvgEffectsLab&&genRes&&genRes.error)
+          ? `<div style="padding:18px;color:var(--accent);font-size:13.5px">${escXml(genRes.error)}</div>`
+          : rawBodyB));
     const acetateUI=s.isAcetate?`
       <div class="cta-bar">
         <a class="cta-link" href="https://aistudio.google.com/apps/bundled/acetate?showPreview=true&showAssistant=true" target="_blank" rel="noopener">Открыть пример просмотрщика слоёв (Acetate) в новой вкладке &rarr;</a>
@@ -1787,9 +1806,11 @@ function renderSlide(){
     const headA=(activeV&&activeV.labelA)||s.labelA||t.slotBefore;
     const headB=(activeV&&activeV.labelB)||s.labelB||(activeImgB||s.isSvgLayers||s.isFocusStack||s.isSpriteAnim?t.slotAfter:t.slotPlaceholder);
     const footA=(activeV&&activeV.footA)||s.footA||'Nano Banana 3 &middot; atdigit.unseenengine.tech';
-    const footB=LIVE_MODE
-      ?(LOCAL_VERTEX&&!USER_KEY?'Готово к живой генерации через Vertex AI':'Готово к живой генерации через Google AI Studio API')
-      :((activeV&&activeV.footB)||(s.demoVariants?`Демо-пример ${vIdx+1} из ${s.demoVariants.length} — нажми «Сгенерировать» для другого примера`:(s.footB||'Демо-пример (переключи «Демо / API» в шапке для живого запуска)')));
+    const footB=isPend
+      ?'Запрос выполняется в фоне — можно спокойно листать остальные разделы'
+      :((genRes&&genRes.status)?genRes.status:(LIVE_MODE
+        ?(LOCAL_VERTEX&&!USER_KEY?'Готово к живой генерации через Vertex AI':'Готово к живой генерации через Google AI Studio API')
+        :((activeV&&activeV.footB)||(s.demoVariants?`Демо-пример ${vIdx+1} из ${s.demoVariants.length} — нажми «Сгенерировать» для другого примера`:(s.footB||'Демо-пример (переключи «Демо / API» в шапке для живого запуска)')))));
     const promptVal=escXml(activePrompt);
     const canGen=Boolean(s.canGenerate);
     const rOpen=!hid('pM');
@@ -1815,7 +1836,7 @@ function renderSlide(){
       <div style="display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--ink);padding-top:12px">
         ${upBar}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button id="runGenBtn" class="btn-red">Апскейлить фото</button>
+          <button id="runGenBtn" class="btn-red" ${isPend?'disabled':''}>${isPend?'Генерируется в фоне...':'Апскейлить фото'}</button>
           <button id="openCodeBtn" class="${rOpen?'on':''}">${t.openCode}</button>
         </div>
       </div>`:`
@@ -1823,7 +1844,7 @@ function renderSlide(){
         ${vidBar}${langBar}${upBar}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <input id="runPrompt" type="text" placeholder="${escXml(runPlaceholder)}" style="flex:1;min-width:220px;font:15px var(--font);padding:9px 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)" value="${promptVal}">
-          <button id="runGenBtn" class="btn-red">${t.genBtn}</button>
+          <button id="runGenBtn" class="btn-red" ${isPend?'disabled':''}>${isPend?'Генерируется в фоне...':t.genBtn}</button>
           <button id="cpPromptBtn" class="sm">Скопировать промпт</button>
           <button id="openCodeBtn" class="${rOpen?'on':''}">${t.openCode}</button>
         </div>
@@ -1839,7 +1860,9 @@ function renderSlide(){
         <button id="openCodeBtn" class="sm ${rOpen?'on':''}">${t.openCode}</button>
       </div>`;
     const uploadCtrl=s.allowUpload?`<label class="sm" style="border:1.5px solid var(--ink);padding:3px 7px;cursor:pointer;font-size:12px;font-weight:700;background:var(--paper)">&#11014; ${s.isMultiRef?'Добавить референсы (2–6)':'Загрузить фото'}<input id="uploadIn" type="file" accept="image/*" ${s.isMultiRef?'multiple':''} style="display:none"></label>`:'';
-    const dlCtrl=(activeImgB&&!s.hideDownload&&!s.isQueue&&!s.isTextMode&&!s.isWorkflowCard&&!s.isSvgLayers&&!s.isFocusStack&&!s.isSpriteAnim)?`<button id="dlOutBtn" class="sm" style="padding:3px 8px;font-size:12px">&#11015; Скачать</button>`:'';
+    const hasGenOut=Boolean(!s.isSvgEffectsLab&&genRes&&(genRes.image_b64||genRes.error));
+    const resetCtrl=hasGenOut?`<button id="resetGenBtn" class="sm" style="padding:3px 8px;font-size:12px">&#8634; Демо</button>`:'';
+    const dlCtrl=((!isPend&&((genRes&&genRes.image_b64)||(activeImgB&&!s.hideDownload&&!s.isQueue&&!s.isTextMode&&!s.isWorkflowCard&&!s.isSvgLayers&&!s.isFocusStack&&!s.isSpriteAnim))))?`${resetCtrl}<button id="dlOutBtn" class="sm" style="padding:3px 8px;font-size:12px">&#11015; Скачать</button>`:resetCtrl;
     extra=`<div class="slots">
       <div class="slot"><div class="slot-head"><span>${escXml(headA)}</span><span style="display:flex;gap:6px;align-items:center">${uploadCtrl}<span class="slot-tag">A</span></span></div><div class="slot-body" id="liveIn">${bodyA}</div><div class="slot-foot" id="liveInFoot">${escXml(upObj?'Загружено твоё фото: '+upObj.name:footA)}</div></div>
       <div class="slot"><div class="slot-head"><span>${escXml(headB)}</span><span style="display:flex;gap:6px;align-items:center">${dlCtrl}<span class="slot-tag">B</span></span></div><div class="slot-body" id="liveOut">${bodyB}</div><div class="slot-foot" id="liveStatus">${escXml(footB)}</div></div>
@@ -2052,18 +2075,25 @@ function renderSlide(){
     };
   };
   if(s.isSvgEffectsLab){
-    ensureLabSvg(s.num).then(xml=>{
-      if(xml&&$('svgLabHost'))mountInteractiveSvg($('svgLabHost'),$('svgLabToolsHost'),xml,s.num,false);
-    });
+    if(GEN_PENDING[s.num]){
+      if($('svgLabHost'))$('svgLabHost').innerHTML=`<div style="color:#F4F4F2;padding:28px 16px;text-align:center;font-weight:800">Генерация нового SVG идёт в фоне…<div style="font-size:13px;font-weight:500;color:#ccc;margin-top:6px">Можешь листать другие разделы — готовый SVG появится здесь</div></div>`;
+      if($('svgLabToolsHost'))$('svgLabToolsHost').innerHTML='';
+    }else{
+      ensureLabSvg(s.num).then(xml=>{
+        if(SLIDES[CUR].num!==s.num||GEN_PENDING[s.num])return;
+        if(xml&&$('svgLabHost'))mountInteractiveSvg($('svgLabHost'),$('svgLabToolsHost'),xml,s.num,false);
+      });
+    }
     if($('labResetBtn'))$('labResetBtn').onclick=async()=>{
-      delete LIVE_SVG_XML['17'];
+      delete LIVE_SVG_XML['17'];delete GEN_PENDING['17'];delete GEN_RESULT['17'];
       const xml=await ensureLabSvg('17');
       if(xml&&$('svgLabHost'))mountInteractiveSvg($('svgLabHost'),$('svgLabToolsHost'),xml,'17',false);
       showToast('Загружен готовый авторский SVG PRISM');
     };
-  }else if(LIVE_SVG_XML[s.num]&&$('apiSvgHost')){
+  }else if(LIVE_SVG_XML[s.num]&&!isPend&&$('apiSvgHost')){
     mountInteractiveSvg($('apiSvgHost'),$('svgLiveToolsHost'),LIVE_SVG_XML[s.num],s.num,Boolean(s.isSvgLayers));
   }
+  if($('resetGenBtn'))$('resetGenBtn').onclick=()=>{delete GEN_RESULT[s.num];renderSlide();showToast('Показан исходный демо-пример')};
   if($('dlOutBtn'))$('dlOutBtn').onclick=()=>{
     const img=$('liveOut')&&$('liveOut').querySelector('img');
     if(!img||!img.src){showToast('Нет изображения для скачивания');return}
@@ -2309,9 +2339,12 @@ function renderSlide(){
     if($('stopAudio'))$('stopAudio').onclick=()=>{stopAllAudio();showToast('⏹ Звук остановлен')};
   }
   if($('runGenBtn'))$('runGenBtn').onclick=async()=>{
-    const out=s.isSvgEffectsLab?$('svgLabHost'):$('liveOut'),st=$('liveStatus'),inBox=$('liveIn'),pr=s.isUpscale?'':($('runPrompt')?$('runPrompt').value.trim():'');
+    const targetNum=s.num,targetIsSvgLab=Boolean(s.isSvgEffectsLab),targetIsSvgLayers=Boolean(s.isSvgLayers),targetApiTask=s.apiTask,targetIsUpscale=Boolean(s.isUpscale),targetUpSize=UPSCALE_SIZE;
+    const out=targetIsSvgLab?$('svgLabHost'):$('liveOut'),st=$('liveStatus'),pr=targetIsUpscale?'':($('runPrompt')?$('runPrompt').value.trim():'');
+    const vidUrl=(s.hasVideoUrl&&$('videoUrlIn'))?$('videoUrlIn').value.trim():'';
+    if(GEN_PENDING[targetNum]){showToast('Генерация в этом разделе уже идёт в фоне');return}
     if(!LIVE_MODE||!canLive()){
-      if(s.isSvgEffectsLab){showToast('Для генерации нового SVG подключи Vertex AI или API-ключ!');return}
+      if(targetIsSvgLab){showToast('Для генерации нового SVG подключи Vertex AI или API-ключ!');return}
       out.innerHTML=`<div style="padding:28px 12px;text-align:center;font-weight:800;color:var(--accent)">Демо-генерация Nano Banana 3...</div>`;
       st.textContent='Симуляция рендера в Демо-режиме...';
       setTimeout(()=>{
@@ -2323,7 +2356,7 @@ function renderSlide(){
           Q_JOBS.forEach(j=>{j.pct=j.pct>=100?20:Math.min(100,j.pct+35);j.st=j.pct>=100?'Готово':'В работе...'});
           renderSlide();showToast('Очередь фоновых задач обновлена!');return;
         }
-        if(s.isSvgLayers){
+        if(targetIsSvgLayers){
           const presets=[
             {v:{bg:true,int:true,cat:true,woman:true,car:true},msg:'Все 5 слоёв SVG вместе'},
             {v:{bg:true,int:false,cat:false,woman:false,car:false},msg:'Только дорисованная пустая улица за машиной!'},
@@ -2336,9 +2369,9 @@ function renderSlide(){
           return;
         }
         if(s.demoVariants&&s.demoVariants.length>1){
-          DEMO_VAR[s.num]=((DEMO_VAR[s.num]||0)+1)%s.demoVariants.length;
+          DEMO_VAR[targetNum]=((DEMO_VAR[targetNum]||0)+1)%s.demoVariants.length;
           renderSlide();
-          showToast(`Демо-пример ${DEMO_VAR[s.num]+1} из ${s.demoVariants.length}`);
+          showToast(`Демо-пример ${DEMO_VAR[targetNum]+1} из ${s.demoVariants.length}`);
         }else{
           renderSlide();
           showToast('В Демо-режиме показан готовый пример (подключи API для живого запуска)');
@@ -2346,12 +2379,10 @@ function renderSlide(){
       },420);
       return;
     }
-    if(s.isMaskPaint&&!MASK_STROKES[s.num]){
+    if(s.isMaskPaint&&!MASK_STROKES[targetNum]){
       showToast('Сначала закрась кистью область маски поверх картинки слева!');
       return;
     }
-    out.innerHTML=`<div style="padding:28px 12px;text-align:center;font-weight:800;color:${s.isSvgEffectsLab?'#F4F4F2':'var(--accent)'}">Выполняю запрос в Nano Banana 3...</div>`;
-    if(st)st.textContent=LOCAL_VERTEX&&!USER_KEY?'Запрос в локальный Vertex AI (gemini-nano-banana-3)...':'Запрос в Google AI Studio API (gemini-nano-banana-3)...';
     try{
       const imgsPayload=[];
       if(s.isMaskPaint&&$('maskCanvas')&&$('maskBaseImg')){
@@ -2372,57 +2403,57 @@ function renderSlide(){
         const maskB64=mTmp.toDataURL('image/png').split(',')[1];
         imgsPayload.push({data:baseB64,mime_type:'image/jpeg',reference_type:'base_image'});
         imgsPayload.push({data:maskB64,mime_type:'image/png',reference_type:'mask'});
-      }else if(s.isMultiRef&&(MULTI_REFS[s.num]||[]).length>0){
-        MULTI_REFS[s.num].forEach(it=>imgsPayload.push({data:it.b64,mime_type:it.mime}));
-      }else if(UPLOADED_IMG[s.num]&&UPLOADED_IMG[s.num].b64){
-        imgsPayload.push({data:UPLOADED_IMG[s.num].b64,mime_type:UPLOADED_IMG[s.num].mime});
+      }else if(s.isMultiRef&&(MULTI_REFS[targetNum]||[]).length>0){
+        MULTI_REFS[targetNum].forEach(it=>imgsPayload.push({data:it.b64,mime_type:it.mime}));
+      }else if(UPLOADED_IMG[targetNum]&&UPLOADED_IMG[targetNum].b64){
+        imgsPayload.push({data:UPLOADED_IMG[targetNum].b64,mime_type:UPLOADED_IMG[targetNum].mime});
       }else if(s.sendDefaultImg&&activeImgA){
         const enc=await imgSrcToB64(activeImgA);
         if(enc)imgsPayload.push({data:enc.b64,mime_type:enc.mime});
       }
 
+      GEN_PENDING[targetNum]=true;
+      delete GEN_RESULT[targetNum];
+      renderSlide();
+
       if(LOCAL_VERTEX&&!USER_KEY){
         const body={
           prompt:pr,
-          aspect_ratio:s.apiTask==='svg_layering'?'4:3':'3:2',
+          aspect_ratio:targetApiTask==='svg_layering'?'4:3':'3:2',
           thinking_level:'high'
         };
-        if(s.apiTask)body.task=s.apiTask;
-        if(s.isUpscale)body.image_size=UPSCALE_SIZE;
-        if(s.hasVideoUrl&&$('videoUrlIn'))body.video_url=$('videoUrlIn').value.trim();
+        if(targetApiTask)body.task=targetApiTask;
+        if(targetIsUpscale)body.image_size=targetUpSize;
+        if(vidUrl)body.video_url=vidUrl;
         if(imgsPayload.length)body.images=imgsPayload;
         const r=await fetch(PROXY_BASE+'/api/generate',{
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify(body)
         });
         const j=await r.json();
+        delete GEN_PENDING[targetNum];
         if(j.ok&&j.svg_text){
-          LIVE_SVG_XML[s.num]=sanitizeSvgXml(j.svg_text);
-          if(s.isSvgEffectsLab){
-            mountInteractiveSvg($('svgLabHost'),$('svgLabToolsHost'),LIVE_SVG_XML[s.num],s.num,false);
-            if(st)st.textContent='Новый живой SVG (task="svg_layering") сгенерирован в окне ниже!';
-          }else{
-            renderSlide();
-          }
-          showToast('Реальный SVG (task="svg_layering") сгенерирован!');
+          LIVE_SVG_XML[targetNum]=sanitizeSvgXml(j.svg_text);
+          GEN_RESULT[targetNum]={thoughts:j.thoughts||[],status:'Новый живой SVG (task="svg_layering") готов!'};
+          if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+          showToast(`Готово! Живой SVG сохранён в Разделе ${targetNum}`);
           return;
         }
         if(j.ok&&j.image_b64){
-          if(!s.isSvgEffectsLab)delete LIVE_SVG_XML[s.num];
-          out.innerHTML=`<img class="slot-img" alt="Live Result" src="data:${j.mime||'image/png'};base64,${j.image_b64}">`;
-          if(st)st.textContent='Готово! Живой результат Vertex AI (gemini-nano-banana-3)';
-          if(j.thoughts&&j.thoughts.length&&inBox&&s.thoughtA){
-            inBox.innerHTML=`<div class="thought-box">${j.thoughts.slice(0,3).map((th,idx)=>{
-              const lines=th.trim().split('\n').filter(Boolean);
-              const title=(lines[0]||`Step ${idx+1}`).replace(/\*\*/g,'');
-              const bodyT=lines.slice(1).join(' ')||title;
-              return `<div class="thought-step"><strong>${idx+1}. ${escXml(title)}</strong><span>${escXml(bodyT)}</span></div>`;
-            }).join('')}</div>`;
-          }
-          showToast('Живая генерация готова!');
+          if(!targetIsSvgLab)delete LIVE_SVG_XML[targetNum];
+          GEN_RESULT[targetNum]={
+            mime:j.mime||'image/png',
+            image_b64:j.image_b64,
+            thoughts:j.thoughts||[],
+            status:'Готово! Живой результат Vertex AI (gemini-nano-banana-3)'
+          };
+          if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+          showToast(`Готово! Результат сохранён в Разделе ${targetNum}`);
         }else{
-          st.textContent='Ошибка Vertex AI: '+(j.error||'нет изображения в ответе');
-          out.innerHTML=`<div style="padding:18px;color:var(--accent);font-size:13.5px">${escXml(j.error||'Ошибка ответа API')}</div>`;
+          const errTxt=j.error||'нет изображения в ответе';
+          GEN_RESULT[targetNum]={error:'Ошибка Vertex AI: '+errTxt,status:'Ошибка Vertex AI: '+errTxt};
+          if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+          showToast(`Ошибка в Разделе ${targetNum}`);
         }
         return;
       }
@@ -2434,16 +2465,29 @@ function renderSlide(){
         body:JSON.stringify({contents:[{parts:reqParts}],generationConfig:{responseModalities:['IMAGE','TEXT']}})
       });
       const j=await r.json();
+      delete GEN_PENDING[targetNum];
       const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
       const imgP=parts.find(p=>p.inlineData&&p.inlineData.data);
       if(imgP){
-        out.innerHTML=`<img class="slot-img" alt="Result" src="data:${escXml(imgP.inlineData.mimeType)};base64,${imgP.inlineData.data}">`;
-        st.textContent='Готово! Живая генерация через Google AI Studio API';
-        showToast('Живая генерация готова!');
+        GEN_RESULT[targetNum]={
+          mime:imgP.inlineData.mimeType||'image/png',
+          image_b64:imgP.inlineData.data,
+          status:'Готово! Живая генерация через Google AI Studio API'
+        };
+        if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+        showToast(`Готово! Результат сохранён в Разделе ${targetNum}`);
       }else{
-        st.textContent='Ответ API: '+(j.error?j.error.message:'нет изображения в ответе');
+        const errTxt=j.error?j.error.message:'нет изображения в ответе';
+        GEN_RESULT[targetNum]={error:'Ответ API: '+errTxt,status:'Ответ API: '+errTxt};
+        if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+        showToast(`Ошибка в Разделе ${targetNum}`);
       }
-    }catch(err){st.textContent='Ошибка запроса: '+err.message}
+    }catch(err){
+      delete GEN_PENDING[targetNum];
+      GEN_RESULT[targetNum]={error:'Ошибка запроса: '+err.message,status:'Ошибка запроса: '+err.message};
+      if(SLIDES[CUR].num===targetNum)renderSlide(); else renderIndex();
+      showToast(`Ошибка запроса в Разделе ${targetNum}`);
+    }
   };
   if(PAL.ink&&$('d3'))dots($('d3'),CUR+11);
 }
@@ -2502,5 +2546,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.9 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.9 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.10 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.10 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
