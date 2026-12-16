@@ -57,6 +57,9 @@ ASSET_FILES = {
     "s19_b": "s19_b.jpg",
     "s20_a": "s20_a.jpg",
     "s20_b": "s20_b.jpg",
+    "s20_f1": "s20_f1_near.jpg",
+    "s20_f2": "s20_f2_mid.jpg",
+    "s20_f3": "s20_f3_far.jpg",
     "s21_a": "s21_a.jpg",
     "s21_b": "s21_b.jpg",
 }
@@ -74,7 +77,7 @@ HTML = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com;">
-<title>UNSEEN BANANA v1.10 — Nano Banana 3 God Mode Anthology</title>
+<title>UNSEEN BANANA v1.11 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,6 +104,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav button.on{background:none;color:var(--ink);border-bottom-color:var(--accent)}
 .btn-red{background:var(--accent);border-color:var(--accent);color:#fff}.btn-red:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .xl{width:100%;font-size:19px;font-weight:800;padding:14px 14px}.sm{font-size:13px;padding:5px 9px}
+.sm,.slot-head button,.slot-head label{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px}
 .pn{position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:52vh;overflow:auto;background:var(--paper);border-top:1px solid var(--ring);padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
 .pn.h{display:none}
 @media (min-width:980px){.pn{top:var(--hh,52px);max-height:none;width:340px;right:auto;border-top:0}.pn.l{left:0;border-right:1px solid var(--ring)}.pn.r{left:auto;right:0;width:420px;border-left:1px solid var(--ring)}}
@@ -138,7 +142,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (max-width:760px){.slots{grid-template-columns:1fr}}
 .slot{border:2px solid var(--ink);background:var(--panel);padding:14px 16px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .slot.single{grid-column:1/-1}
-.slot-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;border-bottom:1px solid var(--ring);padding-bottom:8px}
+.slot-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:800;border-bottom:1px solid var(--ring);padding-bottom:8px}
 .slot-tag{color:var(--accent)}
 .slot-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:6px 0;font-size:15.5px;color:var(--sub)}
 .slot-img{width:100%;height:auto;max-height:34vh;object-fit:contain;display:block;border:1px solid var(--ring);background:var(--paper)}
@@ -231,7 +235,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="ATDIGIT" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.10</span>
+    <span class="vb">v1.11</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -1107,10 +1111,11 @@ prompt = (
   ru:['Focus Stack НЕ делается одним промптом — это серия из 4 последовательных запросов через previous_interaction_id с фиксированной камерой: 1) базовый кадр → 2) фокус на передний сланец → 3) фокус на изумруд → 4) фокус на задний фон.','Как собрать воедино: сохраняешь все 4 кадра одинакового размера и в коде (Canvas / CSS opacity + clip или плавный кроссфейд по значению ползунка 0..100) переключаешь резкие зоны глубины (все 4 промпта скопируй выше)!'],
   uk:['Focus Stack НЕ робиться одним промптом — це серія з 4 послідовних запитів через previous_interaction_id з фіксованою камерою: 1) базовий кадр → 2) передній план → 3) смарагд → 4) задній фон.','Як зібрати докупи: усі 4 вирівняні кадри накладаються в Canvas/CSS, а повзунок 0..100 плавно перемикає площини різкості (усі 4 промпти вище)!']},
  labelA:'Базовый макро-рендер кольца с изумрудом',
- labelB:'Интерактивный Focus Stack (подвигай ползунок ниже!)',
- imgA:'__S19_A__',
+ labelB:'Интерактивный Focus Stack (реальный кроссфейд 3 кадров)',
+ imgA:'__S20_F2__',
+ focusFrames:['__S20_F1__','__S20_F2__','__S20_F3__'],
  footA:'Фиксированная камера (base.id для шагов 2, 3 и 4)',
- footB:'Пошаговый Focus Stack (4 кадра глубины) + инструкция сборки',
+ footB:'3 реальных кадра фокусировки из Nano Banana 3 (previous_interaction_id)',
  prompt:'',
  slotA:'Витрина: макро-рендер ювелирного изделия',
  slotB:'Интерактивная перефокусировка (Focus Stack)',
@@ -1354,13 +1359,13 @@ response_modalities=["image"]`,
          ru:'Открытый исходный код этого стенда — проверь безопасность, поставь звезду и форкни',
          uk:'Відкритий код цього стенда — перевір безпеку, постав зірку та форкни'}}
  ],
- code:`# Полная антология UNSEEN BANANA v1.10 (ATDIGIT)
+ code:`# Полная антология UNSEEN BANANA v1.11 (ATDIGIT)
 # Адрес стенда:     https://banana.unseenengine.tech
 # Blender-аддон:    https://superhivemarket.com/products/nano-banana-studio-ai-rendering-blender
 # Главный сайт:     https://atdigit.unseenengine.tech
 # Видео @atdigit:   https://www.youtube.com/@atdigit/search?query=nano%20banana
 # Исходный код:     https://github.com/engineunseen/unseen-banana`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.10 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.11 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
 }
 ];
 
@@ -1417,16 +1422,51 @@ async function svgPrepareExport(svgEl,forIllustrator){
         if(enc){im.setAttribute('href',enc.dataUrl)}
       }catch(_){}
     }
-    const val=im.getAttribute('href')||im.getAttribute('xlink:href')||'';
-    if(forIllustrator&&val){
-      im.removeAttribute('href');
-      im.setAttribute('xlink:href',val);
-    }
   }
   if(forIllustrator){
+    const vb=(clone.getAttribute('viewBox')||'0 0 1200 900').trim().split(/[\s,]+/);
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
     clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
-    clone.querySelectorAll('feImage,use').forEach(el=>{
-      const h=el.getAttribute('href');
+    clone.setAttribute('width',vb[2]||'1200');
+    clone.setAttribute('height',vb[3]||'900');
+    clone.removeAttribute('style');
+    const hasHeavyFx=Boolean(clone.querySelector('defs filter, defs mask, use'));
+    if(hasHeavyFx){
+      const doc=clone.ownerDocument;
+      const flatLayers=[];
+      const bg=Array.from(clone.children).find(el=>el.tagName.toLowerCase()==='g'&&(el.id||'').toLowerCase().includes('background'));
+      if(bg){
+        const bgC=bg.cloneNode(true);
+        bgC.removeAttribute('filter');bgC.removeAttribute('mask');
+        flatLayers.push(bgC);
+      }
+      const defs=clone.querySelector('defs');
+      const defsGrps=defs?Array.from(defs.querySelectorAll('g[id]')):[];
+      const textGrps=defsGrps.filter(g=>Boolean(g.querySelector('text'))||/(title|text|head|caption|word)/i.test(g.id||''));
+      const otherGrps=defsGrps.filter(g=>!textGrps.includes(g));
+      const appendCleanGrp=g=>{
+        const gc=g.cloneNode(true);
+        gc.removeAttribute('filter');gc.removeAttribute('mask');
+        const uses=Array.from(clone.querySelectorAll(`use[href="#${g.id}"], use[xlink\\:href="#${g.id}"]`));
+        const fillHint=uses.map(u=>u.getAttribute('fill')).find(Boolean)||'#F5F6F8';
+        gc.querySelectorAll('text').forEach(t=>{if(!t.getAttribute('fill'))t.setAttribute('fill',fillHint)});
+        gc.querySelectorAll('[filter],[mask],[style]').forEach(el=>{
+          el.removeAttribute('filter');el.removeAttribute('mask');
+          const st=el.getAttribute('style')||'';
+          if(st.includes('mix-blend-mode'))el.removeAttribute('style');
+        });
+        flatLayers.push(gc);
+      };
+      textGrps.forEach(appendCleanGrp);
+      otherGrps.forEach(appendCleanGrp);
+      while(clone.firstChild)clone.removeChild(clone.firstChild);
+      flatLayers.forEach(l=>clone.appendChild(l));
+    }else{
+      clone.querySelectorAll('filter,mask,style').forEach(el=>el.remove());
+      clone.querySelectorAll('[filter],[mask]').forEach(el=>{el.removeAttribute('filter');el.removeAttribute('mask')});
+    }
+    clone.querySelectorAll('image,feImage,use').forEach(el=>{
+      const h=el.getAttribute('href')||el.getAttribute('xlink:href')||'';
       if(h){el.removeAttribute('href');el.setAttribute('xlink:href',h)}
     });
     clone.querySelectorAll('[fill^="rgba"]').forEach(el=>{
@@ -1546,6 +1586,8 @@ function renderIndex(){
 }
 function renderSlide(){
   const s=SLIDES[CUR],t=TX[LG];
+  const isPend=Boolean(GEN_PENDING[s.num]),genRes=GEN_RESULT[s.num]||null;
+  let activeImgA=s.imgA||'';
   $('k1').textContent=s.num;$('k2').textContent=String(SLIDES.length);
   $('navPos').textContent=`${s.num} / ${SLIDES.length}`;
   $('codeOut').textContent=s.code;
@@ -1604,9 +1646,7 @@ function renderSlide(){
     const isCase=parseInt(s.num,10)>=4 && parseInt(s.num,10)<=24;
     const vIdx=(s.demoVariants&&s.demoVariants.length)?(DEMO_VAR[s.num]||0)%s.demoVariants.length:-1;
     const activeV=vIdx>=0?s.demoVariants[vIdx]:null;
-    const isPend=Boolean(GEN_PENDING[s.num]);
-    const genRes=GEN_RESULT[s.num]||null;
-    const liveThoughts=(genRes&&genRes.thoughts&&genRes.thoughts.length)?genRes.thoughts.slice(0,3).map((th,idx)=>{
+    const liveThoughts=(s.thoughtA&&genRes&&genRes.thoughts&&genRes.thoughts.length)?genRes.thoughts.slice(0,3).map((th,idx)=>{
       const lines=String(th||'').trim().split('\n').filter(Boolean);
       const title=(lines[0]||`Step ${idx+1}`).replace(/\*\*/g,'');
       const bodyT=lines.slice(1).join(' ')||title;
@@ -1614,7 +1654,7 @@ function renderSlide(){
     }):null;
     const activeThoughts=liveThoughts||(activeV&&activeV.thoughtA?activeV.thoughtA:s.thoughtA);
     const upObj=UPLOADED_IMG[s.num]||null;
-    const activeImgA=(upObj&&upObj.dataUrl)||(activeV&&activeV.imgA)||s.imgA;
+    activeImgA=(upObj&&upObj.dataUrl)||(activeV&&activeV.imgA)||s.imgA||'';
     const activeImgB=(activeV&&activeV.imgB)||s.imgB;
     const activeClsB=(activeV&&activeV.clsB)||s.clsB||'';
     const activePrompt=(activeV&&activeV.prompt!==undefined)?activeV.prompt:(s.prompt!==undefined?s.prompt:'');
@@ -1701,6 +1741,7 @@ function renderSlide(){
             <button id="labDlAi" class="sm">&#11015; Для Illustrator v25</button>
           </div>
         </div>
+        <span style="font-size:12px;color:var(--mute)">Standard .svg — с полными SVG-фильтрами преломления для Chrome/Figma; Для Illustrator v25 — чистые слои и живой &lt;text&gt; без тяжёлых фильтров.</span>
         <div class="svg-live-wrap svg-lab-view" id="svgLabHost"><div style="color:#E8E8E5;padding:24px;font-weight:700">Загрузка живого SVG...</div></div>
         <div id="svgLabToolsHost"></div>
       </div>`:'';
@@ -1709,9 +1750,16 @@ function renderSlide(){
       <div class="layer-bar">
         <strong style="font-size:13.5px">Focus Stack (глубина резкости):</strong>
         <input id="focusSlider" type="range" min="0" max="100" value="${FOCUS_VAL}" style="flex:1;min-width:150px;accent-color:var(--accent)">
-        <span id="focusLabel" style="font-size:13px;font-weight:800;min-width:120px;text-align:right">Изумруд (центр)</span>
+        <span id="focusLabel" style="font-size:13px;font-weight:800;min-width:140px;text-align:right">Изумруд (центр)</span>
       </div>
-      ${s.focusPrompts?`
+      ${s.focusFrames?`
+      <div class="layer-bar" style="gap:8px">
+        <strong style="font-size:13px">3 реальных кадра:</strong>
+        <button class="sm" data-foc-step="0">Кадр 1 · Передний сланец</button>
+        <button class="sm" data-foc-step="50">Кадр 2 · Изумруд (центр)</button>
+        <button class="sm" data-foc-step="100">Кадр 3 · Задний фон</button>
+      </div>`:''}`:'';
+    const focusPromptsUI=(s.isFocusStack&&s.focusPrompts)?`
       <div class="layer-bar" style="flex-direction:column;align-items:stretch;gap:10px">
         <strong style="font-size:14px">Все 4 промпта для разных плоскостей фокуса (через <code>previous_interaction_id</code>):</strong>
         <div class="prompt-grid">
@@ -1723,10 +1771,10 @@ function renderSlide(){
             </div>`).join('')}
         </div>
         <div class="sec-badge">
-          <strong>Как собрать 4 кадра воедино в браузере:</strong>
-          <span>1) Сгенерируй Шаг 1 и сохрани его <code>base.id</code>. 2) Отправь Шаги 2, 3 и 4 с <code>previous_interaction_id=base.id</code> (камера и геометрия остаются 100% идентичными). 3) Наложи 4 выровненных PNG друг на друга на Canvas/CSS и привяжи ползунок 0..100 к кроссфейду <code>globalAlpha</code> / маске.</span>
+          <strong>Как собрать кадры воедино в браузере:</strong>
+          <span>1) Сгенерируй Шаг 1 и сохрани его <code>base.id</code>. 2) Отправь Шаги 2, 3 и 4 с <code>previous_interaction_id=base.id</code> (камера и геометрия остаются 100% идентичными). 3) Наложи выровненные кадры на HTML5 Canvas и привяжи ползунок 0..100 к плавному кроссфейду <code>globalAlpha</code>.</span>
         </div>
-      </div>`:''}`:'';
+      </div>`:'';
     const spriteUI=s.isSpriteAnim?`
       <div class="layer-bar">
         <strong style="font-size:13.5px">Плеер спрайт-листа:</strong>
@@ -1866,7 +1914,7 @@ function renderSlide(){
     extra=`<div class="slots">
       <div class="slot"><div class="slot-head"><span>${escXml(headA)}</span><span style="display:flex;gap:6px;align-items:center">${uploadCtrl}<span class="slot-tag">A</span></span></div><div class="slot-body" id="liveIn">${bodyA}</div><div class="slot-foot" id="liveInFoot">${escXml(upObj?'Загружено твоё фото: '+upObj.name:footA)}</div></div>
       <div class="slot"><div class="slot-head"><span>${escXml(headB)}</span><span style="display:flex;gap:6px;align-items:center">${dlCtrl}<span class="slot-tag">B</span></span></div><div class="slot-body" id="liveOut">${bodyB}</div><div class="slot-foot" id="liveStatus">${escXml(footB)}</div></div>
-    </div>${acetateUI}${svgUI}${svgFxUI}${svgLiveToolsUI}${focusUI}${spriteUI}${blenderUI}${audioUI}${runUI}${svgLabCardUI}<ul class="facts">${lis}</ul>`;
+    </div>${acetateUI}${svgUI}${svgFxUI}${svgLiveToolsUI}${focusUI}${typeof focusPromptsUI!=='undefined'?focusPromptsUI:''}${spriteUI}${blenderUI}${audioUI}${runUI}${svgLabCardUI}<ul class="facts">${lis}</ul>`;
   }
 
   $('slideCard').innerHTML=`
@@ -2104,25 +2152,6 @@ function renderSlide(){
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     showToast(`Скачивается unseen_banana_s${s.num}.${ext}`);
   };
-  if(s.isSvgWrap){
-    if($('wrapTextIn'))$('wrapTextIn').oninput=e=>{WRAP_TEXT=e.target.value;if($('wrapLiveText'))$('wrapLiveText').textContent=WRAP_TEXT};
-    if($('wrapScaleIn'))$('wrapScaleIn').oninput=e=>{
-      WRAP_SCALE=+e.target.value;
-      if($('wrapDispMap'))$('wrapDispMap').setAttribute('scale',String(WRAP_SCALE));
-      if($('wrapScaleLbl'))$('wrapScaleLbl').textContent=String(WRAP_SCALE);
-    };
-    if($('wrapDlBtn'))$('wrapDlBtn').onclick=()=>{
-      const svgEl=$('svgWrapDoc');if(!svgEl)return;
-      const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+svgEl.outerHTML;
-      const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');a.href=url;a.download='unseen_banana_pouch_warp.svg';
-      document.body.appendChild(a);a.click();document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-      showToast('Скачан .svg с фильтром <feDisplacementMap>!');
-    };
-  }
-  if(RELIGHT_RAF){cancelAnimationFrame(RELIGHT_RAF);RELIGHT_RAF=0}
   if(SPRITE_RAF){cancelAnimationFrame(SPRITE_RAF);SPRITE_RAF=0}
   if(s.isQueue){
     document.querySelectorAll('[data-q-step]').forEach(b=>b.onclick=()=>{
@@ -2140,33 +2169,48 @@ function renderSlide(){
   }
   if(s.isFocusStack && $('focusCanvas')){
     const cv=$('focusCanvas'),box=$('focusBox'),sl=$('focusSlider'),lbl=$('focusLabel');
-    const im=new Image();im.src=s.imgA;
+    const srcs=(s.focusFrames&&s.focusFrames.length===3)?s.focusFrames:[s.imgA,s.imgA,s.imgA];
+    const imgs=srcs.map(src=>{const im=new Image();im.src=src;return im});
+    const drawImgCover=(g,im,w,h)=>{
+      const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);
+      const dw=im.naturalWidth*sc,dh=im.naturalHeight*sc,dx=(w-dw)*0.5,dy=(h-dh)*0.5;
+      g.drawImage(im,dx,dy,dw,dh);
+    };
     const drawFocus=()=>{
-      if(!$('focusCanvas')||!im.complete||!im.naturalWidth)return;
+      if(!$('focusCanvas'))return;
+      if(!imgs.every(im=>im.complete&&im.naturalWidth))return;
       const d=devicePixelRatio||1,w=box.clientWidth||360,h=box.clientHeight||240;
       if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
       const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
-      const t=FOCUS_VAL/100;
-      const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);
-      const dw=im.naturalWidth*sc,dh=im.naturalHeight*sc,dx=(w-dw)*0.5,dy=(h-dh)*0.5;
+      const t=Math.max(0,Math.min(1,FOCUS_VAL/100));
       g.clearRect(0,0,w,h);
-      // Base blurred plane
-      g.save();g.filter=`blur(${(2+Math.abs(t-0.5)*7).toFixed(1)}px)`;g.drawImage(im,dx,dy,dw,dh);g.restore();
-      // Sharp focal band sliding from foreground (bottom-left) -> center emerald -> background (top)
-      const fy=h*(0.82-t*0.64),fx=w*(0.35+t*0.30);
-      const rx=w*(0.42+0.12*(1-Math.abs(t-0.5))),ry=h*0.24;
-      g.save();
-      g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.clip();
-      g.drawImage(im,dx,dy,dw,dh);
-      g.restore();
-      // Subtle focal reticle indicator
-      g.strokeStyle='rgba(240,64,42,0.85)';g.lineWidth=1.5;g.setLineDash([5,4]);
-      g.beginPath();g.ellipse(fx,fy,rx,ry,0,0,7);g.stroke();
-      g.setLineDash([]);
-      if(lbl)lbl.textContent=t<0.33?'Передний план (сланец)':(t<0.67?'Изумруд (центр)':'Задний план (камень)');
+      if(t<=0.5){
+        const k=t*2;
+        g.globalAlpha=1;drawImgCover(g,imgs[0],w,h);
+        g.globalAlpha=k;drawImgCover(g,imgs[1],w,h);
+      }else{
+        const k=(t-0.5)*2;
+        g.globalAlpha=1;drawImgCover(g,imgs[1],w,h);
+        g.globalAlpha=k;drawImgCover(g,imgs[2],w,h);
+      }
+      g.globalAlpha=1;
+      g.fillStyle='rgba(20,20,20,0.72)';g.fillRect(8,h-26,228,20);
+      g.fillStyle='#F4F4F2';g.font='700 11px Consolas,monospace';
+      const planeName=t<0.33?'F1: FOREGROUND SLATE':(t<0.67?'F2: CENTER EMERALD':'F3: BACKGROUND');
+      g.fillText(`FOCUS STACK · ${planeName}`,14,h-12);
+      if(lbl)lbl.textContent=t<0.33?'Передний план (сланец)':(t<0.67?'Изумруд (центр)':'Задний план (фон)');
+      document.querySelectorAll('[data-foc-step]').forEach(btn=>{
+        const v=+btn.dataset.focStep;
+        const active=(v===0&&t<0.33)||(v===50&&t>=0.33&&t<0.67)||(v===100&&t>=0.67);
+        btn.classList.toggle('btn-red',active);
+      });
     };
-    im.onload=drawFocus;if(im.complete)drawFocus();
+    imgs.forEach(im=>{im.onload=drawFocus});
+    if(imgs.every(im=>im.complete))drawFocus();
     if(sl)sl.oninput=e=>{FOCUS_VAL=+e.target.value;drawFocus()};
+    document.querySelectorAll('[data-foc-step]').forEach(btn=>btn.onclick=()=>{
+      FOCUS_VAL=+btn.dataset.focStep;if(sl)sl.value=String(FOCUS_VAL);drawFocus();
+    });
   }
   if(s.isSpriteAnim && $('spriteCanvas')){
     const cv=$('spriteCanvas'),box=$('spriteBox'),lbl=$('sprFrameLbl');
@@ -2201,47 +2245,6 @@ function renderSlide(){
       SPRITE_FPS=+b.dataset.sprFps;
       document.querySelectorAll('[data-spr-fps]').forEach(x=>x.classList.toggle('on',+x.dataset.sprFps===SPRITE_FPS));
     });
-  }
-  if(s.isRelight && $('relightCanvas')){
-    const cv=$('relightCanvas'),box=$('relightBox');
-    let lx=0.65,ly=0.35,hover=false,t0=performance.now();
-    box.onpointermove=e=>{const r=box.getBoundingClientRect();lx=Math.max(0.05,Math.min(0.95,(e.clientX-r.left)/r.width));ly=Math.max(0.05,Math.min(0.95,(e.clientY-r.top)/r.height));hover=true};
-    box.onpointerleave=()=>{hover=false};
-    const drawRelight=(now)=>{
-      if(!$('relightCanvas'))return;
-      const d=devicePixelRatio||1,w=box.clientWidth||360,h=box.clientHeight||240;
-      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
-      const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
-      if(!hover){const a=(now-t0)*0.0014;lx=0.5+Math.cos(a)*0.32;ly=0.45+Math.sin(a*1.3)*0.24}
-      const px=(lx-0.5)*22,py=(ly-0.5)*16;
-      g.fillStyle='#141414';g.fillRect(0,0,w,h);
-      // Parallax grid (Depth plane 0)
-      g.strokeStyle='rgba(244,244,242,0.12)';g.lineWidth=1;
-      for(let x=-20;x<w+40;x+=28){g.beginPath();g.moveTo(x-px*0.35,0);g.lineTo(x-px*0.35,h);g.stroke()}
-      for(let y=-20;y<h+40;y+=28){g.beginPath();g.moveTo(0,y-py*0.35);g.lineTo(w,y-py*0.35);g.stroke()}
-      // Cast shadow opposite light
-      const cx=w*0.5+px*0.45,cy=h*0.52+py*0.45,rad=Math.min(w,h)*0.27;
-      g.fillStyle='rgba(0,0,0,0.55)';
-      g.beginPath();g.ellipse(cx-(lx-0.5)*46,cy-(ly-0.5)*36+12,rad*1.05,rad*0.82,0,0,7);g.fill();
-      // Lit 3D sculptural sphere using real-time normal dot product
-      const sx=cx+(lx-0.5)*rad*0.75,sy=cy+(ly-0.5)*rad*0.75;
-      const gr=g.createRadialGradient(sx,sy,rad*0.08,cx,cy,rad*1.15);
-      gr.addColorStop(0,'#FFF7F2');gr.addColorStop(0.28,'#F0402A');gr.addColorStop(0.72,'#5C1810');gr.addColorStop(1,'#141414');
-      g.fillStyle=gr;g.beginPath();g.arc(cx,cy,rad,0,7);g.fill();
-      g.strokeStyle='rgba(244,244,242,0.35)';g.lineWidth=1.5;g.stroke();
-      // Floating parallax ring (Depth plane 2)
-      g.strokeStyle='#F4F4F2';g.lineWidth=2;
-      g.beginPath();g.ellipse(cx+px*0.55,cy+py*0.55,rad*1.28,rad*0.42,-0.25+(lx-0.5)*0.2,0,7);g.stroke();
-      // Movable lamp indicator
-      const mx=lx*w,my=ly*h;
-      const lg=g.createRadialGradient(mx,my,2,mx,my,36);
-      lg.addColorStop(0,'rgba(255,255,255,0.95)');lg.addColorStop(0.35,'rgba(240,64,42,0.55)');lg.addColorStop(1,'rgba(240,64,42,0)');
-      g.fillStyle=lg;g.beginPath();g.arc(mx,my,36,0,7);g.fill();
-      g.fillStyle='#F4F4F2';g.font='600 11px Consolas,monospace';
-      g.fillText(`uLightPos(${lx.toFixed(2)}, ${ly.toFixed(2)})  //  60 FPS G-BUFFER`,10,h-10);
-      RELIGHT_RAF=requestAnimationFrame(drawRelight);
-    };
-    RELIGHT_RAF=requestAnimationFrame(drawRelight);
   }
   if(s.isTextMode){
     document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{
@@ -2546,5 +2549,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.10 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.10 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.11 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.11 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
