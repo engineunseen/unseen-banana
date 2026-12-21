@@ -77,7 +77,7 @@ HTML = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com;">
-<title>UNSEEN BANANA v1.11 — Nano Banana 3 God Mode Anthology</title>
+<title>UNSEEN BANANA v1.12 — Nano Banana 3 God Mode Anthology</title>
 <meta name="description" content="Complete interactive visual guide to Nano Banana 3 API capabilities, layers, masks, editable SVG, 8K upscale, multimodal text mode, and creative pipelines.">
 <link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_B64__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -235,7 +235,7 @@ pre.code{margin:0;padding:12px;background:var(--panel);border:2px solid var(--in
   <div class="bl">
     <img class="logo" alt="ATDIGIT" src="data:image/png;base64,__LOGO_B64__">
     <span class="brand">UNSEEN BANANA</span>
-    <span class="vb">v1.11</span>
+    <span class="vb">v1.12</span>
   </div>
   <nav class="nav">
     <button id="bS" class="on" data-i="p1"></button>
@@ -812,7 +812,7 @@ turn2 = client.interactions.create(
        uk:'Виділи точну ділянку чорно-білою маскою, м’яким розтушуванням або просто намальованою поверх кадру стрілкою/обведенням — і підстав конкретний товар із референсу.'},
  facts:{
   en:['Hard mask API: tag inputs via ImageMetadata with reference_type="base_image" and reference_type="mask" (lossless PNG, keep base at 2K or under; transparent base images are not supported, and masks pair per-turn).','Interactive / Soft-mask editing: annotate an image directly with taps, sketches, arrows, or bounding boxes to isolate one object without manual alpha cutouts; showcase apps also support batch editing up to 5 images at once.','Browser brush UI: your agent adds an HTML5 Canvas brush with size and feather sliders in 1 minute.'],
-  ru:['Жёсткая маска: передай метки ImageMetadata — reference_type="base_image", reference_type="mask" (lossless PNG, база до 2K; прозрачные базовые фото не поддерживаются, маска привязывается к текущему шагу) и фото-референс предмета.','Интерактивные пометки (Soft mask): поверх картинки можно просто нарисовать обводку, стрелку или штрих — модель поймёт зону правки и естественно вольёт свет и тени; в интерактивных интерфейсах также доступна пакетная правка до 5 кадров сразу.','Кисть в браузере: агент за минуту добавит HTML5 Canvas-кисть с ползунком радиуса и мягкости края (feather).'],
+  ru:['Жёсткая маска: передай метки ImageMetadata — reference_type="base_image", reference_type="mask" (независимый PNG-файл, база до 2K). В отличие от координат текстом, нарисованная маска точно фиксирует границы на уровне пикселей — и её можно скачать отдельно!','Мягкая маска (Feather): ползунок мягкости (0–40 px) рисует плавный градиент прозрачности в PNG-маске (от белого к чёрному) для мягкого смешивания света и теней на краях.','Сброс к учебному примеру: в шапке слота A есть кнопка «↺ Исходник», а в верхней полосе слайда — «↺ Сбросить слайд», чтобы вернуть все правки к оригиналу.'],
   uk:['Жорстка маска: передай мітки ImageMetadata — reference_type="base_image", reference_type="mask" (lossless PNG, база до 2K; прозорі базові зображення не підтримуються) та фото-референс предмета.','Інтерактивні позначки (Soft mask): поверх кадру можна просто намалювати обведення або стрілку — модель локально змінить об’єкт зі світлом і тінями.','Пензель у браузері: агент за хвилину додасть HTML5 Canvas-пензель із налаштуванням м’якості.']},
  labelA:'Вход: базовое фото + кисть маски (нарисуй область)',
  labelB:'Результат: точечная замена внутри маски со светом и тенью',
@@ -920,7 +920,7 @@ interaction = client.interactions.create(
   ru:[
     'Сколько слоёв делает Nano Banana 3 и можно ли задать их число? Числового параметра max_layers в API Google НЕТ — модель сама решает, сколько смысловых слоёв выделить по сложности сцены (на практике обычно 3–6 слоёв: фон, средний план, 1–3 главных объекта и текст). Укрупнить или направить разбивку можно словами в промпте («разбей на 3 слоя: фон, персонаж, передний план»), но если попросить «15 слоёв», гарантии нет — мелкие детали всё равно объединятся.',
     'Как получить живой <text> и делает ли модель чистый вектор <path>? В task="svg_layering" сложные рисунки и фото всегда идут прозрачными PNG-слоями (<image>), а текст, который ты явно указал в промпте, ложится в настоящие редактируемые теги <text>. Если нужен 100% чистый вектор из кривых <path> (логотип, иконка, схема) — проси SVG-код в текстовом режиме response_modalities=["text"].',
-    'Выше — 3 готовых промпта (Текст→SVG, Картинка→Слои SVG, Обложка с живым <text>), живой Explode 3D и скачивание .svg! Для старого Illustrator v25 есть отдельная кнопка скачивания с xlink:href.'
+    'Выше доступны 3 реальных режима task="svg_layering": 1) Из текста → SVG с нуля и живым <text> (без фото), 2) Из твоего фото → только слои SVG, 3) Из твоего фото → слои SVG + твой редактируемый <text>.'
   ],
   uk:[
     'Скільки шарів робить Nano Banana 3? Числового параметра max_layers в API немає — модель сама визначає кількість за складністю сцени (зазвичай 3–6 шарів). Керувати групуванням можна в промпті («розбий на 3 шари»), але запит «15 шарів» не гарантований.',
@@ -1359,13 +1359,13 @@ response_modalities=["image"]`,
          ru:'Открытый исходный код этого стенда — проверь безопасность, поставь звезду и форкни',
          uk:'Відкритий код цього стенда — перевір безпеку, постав зірку та форкни'}}
  ],
- code:`# Полная антология UNSEEN BANANA v1.11 (ATDIGIT)
+ code:`# Полная антология UNSEEN BANANA v1.12 (ATDIGIT)
 # Адрес стенда:     https://banana.unseenengine.tech
 # Blender-аддон:    https://superhivemarket.com/products/nano-banana-studio-ai-rendering-blender
 # Главный сайт:     https://atdigit.unseenengine.tech
 # Видео @atdigit:   https://www.youtube.com/@atdigit/search?query=nano%20banana
 # Исходный код:     https://github.com/engineunseen/unseen-banana`,
- agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.11 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
+ agent:'Опубликуй интерактивную антологию UNSEEN BANANA v1.12 (ATDIGIT) на banana.unseenengine.tech со всеми 26 разделами.'
 }
 ];
 
@@ -1373,7 +1373,33 @@ let LG='ru',PAL={},CUR=0,USER_KEY='',LIVE_MODE=false,LOCAL_VERTEX=false,DEMO_VAR
   {id:'job_4k_01',label:'4K Архитектурный рендер (Minimal Pavilion)',pct:100,st:'Готово'},
   {id:'job_8k_02',label:'8K Апскейл макро-часов (task="upscale")',pct:68,st:'В работе...'},
   {id:'job_svg_03',label:'SVG-слои иллюстрации (task="svg_layering")',pct:34,st:'В очереди'}
-],RELIGHT_RAF=0,SPRITE_RAF=0,SPRITE_PLAY=true,SPRITE_FPS=8,SPRITE_IDX=0,FOCUS_VAL=50,UPLOADED_IMG={},MULTI_REFS={},MASK_BRUSH=28,MASK_STROKES={},MASK_DATA_B64={},UPSCALE_SIZE='2K',LIVE_SVG_XML={},GEN_PENDING={},GEN_RESULT={},AUDIO_CTX=null,AUDIO_NODES=[],FORCE_SHOW_KEY_BOX=false;
+],RELIGHT_RAF=0,SPRITE_RAF=0,SPRITE_PLAY=true,SPRITE_FPS=8,SPRITE_IDX=0,FOCUS_VAL=50,UPLOADED_IMG={},MULTI_REFS={},MASK_BRUSH=28,MASK_FEATHER=14,MASK_STROKES={},MASK_DATA_B64={},SVG16_MODE=0,CUSTOM_PROMPTS={},UPSCALE_SIZE='2K',LIVE_SVG_XML={},GEN_PENDING={},GEN_RESULT={},AUDIO_CTX=null,AUDIO_NODES=[],FORCE_SHOW_KEY_BOX=false;
+const SVG16_MODES=[
+  {label:'1 · Из текста → SVG с нуля + <text>',useImage:false,hint:'Фото НЕ отправляется — модель с нуля рисует полноценный многослойный .svg с живым <text>!',prompt:'Create a full editorial illustration in layered SVG (task="svg_layering") of a vintage racing car on a misty coastal road, with separate background, road, car layers, and live editable SVG <text> headline "COASTAL RUN" and subtitle "ISSUE 04".'},
+  {label:'2 · Из фото → Слои SVG (без текста)',useImage:true,hint:'Отправляется фото из слота A (твоё или пример) — модель раскладывает его на слои SVG без добавления надписей.',prompt:'Decompose this uploaded image into clean named layered SVG groups (background, midground, subjects) with an inpainted background and NO added text (task="svg_layering").'},
+  {label:'3 · Из фото → Слои SVG + свой <text>',useImage:true,hint:'Отправляется фото из слота A — модель раскладывает его на слои SVG И добавляет указанный в промпте живой <text>.',prompt:'Decompose this uploaded image into separate named SVG layers AND add clean live editable SVG <text> headline "ATDIGIT STUDIO" and subtitle "LIVE VECTOR LAYERS" matching the scene composition (task="svg_layering").'}
+];
+function isSlideDirty(num){
+  return Boolean(UPLOADED_IMG[num]||(MULTI_REFS[num]&&MULTI_REFS[num].length)||MASK_STROKES[num]||GEN_RESULT[num]||(num!=='17'&&LIVE_SVG_XML[num])||CUSTOM_PROMPTS[num]!==undefined);
+}
+function resetSlideState(num){
+  delete UPLOADED_IMG[num];delete MULTI_REFS[num];delete MASK_STROKES[num];delete MASK_DATA_B64[num];delete GEN_RESULT[num];delete CUSTOM_PROMPTS[num];delete LIVE_SVG_XML[num];
+  if(num==='16')SVG16_MODE=0;
+  renderSlide();showToast('Слайд возвращён к исходному примеру');
+}
+function buildMaskPngDataUrl(mc,w,h){
+  const mTmp=document.createElement('canvas');mTmp.width=w;mTmp.height=h;
+  const mg=mTmp.getContext('2d');
+  const srcData=mc.getContext('2d').getImageData(0,0,w,h);
+  const dst=mg.createImageData(w,h);
+  for(let i=0;i<srcData.data.length;i+=4){
+    const a=srcData.data[i+3];
+    const v=MASK_FEATHER>0?Math.min(255,Math.round(a*1.35)):(a>12?255:0);
+    dst.data[i]=v;dst.data[i+1]=v;dst.data[i+2]=v;dst.data[i+3]=255;
+  }
+  mg.putImageData(dst,0,0);
+  return mTmp.toDataURL('image/png');
+}
 const PROXY_BASE='http://127.0.0.1:8787';
 const DEFAULT_SVG_SRC='__S17_PRISM_SVG__';
 const IS_LOCAL_HOST=(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:');
@@ -1657,7 +1683,8 @@ function renderSlide(){
     activeImgA=(upObj&&upObj.dataUrl)||(activeV&&activeV.imgA)||s.imgA||'';
     const activeImgB=(activeV&&activeV.imgB)||s.imgB;
     const activeClsB=(activeV&&activeV.clsB)||s.clsB||'';
-    const activePrompt=(activeV&&activeV.prompt!==undefined)?activeV.prompt:(s.prompt!==undefined?s.prompt:'');
+    const defaultPrompt=(s.isSvgLayers&&SVG16_MODES[SVG16_MODE])?SVG16_MODES[SVG16_MODE].prompt:((activeV&&activeV.prompt!==undefined)?activeV.prompt:(s.prompt!==undefined?s.prompt:''));
+    const activePrompt=(CUSTOM_PROMPTS[s.num]!==undefined)?CUSTOM_PROMPTS[s.num]:defaultPrompt;
     const TM_MODES=[
       {code:'response_modalities=["text", "image"]',label:'Авто-выбор модели (по умолчанию)',
        out:'<strong>Nano Banana 3 → Чистый текст (без картинки):</strong><span>«Векторный контейнер SVG оправдан, когда поверх растрового фото или акварели лежат живые редактируемые шрифты &lt;text&gt;, логотипы и плашки — как в журнальной вёрстке. А вот просто обернуть плоский JPEG в &lt;image&gt; без векторных слоёв — действительно псевдовектор.»</span>'},
@@ -1676,11 +1703,15 @@ function renderSlide(){
         : (s.isMaskPaint
           ? `<div class="mask-wrap" id="maskWrap"><img id="maskBaseImg" alt="Base" src="${activeImgA}"><canvas id="maskCanvas"></canvas></div>
              <div class="mask-bar">
-               <strong style="font-size:12.5px">Кисть маски:</strong>
-               <input id="maskBrushIn" type="range" min="10" max="80" value="${MASK_BRUSH}" style="width:96px;accent-color:var(--accent)">
-               <span id="maskBrushLbl" style="min-width:34px;font-weight:700">${MASK_BRUSH}px</span>
-               <button id="maskClearBtn" class="sm">Очистить маску</button>
-               <span id="maskInfoLbl" style="color:var(--accent);font-weight:700;margin-left:auto">${MASK_STROKES[s.num]?'Маска готова':'Закрась область на фото'}</span>
+               <strong style="font-size:12px">Кисть:</strong>
+               <input id="maskBrushIn" type="range" min="10" max="80" value="${MASK_BRUSH}" style="width:74px;accent-color:var(--accent)">
+               <span id="maskBrushLbl" style="min-width:30px;font-weight:700">${MASK_BRUSH}px</span>
+               <strong style="font-size:12px;margin-left:4px">Мягкость:</strong>
+               <input id="maskFeatherIn" type="range" min="0" max="40" value="${MASK_FEATHER}" style="width:74px;accent-color:var(--accent)">
+               <span id="maskFeatherLbl" style="min-width:30px;font-weight:700">${MASK_FEATHER}px</span>
+               <button id="maskDlBtn" class="sm">&#11015; Скачать маску (.png)</button>
+               <button id="maskClearBtn" class="sm">Очистить</button>
+               <span id="maskInfoLbl" style="color:var(--accent);font-weight:700;margin-left:auto">${MASK_STROKES[s.num]?'Маска готова':'Закрась область'}</span>
              </div>`
           : (s.isMultiRef && refsArr.length>0
             ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
@@ -1741,7 +1772,7 @@ function renderSlide(){
             <button id="labDlAi" class="sm">&#11015; Для Illustrator v25</button>
           </div>
         </div>
-        <span style="font-size:12px;color:var(--mute)">Standard .svg — с полными SVG-фильтрами преломления для Chrome/Figma; Для Illustrator v25 — чистые слои и живой &lt;text&gt; без тяжёлых фильтров.</span>
+        <span style="font-size:12px;color:var(--mute)">Двигай слои ползунками или мышкой прямо по сцене &middot; Standard .svg — с полными SVG-фильтрами преломления (Chrome / Inkscape / Google Flow); Для Illustrator v25 — чистые слои и живой &lt;text&gt; без фильтров, т.к. AI v25 не исполняет &lt;feDisplacementMap&gt;.</span>
         <div class="svg-live-wrap svg-lab-view" id="svgLabHost"><div style="color:#E8E8E5;padding:24px;font-weight:700">Загрузка живого SVG...</div></div>
         <div id="svgLabToolsHost"></div>
       </div>`:'';
@@ -1790,57 +1821,18 @@ function renderSlide(){
       </div>`:'';
     const svgUI=s.isSvgLayers?`
       <div class="layer-bar">
-        <strong style="font-size:13.5px;margin-right:4px">Слои SVG (кликай):</strong>
+        <strong style="font-size:13.5px;margin-right:4px">Готовый разбор (5 слоёв):</strong>
         ${s.svgLayers.map(l=>`<button class="sm ${SVG_VIS[l.id]!==false?'on':''}" data-svg-tgl="${l.id}">${escXml(l.name)}</button>`).join('')}
         <button id="svgAllBtn" class="sm btn-red">Показать все 5</button>
         <span style="font-size:13px;font-weight:800;margin-left:8px">Explode 3D:</span>
         <input id="svgExpSlider" type="range" min="0" max="100" value="${SVG_EXP}" style="width:110px;accent-color:var(--accent)">
       </div>
-      <div class="svg-text-lab">
-        <div class="svg-ctrl">
-          <strong style="font-size:15px">Главная фишка SVG: живой векторный &lt;text&gt; + фигуры поверх растра</strong>
-          <span style="color:var(--sub);font-size:13.5px">В отличие от «псевдовектора» (голого JPG внутри SVG), <code>task="svg_layering"</code> оставляет текст и геометрические плашки настоящим вектором — правь заголовок без перегенерации картинки:</span>
-          <input id="svgHeadIn" type="text" value="${escXml(SVG_HEAD)}" placeholder="Заголовок <text>">
-          <input id="svgSubIn" type="text" value="${escXml(SVG_SUB)}" placeholder="Подпись <text>">
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <span style="font-size:13px;font-weight:800">Цвет плашки &lt;rect&gt;:</span>
-            <button class="sm ${SVG_COL==='#F0402A'?'on':''}" data-svg-col="#F0402A">Красный</button>
-            <button class="sm ${SVG_COL==='#141414'?'on':''}" data-svg-col="#141414">Графит</button>
-            <button class="sm ${SVG_COL==='#1D5FD6'?'on':''}" data-svg-col="#1D5FD6">Синий</button>
-            <button id="svgDownloadBtn" class="sm btn-red" style="margin-left:auto">&#11015; Скачать .svg (Standard)</button>
-            <button id="svgDownloadAiBtn" class="sm">&#11015; Для Illustrator v25</button>
-          </div>
-        </div>
-        <div class="svg-live-wrap">
-          <svg id="svgLiveDoc" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
-            <image href="${s.imgA}" x="0" y="0" width="640" height="360" preserveAspectRatio="xMidYMid slice"/>
-            <rect id="svgBadgeRect" x="24" y="24" width="210" height="34" fill="${SVG_COL}"/>
-            <text x="36" y="46" fill="#FFFFFF" font-family="Inter Tight,Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1">LIVE VECTOR SVG</text>
-            <rect x="24" y="246" width="592" height="90" fill="rgba(20,20,20,0.82)"/>
-            <text id="svgLiveHead" x="42" y="294" fill="#FFFFFF" font-family="Inter Tight,Arial,sans-serif" font-size="40" font-weight="800">${escXml(SVG_HEAD)}</text>
-            <text id="svgLiveSub" x="42" y="322" fill="#E8E8E5" font-family="Consolas,monospace" font-size="14">${escXml(SVG_SUB)}</text>
-          </svg>
-        </div>
-      </div>
       <div class="layer-bar" style="flex-direction:column;align-items:stretch;gap:8px">
-        <strong style="font-size:14px">3 готовых промпта для SVG (жми «Скопировать» и вставляй в API / Gemini):</strong>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
-          <div style="border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:6px">
-            <strong style="font-size:13px">1. Из текста → SVG с нуля</strong>
-            <span style="font-size:12.5px;color:var(--sub)">Create a layered SVG magazine cover with separate background, subject, and editable &lt;text&gt; title "CITY DRIVE" (task="svg_layering").</span>
-            <button class="sm" data-cp-txt="Create a layered SVG magazine cover with separate background, subject, and editable <text> title 'CITY DRIVE' (task='svg_layering').">Скопировать промпт</button>
-          </div>
-          <div style="border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:6px">
-            <strong style="font-size:13px">2. Из картинки → слои SVG</strong>
-            <span style="font-size:12.5px;color:var(--sub)">Decompose this illustration into 4–5 named SVG layers (background, midground, subjects) with clean inpainted background (task="svg_layering").</span>
-            <button class="sm" data-cp-txt="Decompose this illustration into 4–5 named SVG layers (background, midground, subjects) with clean inpainted background (task='svg_layering').">Скопировать промпт</button>
-          </div>
-          <div style="border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:6px">
-            <strong style="font-size:13px">3. Только живой текст &lt;text&gt;</strong>
-            <span style="font-size:12.5px;color:var(--sub)">Include ONLY these editable SVG &lt;text&gt; lines (do not rasterize text): Headline "CITY DRIVE", Subtitle "ISSUE 04".</span>
-            <button class="sm" data-cp-txt="Include ONLY these editable SVG <text> lines (do not rasterize text): Headline 'CITY DRIVE', Subtitle 'ISSUE 04'.">Скопировать промпт</button>
-          </div>
+        <strong style="font-size:14px">Реальная студия <code>task="svg_layering"</code> — выбери режим работы:</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${SVG16_MODES.map((m,idx)=>`<button class="sm ${SVG16_MODE===idx?'btn-red':''}" data-svg16-mode="${idx}">${escXml(m.label)}</button>`).join('')}
         </div>
+        <span style="font-size:12.5px;color:var(--sub)">${escXml(SVG16_MODES[SVG16_MODE].hint)}</span>
       </div>`:'';
     const audioUI=s.isAudio?`
       <div class="audio-bar">
@@ -1907,7 +1899,9 @@ function renderSlide(){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <button id="openCodeBtn" class="sm ${rOpen?'on':''}">${t.openCode}</button>
       </div>`;
-    const uploadCtrl=s.allowUpload?`<label class="sm" style="border:1.5px solid var(--ink);padding:3px 7px;cursor:pointer;font-size:12px;font-weight:700;background:var(--paper)">&#11014; ${s.isMultiRef?'Добавить референсы (2–6)':'Загрузить фото'}<input id="uploadIn" type="file" accept="image/*" ${s.isMultiRef?'multiple':''} style="display:none"></label>`:'';
+    const hasCustomIn=Boolean(UPLOADED_IMG[s.num]||(MULTI_REFS[s.num]&&MULTI_REFS[s.num].length));
+    const resetInCtrl=hasCustomIn?`<button id="resetInBtn" class="sm" style="padding:3px 8px;font-size:12px">&#8634; Исходник</button>`:'';
+    const uploadCtrl=s.allowUpload?`${resetInCtrl}<label class="sm" style="border:1.5px solid var(--ink);padding:3px 7px;cursor:pointer;font-size:12px;font-weight:700;background:var(--paper)">&#11014; ${s.isMultiRef?'Добавить референсы (2–6)':'Загрузить фото'}<input id="uploadIn" type="file" accept="image/*" ${s.isMultiRef?'multiple':''} style="display:none"></label>`:resetInCtrl;
     const hasGenOut=Boolean(!s.isSvgEffectsLab&&genRes&&(genRes.image_b64||genRes.error));
     const resetCtrl=hasGenOut?`<button id="resetGenBtn" class="sm" style="padding:3px 8px;font-size:12px">&#8634; Демо</button>`:'';
     const dlCtrl=((!isPend&&((genRes&&genRes.image_b64)||(activeImgB&&!s.hideDownload&&!s.isQueue&&!s.isTextMode&&!s.isWorkflowCard&&!s.isSvgLayers&&!s.isFocusStack&&!s.isSpriteAnim))))?`${resetCtrl}<button id="dlOutBtn" class="sm" style="padding:3px 8px;font-size:12px">&#11015; Скачать</button>`:resetCtrl;
@@ -1917,14 +1911,26 @@ function renderSlide(){
     </div>${acetateUI}${svgUI}${svgFxUI}${svgLiveToolsUI}${focusUI}${typeof focusPromptsUI!=='undefined'?focusPromptsUI:''}${spriteUI}${blenderUI}${audioUI}${runUI}${svgLabCardUI}<ul class="facts">${lis}</ul>`;
   }
 
+  const slideDirtyBtn=isSlideDirty(s.num)?`<button id="resetSlideBtn" class="sm" style="padding:3px 8px;font-size:12px">&#8634; Сбросить слайд</button>`:'';
   $('slideCard').innerHTML=`
     <canvas class="bgd" id="d3"></canvas>
-    <div class="slide-bar"><span class="slide-cat">${escXml(s.cat[LG])}</span><span>${s.num} / ${SLIDES.length}</span></div>
+    <div class="slide-bar"><span class="slide-cat">${escXml(s.cat[LG])}</span><span style="display:flex;align-items:center;gap:8px">${slideDirtyBtn}<span>${s.num} / ${SLIDES.length}</span></span></div>
     <div class="slide-main">
       <div><h1 class="slide-title">${escXml(s.title[LG])}</h1><p class="slide-lead" style="margin-top:10px">${escXml(s.lead[LG])}</p></div>
       ${extra}
     </div>`;
   renderIndex();
+  if($('resetSlideBtn'))$('resetSlideBtn').onclick=()=>resetSlideState(s.num);
+  if($('resetInBtn'))$('resetInBtn').onclick=()=>{
+    delete UPLOADED_IMG[s.num];delete MULTI_REFS[s.num];delete MASK_STROKES[s.num];delete MASK_DATA_B64[s.num];
+    renderSlide();showToast('Возвращён исходный учебный кадр');
+  };
+  if($('runPrompt'))$('runPrompt').oninput=e=>{CUSTOM_PROMPTS[s.num]=e.target.value};
+  document.querySelectorAll('[data-svg16-mode]').forEach(b=>b.onclick=()=>{
+    SVG16_MODE=+b.dataset.svg16Mode;
+    CUSTOM_PROMPTS['16']=SVG16_MODES[SVG16_MODE].prompt;
+    renderSlide();showToast('Режим SVG: '+SVG16_MODES[SVG16_MODE].label);
+  });
   if($('cardConnect'))$('cardConnect').onclick=()=>{
     USER_KEY=$('cardKey').value.trim();$('apiKey').value=USER_KEY;
     LIVE_MODE=Boolean(USER_KEY);renderSlide();showToast(LIVE_MODE?TX[LG].keyLive:TX[LG].keyDemo);
@@ -2011,9 +2017,24 @@ function renderSlide(){
     const paint=(x0,y0,x1,y1)=>{
       const g=mc.getContext('2d');
       const sc=mc.width/Math.max(1,mc.getBoundingClientRect().width);
-      g.strokeStyle='rgba(240,64,42,0.75)';g.fillStyle='rgba(240,64,42,0.75)';
-      g.lineCap='round';g.lineJoin='round';g.lineWidth=MASK_BRUSH*sc;
-      g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+      const rBrush=Math.max(2,(MASK_BRUSH*sc)/2);
+      const rFeath=MASK_FEATHER*sc;
+      if(MASK_FEATHER<=0){
+        g.strokeStyle='rgba(240,64,42,0.82)';g.fillStyle='rgba(240,64,42,0.82)';
+        g.lineCap='round';g.lineJoin='round';g.lineWidth=rBrush*2;
+        g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+      }else{
+        const dist=Math.hypot(x1-x0,y1-y0),step=Math.max(2,rBrush*0.35),steps=Math.max(1,Math.ceil(dist/step));
+        const rOut=rBrush+rFeath,rIn=Math.max(0.5,rBrush*0.45);
+        for(let i=0;i<=steps;i++){
+          const cx=x0+(x1-x0)*(i/steps),cy=y0+(y1-y0)*(i/steps);
+          const gr=g.createRadialGradient(cx,cy,rIn,cx,cy,rOut);
+          gr.addColorStop(0,'rgba(240,64,42,0.52)');
+          gr.addColorStop(0.55,'rgba(240,64,42,0.22)');
+          gr.addColorStop(1,'rgba(240,64,42,0)');
+          g.fillStyle=gr;g.beginPath();g.arc(cx,cy,rOut,0,7);g.fill();
+        }
+      }
       MASK_STROKES[s.num]=true;
       if($('maskInfoLbl'))$('maskInfoLbl').textContent='Маска готова';
     };
@@ -2023,6 +2044,15 @@ function renderSlide(){
     mc.onpointerup=endPaint;mc.onpointercancel=endPaint;
     imgEl.onload=initMaskCanvas;if(imgEl.complete)setTimeout(initMaskCanvas,40);
     if($('maskBrushIn'))$('maskBrushIn').oninput=e=>{MASK_BRUSH=+e.target.value;if($('maskBrushLbl'))$('maskBrushLbl').textContent=MASK_BRUSH+'px'};
+    if($('maskFeatherIn'))$('maskFeatherIn').oninput=e=>{MASK_FEATHER=+e.target.value;if($('maskFeatherLbl'))$('maskFeatherLbl').textContent=MASK_FEATHER+'px'};
+    if($('maskDlBtn'))$('maskDlBtn').onclick=()=>{
+      if(!MASK_STROKES[s.num]){showToast('Сначала нарисуй маску на фото слева');return}
+      const w=imgEl.naturalWidth||mc.width,h=imgEl.naturalHeight||mc.height;
+      const url=buildMaskPngDataUrl(mc,w,h);
+      const a=document.createElement('a');a.href=url;a.download='unseen_banana_s13_mask.png';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      showToast('Скачана маска unseen_banana_s13_mask.png');
+    };
     if($('maskClearBtn'))$('maskClearBtn').onclick=()=>{
       mc.getContext('2d').clearRect(0,0,mc.width,mc.height);
       delete MASK_STROKES[s.num];delete MASK_DATA_B64[s.num];
@@ -2100,6 +2130,36 @@ function renderSlide(){
     toolsEl.querySelectorAll('[data-api-g-y]').forEach(sl=>{
       sl.oninput=()=>{const idx=+sl.dataset.apiGY;gState[idx].dy=+sl.value;applyGroupShift(idx)};
     });
+    // Direct drag on mounted SVG moves active layer (default: first non-text foreground layer or layer 0)
+    if(groups.length){
+      let activeDragIdx=Math.max(0,groups.findIndex(g=>!isTextGroup(g)));
+      let dragStart=null,startDx=0,startDy=0;
+      mounted.style.cursor='grab';
+      mounted.onpointerdown=ev=>{
+        if(ev.button!==0)return;
+        ev.preventDefault();mounted.setPointerCapture(ev.pointerId);
+        mounted.style.cursor='grabbing';
+        dragStart={x:ev.clientX,y:ev.clientY};
+        startDx=gState[activeDragIdx].dx;startDy=gState[activeDragIdx].dy;
+      };
+      mounted.onpointermove=ev=>{
+        if(!dragStart)return;
+        const r=mounted.getBoundingClientRect();
+        const vb=(mounted.getAttribute('viewBox')||'0 0 1200 900').trim().split(/[\s,]+/);
+        const sx=(+vb[2]||1200)/Math.max(1,r.width),sy=(+vb[3]||900)/Math.max(1,r.height);
+        const ndx=Math.max(-240,Math.min(240,Math.round(startDx+(ev.clientX-dragStart.x)*sx)));
+        const ndy=Math.max(-160,Math.min(160,Math.round(startDy+(ev.clientY-dragStart.y)*sy)));
+        gState[activeDragIdx].dx=ndx;gState[activeDragIdx].dy=ndy;
+        const slx=toolsEl.querySelector(`[data-api-g-x="${activeDragIdx}"]`),sly=toolsEl.querySelector(`[data-api-g-y="${activeDragIdx}"]`);
+        if(slx)slx.value=String(ndx);if(sly)sly.value=String(ndy);
+        applyGroupShift(activeDragIdx);
+      };
+      const endDrag=()=>{dragStart=null;mounted.style.cursor='grab'};
+      mounted.onpointerup=endDrag;mounted.onpointercancel=endDrag;
+      toolsEl.querySelectorAll('[data-api-g-vis]').forEach(btn=>{
+        btn.addEventListener('pointerdown',()=>{activeDragIdx=+btn.dataset.apiGVis});
+      });
+    }
     if($('revert5LayersBtn'))$('revert5LayersBtn').onclick=()=>{delete LIVE_SVG_XML[num];renderSlide();showToast('Возвращены 5 слоёв автомобиля')};
     if($('apiSvgDlStd'))$('apiSvgDlStd').onclick=async()=>{
       const out=await svgPrepareExport(mounted,false);
@@ -2275,25 +2335,6 @@ function renderSlide(){
       Object.keys(SVG_VIS).forEach(k=>SVG_VIS[k]=true);SVG_EXP=0;
       renderSlide();showToast('Все 5 слоёв SVG включены');
     };
-    if($('svgHeadIn'))$('svgHeadIn').oninput=e=>{SVG_HEAD=e.target.value;if($('svgLiveHead'))$('svgLiveHead').textContent=SVG_HEAD};
-    if($('svgSubIn'))$('svgSubIn').oninput=e=>{SVG_SUB=e.target.value;if($('svgLiveSub'))$('svgLiveSub').textContent=SVG_SUB};
-    document.querySelectorAll('[data-svg-col]').forEach(b=>b.onclick=()=>{
-      SVG_COL=b.dataset.svgCol;
-      if($('svgBadgeRect'))$('svgBadgeRect').setAttribute('fill',SVG_COL);
-      document.querySelectorAll('[data-svg-col]').forEach(x=>x.classList.toggle('on',x.dataset.svgCol===SVG_COL));
-    });
-    if($('svgDownloadBtn'))$('svgDownloadBtn').onclick=async()=>{
-      const svgEl=$('svgLiveDoc');if(!svgEl)return;
-      const xml=await svgPrepareExport(svgEl,false);
-      triggerDownloadText('unseen_banana_live_text.svg',xml,'image/svg+xml;charset=utf-8');
-      showToast('Скачан автономный .svg (base64 + живые <text>)!');
-    };
-    if($('svgDownloadAiBtn'))$('svgDownloadAiBtn').onclick=async()=>{
-      const svgEl=$('svgLiveDoc');if(!svgEl)return;
-      const xml=await svgPrepareExport(svgEl,true);
-      triggerDownloadText('unseen_banana_live_text_illustrator_v25.svg',xml,'image/svg+xml;charset=utf-8');
-      showToast('Скачан .svg (xlink:href) для Adobe Illustrator v25!');
-    };
   }
   if(s.isAudio){
     const getCtx=()=>{if(!AUDIO_CTX)AUDIO_CTX=new(window.AudioContext||window.webkitAudioContext)();if(AUDIO_CTX.state==='suspended')AUDIO_CTX.resume();return AUDIO_CTX};
@@ -2394,18 +2435,11 @@ function renderSlide(){
         const bc=document.createElement('canvas');bc.width=w;bc.height=h;
         const bg=bc.getContext('2d');bg.fillStyle='#FFFFFF';bg.fillRect(0,0,w,h);bg.drawImage(baseImg,0,0,w,h);
         const baseB64=bc.toDataURL('image/jpeg',0.92).split(',')[1];
-        const mTmp=document.createElement('canvas');mTmp.width=w;mTmp.height=h;
-        const mg=mTmp.getContext('2d');
-        const srcData=mc.getContext('2d').getImageData(0,0,w,h);
-        const dst=mg.createImageData(w,h);
-        for(let i=0;i<srcData.data.length;i+=4){
-          const v=srcData.data[i+3]>12?255:0;
-          dst.data[i]=v;dst.data[i+1]=v;dst.data[i+2]=v;dst.data[i+3]=255;
-        }
-        mg.putImageData(dst,0,0);
-        const maskB64=mTmp.toDataURL('image/png').split(',')[1];
+        const maskB64=buildMaskPngDataUrl(mc,w,h).split(',')[1];
         imgsPayload.push({data:baseB64,mime_type:'image/jpeg',reference_type:'base_image'});
         imgsPayload.push({data:maskB64,mime_type:'image/png',reference_type:'mask'});
+      }else if(targetIsSvgLayers&&SVG16_MODES[SVG16_MODE]&&!SVG16_MODES[SVG16_MODE].useImage){
+        // Mode 1: Text -> SVG from scratch (no source image sent!)
       }else if(s.isMultiRef&&(MULTI_REFS[targetNum]||[]).length>0){
         MULTI_REFS[targetNum].forEach(it=>imgsPayload.push({data:it.b64,mime_type:it.mime}));
       }else if(UPLOADED_IMG[targetNum]&&UPLOADED_IMG[targetNum].b64){
@@ -2549,5 +2583,5 @@ for k, fname in ASSET_FILES.items():
 
 open(OUT_WEB, "w", encoding="utf-8").write(HTML_WEB)
 open(OUT_STANDALONE, "w", encoding="utf-8").write(HTML_STANDALONE)
-print("BUILT UNSEEN BANANA v1.11 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
-print("BUILT UNSEEN BANANA v1.11 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.12 (WEB):", OUT_WEB, f"({len(HTML_WEB)//1024} KB)")
+print("BUILT UNSEEN BANANA v1.12 (PREVIEW):", OUT_STANDALONE, f"({len(HTML_STANDALONE)//1024} KB)")
